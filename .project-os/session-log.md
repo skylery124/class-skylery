@@ -1,0 +1,37 @@
+# 会话与步骤记录 — class-skylery
+
+> 由 `project-os` 生成。每次 `begin`、`checkpoint`、`close` 会自动追加。
+> 记录事实和可复现命令；不要把令牌、密码、个人信息或受限原文写进这里。
+
+## 2026-12-17T15:46:03+08:00 — 初始化
+
+- 项目记录目录：`.project-os/`
+- 初始扫描：尚未执行
+- 说明：初始化本身不移动、不删除任何项目文件。
+
+## 2026-12-17T15:46:04+08:00 — 开始工作
+
+- Session：`20261217T154604-007504`
+- 工作目标：建设 class.skylery.cn 数据挖掘实验教学站：五类算法、上传数据自动制图与解释、划词 AI 问答，并安全部署
+- Git：不是 Git 仓库
+- 环境：Windows-11-10.0.26300-SP0 / Python 3.12.10
+- 只读扫描：0 个文件，内容摘要 `e5465d7521d07665`
+- 自动可隔离：0 个；需人工确认：0 个
+- 本步骤未移动、未删除任何文件
+
+## 2026-12-17T16:37:21+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：完成网站实现与线上交付：最终 release 为 /opt/class-skylery/releases/20261217T163610，站点 https://class.skylery.cn，class-skylery.service active/enabled，Nginx 与 TLS 校验通过。关键命令：node --test tests/*.test.mjs（20/20）；python -m unittest discover -s tests -p "test_server.py"（8/8）；Playwright ui-smoke（五个示例、DTW 宽/长表、CSV/TSV/XLSX/XLS、划词 AI、390px）；powershell -ExecutionPolicy Bypass -File ops/deploy.ps1。验证：线上五例推荐与结果一致、DTW 双城 6/6、真实 DeepSeek 请求 200、TLS SAN 正确、HTTP 301、密钥文件 root:root 600 且仓库/发布/日志无密钥模式；证书续期 2027-02-15。下一步：仅运行 close 干跑并汇报候选，未获用户明确确认前不清理任何文件。
+- Git：不是 Git 仓库
+- 文件扫描：47 个，摘要 `a6c30e771cb01f7c`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-17T16:37:28+08:00 — 收尾评估
+
+- Session：`20261217T154604-007504`
+- 状态：dry_run
+- 文件扫描摘要：`a6c30e771cb01f7c`
+- 自动候选项：0；实际隔离：0
+- 报告：`.project-os/reports/close-20261217T163728.md`
+- 备注：线上已交付至 https://class.skylery.cn，最终 release 20261217T163610；五类实验、数据上传、逐图解释、划词 AI、移动端与部署续期均验证完成。唯一需用户决定的是是否轮换曾出现在对话中的 DeepSeek 密钥；另有设计与测试截图等 15 项需人工确认用途，未获明确确认前不清理。

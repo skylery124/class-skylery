@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="《数据挖掘与分析》交互实验台：上传数据，自动生成算法图解、可视化图表与结果解释。">
+    <meta name="theme-color" content="#f3efe5">
+    <title>观测台｜数据挖掘与分析实验</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261217">
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+    <div class="page-grid" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#overview" aria-label="返回观测台首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><circle cx="10" cy="24" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="27" cy="20" r="3"/><path d="M10 24 18 12l9 8M10 24l17-4"/></svg>
+        </span>
+        <span>
+          <strong>观测台</strong>
+          <small>DATA MINING LAB</small>
+        </span>
+      </a>
+
+      <div class="topbar-path" aria-label="当前位置">
+        <span>数据挖掘与分析</span>
+        <span aria-hidden="true">/</span>
+        <strong id="current-position">课程概览</strong>
+      </div>
+
+      <div class="topbar-actions">
+        <span class="local-badge" title="文件只在当前浏览器内解析">
+          <i aria-hidden="true"></i>
+          本地计算
+        </span>
+        <button class="button button-ghost button-small" id="header-upload-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 14V3m0 0L6 7m4-4 4 4M3 13v4h14v-4"/></svg>
+          上传数据
+        </button>
+        <button class="button button-dark button-small" id="open-ai-button" type="button">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 4h12v9H9l-4 3v-3H4z"/><path d="M7 8h6M7 11h4"/></svg>
+          AI 助教
+        </button>
+      </div>
+    </header>
+
+    <aside class="side-rail" aria-label="实验导航">
+      <div class="rail-label">COURSE MAP</div>
+      <nav class="rail-nav">
+        <a class="rail-link is-active" href="#overview" data-nav="overview">
+          <span class="rail-number">00</span>
+          <span>课程概览</span>
+        </a>
+        <a class="rail-link" href="#lab-gower" data-nav="gower">
+          <span class="rail-number">01</span>
+          <span>Gower 相似性</span>
+        </a>
+        <a class="rail-link" href="#lab-pca" data-nav="pca">
+          <span class="rail-number">02</span>
+          <span>PCA 降维</span>
+        </a>
+        <a class="rail-link" href="#lab-dtw" data-nav="dtw">
+          <span class="rail-number">03</span>
+          <span>DTW 对齐</span>
+        </a>
+        <a class="rail-link" href="#lab-trees" data-nav="trees">
+          <span class="rail-number">04</span>
+          <span>决策树对比</span>
+        </a>
+        <a class="rail-link" href="#lab-cluster" data-nav="cluster">
+          <span class="rail-number">05</span>
+          <span>密度与划分聚类</span>
+        </a>
+      </nav>
+      <div class="rail-note">
+        <span class="eyebrow">实验约定</span>
+        <p>数据在本机浏览器计算。结果页保留算法、参数和样本统计，方便复现。</p>
+      </div>
+    </aside>
+
+    <main id="main-content">
+      <section class="hero" id="overview" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <div class="hero-kicker">
+            <span class="sequence">DM / 01—05</span>
+            <span>数据挖掘与分析 · 交互实验</span>
+          </div>
+          <h1 id="hero-title"><span class="hero-line">把数据变成</span><span class="hero-line"><em>可见的证据</em></span></h1>
+          <p class="hero-lead">五个经典算法，一组可检查的图表。上传自己的数据，或从课程样例出发，看见算法每一步做了什么、为什么这样画、结果能说明什么。</p>
+          <div class="hero-actions">
+            <button class="button button-primary button-large" id="hero-upload-button" type="button">
+              <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 14V3m0 0L6 7m4-4 4 4M3 13v4h14v-4"/></svg>
+              上传数据开始实验
+            </button>
+            <button class="text-button" id="load-featured-sample" type="button">
+              先看一份示例
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <dl class="hero-facts" aria-label="网站特征">
+            <div><dt>5</dt><dd>核心实验</dd></div>
+            <div><dt>100%</dt><dd>浏览器内计算</dd></div>
+            <div><dt>CSV · XLSX</dt><dd>本地解析</dd></div>
+          </dl>
+        </div>
+
+        <div class="hero-visual" aria-label="数据观测台视觉示意">
+          <div class="visual-topline">
+            <span>OBSERVATION PLATE / 2026</span>
+            <span class="live-mark"><i></i> LIVE DATA</span>
+          </div>
+          <div class="visual-stage">
+            <svg class="visual-plot" viewBox="0 0 600 420" role="img" aria-label="散点、折线与主成分方向组成的抽象数据图">
+              <g class="plot-grid">
+                <path d="M42 38v336h518M42 106h518M42 174h518M42 242h518M42 310h518M146 38v336M250 38v336M354 38v336M458 38v336"/>
+              </g>
+              <path class="plot-axis" d="M42 374h544M42 18V374"/>
+              <g class="plot-cluster cluster-a">
+                <circle cx="110" cy="288" r="8"/><circle cx="132" cy="260" r="12"/><circle cx="154" cy="283" r="7"/>
+                <circle cx="174" cy="238" r="10"/><circle cx="192" cy="270" r="9"/><circle cx="202" cy="223" r="6"/>
+              </g>
+              <g class="plot-cluster cluster-b">
+                <circle cx="318" cy="164" r="10"/><circle cx="340" cy="130" r="7"/><circle cx="360" cy="152" r="12"/>
+                <circle cx="376" cy="106" r="8"/><circle cx="399" cy="125" r="9"/><circle cx="412" cy="86" r="6"/>
+              </g>
+              <g class="plot-cluster cluster-c">
+                <circle cx="452" cy="230" r="8"/><circle cx="476" cy="204" r="11"/><circle cx="504" cy="238" r="7"/>
+                <circle cx="522" cy="190" r="9"/><circle cx="486" cy="262" r="6"/>
+              </g>
+              <path class="plot-curve" d="M42 324C102 312 126 270 176 252S260 223 302 184s98-68 156-58 82 64 128 34"/>
+              <path class="plot-vector" d="M178 332 414 82"/>
+              <path class="plot-vector-short" d="M178 332 290 228"/>
+              <g class="plot-labels">
+                <text x="420" y="72">PC1</text>
+                <text x="295" y="228">PC2</text>
+                <text x="112" y="314">C₁</text>
+                <text x="336" y="184">C₂</text>
+                <text x="478" y="278">C₃</text>
+              </g>
+            </svg>
+            <div class="visual-note note-a">
+              <span>PC1 · 方差解释率</span>
+              <strong>68.4%</strong>
+            </div>
+            <div class="visual-note note-b">
+              <span>最近邻距离</span>
+              <strong>0.213</strong>
+            </div>
+            <div class="visual-stamp" aria-hidden="true">局部计算<br>LOCAL ONLY</div>
+          </div>
+          <div class="visual-footer">
+            <span>FIGS. A—E</span>
+            <span>相似性 · 降维 · 对齐 · 分类 · 聚类</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="upload-zone-section" aria-labelledby="upload-title">
+        <div class="section-heading compact">
+          <div>
+            <span class="eyebrow">START HERE / 自动识别</span>
+            <h2 id="upload-title">拖入数据，直接得到合适的实验</h2>
+          </div>
+          <p>系统会检查字段类型与结构，推荐最匹配的方法，并自动生成第一组图表。你可以随时返回参数区调整。</p>
+        </div>
+
+        <div class="upload-layout">
+          <div class="drop-zone" id="drop-zone" tabindex="0" role="button" aria-describedby="upload-hint">
+            <input id="file-input" type="file" accept=".csv,.tsv,.txt,.xlsx,.xls" hidden>
+            <div class="drop-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M24 32V9m0 0-9 9m9-9 9 9M7 31v9h34v-9"/><path d="M14 18h20"/></svg>
+            </div>
+            <div>
+              <strong>把 CSV / TSV / XLSX 放到这里</strong>
+              <span id="upload-hint">也可以点击选择文件 · 单个文件不超过 15 MB · 不离开浏览器</span>
+            </div>
+            <span class="drop-corner" aria-hidden="true">DROP</span>
+          </div>
+
+          <div class="sample-dock">
+            <div class="dock-head">
+              <span class="eyebrow">无需准备文件</span>
+              <span id="ai-config-status" class="status-pill status-checking">AI 状态检查中</span>
+            </div>
+            <div class="sample-grid" id="quick-samples">
+              <button class="sample-chip" type="button" data-sample="computer"><span>01</span>购买电脑</button>
+              <button class="sample-chip" type="button" data-sample="iris"><span>02</span>鸢尾花</button>
+              <button class="sample-chip" type="button" data-sample="metrics"><span>03</span>城市气温</button>
+              <button class="sample-chip" type="button" data-sample="weather"><span>04</span>天气决策</button>
+              <button class="sample-chip" type="button" data-sample="mall"><span>05</span>客户聚簇</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dataset-summary" id="dataset-summary" hidden aria-live="polite"></div>
+      </section>
+
+      <section class="course-map" aria-labelledby="map-title">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">THE FIVE EXPERIMENTS</span>
+            <h2 id="map-title">从一个问题，进入一种算法</h2>
+          </div>
+          <p>每张实验卡都包含直觉、公式、可调参数与逐图解释。你可以按课程顺序学习，也可以带着数据直接开始。</p>
+        </div>
+
+        <div class="experiment-cards">
+          <article class="experiment-card tone-orange">
+            <div class="card-index">01</div>
+            <div class="card-symbol" aria-hidden="true">
+              <svg viewBox="0 0 180 90"><g class="symbol-grid"><path d="M1 15h178M1 45h178M1 75h178M30 1v88M60 1v88M90 1v88M120 1v88M150 1v88"/></g><g class="symbol-cells"><rect x="32" y="17" width="27" height="27"/><rect x="62" y="47" width="27" height="27"/><rect x="92" y="17" width="27" height="27"/><rect x="122" y="47" width="27" height="27"/></g></svg>
+            </div>
+            <span class="card-label">相似性度量</span>
+            <h3>Gower 距离</h3>
+            <p>让数字、类别和布尔属性进入同一张距离矩阵，回答“这两个对象究竟有多像”。</p>
+            <div class="card-tags"><span>混合属性</span><span>距离矩阵</span><span>最近邻</span></div>
+            <button type="button" class="card-link" data-open-experiment="gower">进入实验 <span>→</span></button>
+          </article>
+
+          <article class="experiment-card tone-blue">
+            <div class="card-index">02</div>
+            <div class="card-symbol" aria-hidden="true">
+              <svg viewBox="0 0 180 90"><g class="symbol-grid"><path d="M1 15h178M1 45h178M1 75h178M30 1v88M60 1v88M90 1v88M120 1v88M150 1v88"/></g><path class="symbol-arrow" d="M24 72 126 17"/><path d="M24 72 82 37" class="symbol-arrow thin"/><g class="symbol-dots"><circle cx="42" cy="64" r="4"/><circle cx="57" cy="55" r="5"/><circle cx="70" cy="62" r="4"/><circle cx="88" cy="45" r="4"/><circle cx="108" cy="34" r="5"/><circle cx="124" cy="26" r="4"/></g></svg>
+            </div>
+            <span class="card-label">降维与投影</span>
+            <h3>PCA 主成分</h3>
+            <p>沿着方差最大的方向重新观察高维数据，看清信息损失与样本分布。</p>
+            <div class="card-tags"><span>Z-score</span><span>特征值</span><span>双标图</span></div>
+            <button type="button" class="card-link" data-open-experiment="pca">进入实验 <span>→</span></button>
+          </article>
+
+          <article class="experiment-card tone-green">
+            <div class="card-index">03</div>
+            <div class="card-symbol" aria-hidden="true">
+              <svg viewBox="0 0 180 90"><path class="symbol-wave" d="M4 56C22 52 24 17 44 22s20 49 40 45 21-60 42-63 20 54 46 46"/><path class="symbol-wave second" d="M7 67c28-4 28-37 47-32s26 36 46 34 24-55 44-57 18 44 33 44"/><g class="symbol-links"><path d="M44 22 55 36M84 67 99 61M126 4l8 13"/></g></svg>
+            </div>
+            <span class="card-label">序列相似性</span>
+            <h3>DTW 动态对齐</h3>
+            <p>允许时间轴伸缩，把形状相近但节奏不同的两条序列逐点对应起来。</p>
+            <div class="card-tags"><span>动态规划</span><span>弯曲路径</span><span>序列对齐</span></div>
+            <button type="button" class="card-link" data-open-experiment="dtw">进入实验 <span>→</span></button>
+          </article>
+
+          <article class="experiment-card tone-yellow">
+            <div class="card-index">04</div>
+            <div class="card-symbol" aria-hidden="true">
+              <svg viewBox="0 0 180 90"><g class="symbol-tree"><circle cx="90" cy="13" r="8"/><circle cx="45" cy="43" r="7"/><circle cx="135" cy="43" r="7"/><circle cx="23" cy="76" r="6"/><circle cx="67" cy="76" r="6"/><circle cx="113" cy="76" r="6"/><circle cx="157" cy="76" r="6"/><path d="M90 21 45 36M90 21l45 15M45 50 23 70m22-20 22 20M135 50l-22 20m22-20 22 20"/></g></svg>
+            </div>
+            <span class="card-label">监督学习</span>
+            <h3>决策树三准则</h3>
+            <p>并排比较 ID3、C4.5 与 CART，理解信息增益、增益率和基尼指数如何改变树。</p>
+            <div class="card-tags"><span>信息增益</span><span>Gini</span><span>留一法</span></div>
+            <button type="button" class="card-link" data-open-experiment="trees">进入实验 <span>→</span></button>
+          </article>
+
+          <article class="experiment-card tone-rose">
+            <div class="card-index">05</div>
+            <div class="card-symbol" aria-hidden="true">
+              <svg viewBox="0 0 180 90"><g class="symbol-grid"><path d="M1 15h178M1 45h178M1 75h178M30 1v88M60 1v88M90 1v88M120 1v88M150 1v88"/></g><g class="symbol-cluster one"><circle cx="30" cy="62" r="11"/><circle cx="49" cy="55" r="10"/><circle cx="40" cy="77" r="8"/></g><g class="symbol-cluster two"><circle cx="92" cy="32" r="12"/><circle cx="110" cy="26" r="9"/><circle cx="105" cy="47" r="8"/></g><g class="symbol-cluster three"><circle cx="143" cy="62" r="9"/><circle cx="158" cy="48" r="7"/><circle cx="160" cy="70" r="6"/></g></svg>
+            </div>
+            <span class="card-label">无监督学习</span>
+            <h3>聚类与密度</h3>
+            <p>用 K-medoids、层次聚类与 DBSCAN 发现数据中的团簇、层级与噪声点。</p>
+            <div class="card-tags"><span>中心点</span><span>树状图</span><span>密度可达</span></div>
+            <button type="button" class="card-link" data-open-experiment="cluster">进入实验 <span>→</span></button>
+          </article>
+        </div>
+      </section>
+
+      <div id="lab-root" aria-live="polite"></div>
+
+      <footer class="site-footer">
+        <div>
+          <strong>观测台</strong>
+          <span>给《数据挖掘与分析》的一间可交互教室</span>
+        </div>
+        <p>算法计算在浏览器本地完成。只有主动向 AI 助教提问时，所选文字、问题和课程上下文才会发送至服务端。图表由 ECharts 5.6.0 绘制，表格由 SheetJS 0.18.5 解析。</p>
+      </footer>
+    </main>
+
+    <aside class="ai-drawer" id="ai-drawer" aria-labelledby="ai-title" aria-hidden="true">
+      <div class="ai-drawer-head">
+        <div>
+          <span class="eyebrow">AI TEACHING ASSISTANT</span>
+          <h2 id="ai-title">向助教追问</h2>
+        </div>
+        <button class="icon-button" id="close-ai-button" type="button" aria-label="关闭 AI 助教">×</button>
+      </div>
+      <div class="ai-context" id="ai-context">
+        <span>当前实验</span>
+        <strong id="ai-experiment-label">课程概览</strong>
+        <small>默认不发送原始上传数据</small>
+      </div>
+      <div class="ai-messages" id="ai-messages" aria-live="polite">
+        <div class="ai-welcome">
+          <span class="ai-orbit" aria-hidden="true"></span>
+          <strong>可以问概念、公式，也可以让助教解释图表</strong>
+          <p>先在页面上选中一段文字，再点击“向 AI 提问”，问题会自动带上这段内容。</p>
+          <div class="ai-suggestions">
+            <button type="button" data-ai-suggest="用生活中的例子解释当前算法">用例子解释</button>
+            <button type="button" data-ai-suggest="这个实验最容易混淆的概念是什么？">易混概念</button>
+            <button type="button" data-ai-suggest="当前结果应该怎样阅读，哪些结论不能下？">怎样读结果</button>
+          </div>
+        </div>
+      </div>
+      <form class="ai-composer" id="ai-form">
+        <div class="ai-selection-preview" id="ai-selection-preview" hidden>
+          <span>引用选区</span>
+          <p id="ai-selection-text"></p>
+          <button type="button" id="remove-ai-selection" aria-label="移除引用选区">×</button>
+        </div>
+        <label class="sr-only" for="ai-question">输入向 AI 助教提问的内容</label>
+        <textarea id="ai-question" rows="2" maxlength="500" placeholder="输入你的问题…"></textarea>
+        <button class="button button-primary" type="submit" id="ai-submit-button">
+          <span>发送问题</span>
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m3 10 14-7-4 14-3-5z"/><path d="m10 12 7-9"/></svg>
+        </button>
+      </form>
+    </aside>
+    <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+
+    <div class="selection-popover" id="selection-popover" role="toolbar" aria-label="对选中文字提问" hidden>
+      <button type="button" id="selection-ai-button">
+        <span class="popover-spark" aria-hidden="true">✦</span>
+        向 AI 提问
+      </button>
+    </div>
+
+    <div class="modal" id="data-modal" role="dialog" aria-modal="true" aria-labelledby="data-modal-title" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">DATA PREVIEW</span>
+            <h2 id="data-modal-title">当前数据</h2>
+          </div>
+          <button class="icon-button" id="close-data-modal" type="button" aria-label="关闭数据预览">×</button>
+        </div>
+        <p class="modal-note" id="data-modal-note"></p>
+        <div class="table-scroll" id="data-modal-table"></div>
+      </div>
+    </div>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="/assets/vendor/echarts.min.js?v=5.6.0"></script>
+    <script src="/assets/vendor/xlsx.full.min.js?v=0.18.5"></script>
+    <script type="module" src="/assets/js/app.js?v=20261217"></script>
+  </body>
+</html>

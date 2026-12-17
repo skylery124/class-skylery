@@ -1,0 +1,985 @@
+{
+  "schema_version": 1,
+  "tool_version": "1.0.1",
+  "project_name": "class-skylery",
+  "generated_at": "2026-12-17T16:37:27+08:00",
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "summary": {
+    "total_entries": 50,
+    "files": 47,
+    "directories_and_links": 3,
+    "categories": {
+      "source": 0,
+      "code": 17,
+      "result": 0,
+      "docs": 12,
+      "work": 12,
+      "protected": 6,
+      "delete_candidate": 3
+    },
+    "auto_safe_count": 0,
+    "auto_safe_bytes": 0,
+    "review_required": 15,
+    "duplicate_groups": 0,
+    "tracked_files": 0,
+    "scan_errors": 0
+  },
+  "duplicates": [],
+  "entries": [
+    {
+      "path": ".env.example",
+      "type": "file",
+      "size": 72,
+      "mtime_ns": 1797493623269903300,
+      "modified_at": "2026-12-17T07:47:03+00:00",
+      "sha256": "027ccbaadbc712a16d2e125953864376df272532eec7ba616534f46b7538645c",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".gitignore",
+      "type": "file",
+      "size": 108,
+      "mtime_ns": 1797493623269903300,
+      "modified_at": "2026-12-17T07:47:03+00:00",
+      "sha256": "ecb1b457ad242187d0f86df75b1b922e7191c860344cb463b3ed3d7520e1ad0c",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/.gitignore",
+      "type": "file",
+      "size": 2,
+      "mtime_ns": 1797494345871556500,
+      "modified_at": "2026-12-17T07:59:05+00:00",
+      "sha256": "cdbcae15105d6b781e620813c79c7e868740d4e9cc53ce6f5fcbbc12387adf4b",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T07-59-05-868Z.yml",
+      "type": "file",
+      "size": 27153,
+      "mtime_ns": 1797494345878565800,
+      "modified_at": "2026-12-17T07:59:05+00:00",
+      "sha256": "fa51b3999f3e07235d3011e8c791f2a6c9bddd8c6ea7ad8fdb4b0216715dcb01",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T07-59-47-882Z.yml",
+      "type": "file",
+      "size": 48178,
+      "mtime_ns": 1797494387887811500,
+      "modified_at": "2026-12-17T07:59:47+00:00",
+      "sha256": "1674a6e8f34d3e6d93d258ace0a7cc58c8ffe405822736929a9329f90ad58400",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-01-38-089Z.yml",
+      "type": "file",
+      "size": 28094,
+      "mtime_ns": 1797494498092591600,
+      "modified_at": "2026-12-17T08:01:38+00:00",
+      "sha256": "396dd9b2921a422d1b8c82739cc9cf12f2f4e6e550d214db7f2400db52979431",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-01-44-850Z.yml",
+      "type": "file",
+      "size": 51510,
+      "mtime_ns": 1797494504854524000,
+      "modified_at": "2026-12-17T08:01:44+00:00",
+      "sha256": "23b1227a2cc17dfb38c67cf43044e54077ac1deaebc71293b48fbb171ffdda4a",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-02-15-148Z.yml",
+      "type": "file",
+      "size": 28094,
+      "mtime_ns": 1797494535152895200,
+      "modified_at": "2026-12-17T08:02:15+00:00",
+      "sha256": "7e2ca3e632c739552125617a31f8dfde1b486f16933d5b2536d686106d5910cb",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-02-20-722Z.yml",
+      "type": "file",
+      "size": 51510,
+      "mtime_ns": 1797494540721649500,
+      "modified_at": "2026-12-17T08:02:20+00:00",
+      "sha256": "14cfc1589cd0b8ce6595dc318c8991ac84935cf2ac612b0f6b900a124513870e",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-08-16-141Z.yml",
+      "type": "file",
+      "size": 28541,
+      "mtime_ns": 1797494896146064100,
+      "modified_at": "2026-12-17T08:08:16+00:00",
+      "sha256": "20264413c6448933fc2289743b6261ee0a8e8fdb3a1934f5ada5e586da2d19cc",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-08-28-258Z.yml",
+      "type": "file",
+      "size": 52245,
+      "mtime_ns": 1797494908266529000,
+      "modified_at": "2026-12-17T08:08:28+00:00",
+      "sha256": "4375ec034eda5a8fcc3bfd03b2d09bedd1ce4e082b6cb5f50b65f5c941f615d3",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-09-12-896Z.yml",
+      "type": "file",
+      "size": 27673,
+      "mtime_ns": 1797494952904052900,
+      "modified_at": "2026-12-17T08:09:12+00:00",
+      "sha256": "2d4018d2ee2ca4dfc88595eefd8a54d4be5a01fde893e7a66de9b38fb893c9ab",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-17T08-09-18-501Z.yml",
+      "type": "file",
+      "size": 55981,
+      "mtime_ns": 1797494958509686800,
+      "modified_at": "2026-12-17T08:09:18+00:00",
+      "sha256": "dbbbea2dfcb6cbb44c03daf2386ab349eecc4912e66047f78a0c40c9bcefcd87",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "__pycache__",
+      "type": "directory",
+      "size": null,
+      "mtime_ns": 1797496572072967100,
+      "modified_at": "2026-12-17T08:36:12+00:00",
+      "sha256": null,
+      "category": "delete_candidate",
+      "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
+      "reason_codes": [
+        "cache_directory"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "not_applicable"
+    },
+    {
+      "path": "gower-desktop.png",
+      "type": "file",
+      "size": 363786,
+      "mtime_ns": 1797494413628136400,
+      "modified_at": "2026-12-17T08:00:13+00:00",
+      "sha256": "e31e4bfb79193fc14e3b1de8ffd7e24e6417e3d7ba855acb41be987b647b44b0",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "home-desktop-v2.png",
+      "type": "file",
+      "size": 594851,
+      "mtime_ns": 1797494902272166500,
+      "modified_at": "2026-12-17T08:08:22+00:00",
+      "sha256": "cdf11dfdc62a56148ee41dad5e4aa5c118c60659d97001a932de283085742f7b",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "home-desktop.png",
+      "type": "file",
+      "size": 495499,
+      "mtime_ns": 1797494363206835700,
+      "modified_at": "2026-12-17T07:59:23+00:00",
+      "sha256": "4b0440f176bbf0ffab46167f2a6a1d7680452d3c5e5e083db9c60c8dfbbea4a7",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "mobile-cluster.png",
+      "type": "file",
+      "size": 189263,
+      "mtime_ns": 1797496550892893000,
+      "modified_at": "2026-12-17T08:35:50+00:00",
+      "sha256": "bf4fb29427c12d5d5e8d69be84c6d42d5730c5b2fff4f19eadac3c4b2b7d79a8",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "mobile-fixed.png",
+      "type": "file",
+      "size": 190907,
+      "mtime_ns": 1797494965174974700,
+      "modified_at": "2026-12-17T08:09:25+00:00",
+      "sha256": "36715ade4aa28ac98c0fcd092d3ff220913ee3d8414a8e0b510d1858c78b35f6",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "node_modules",
+      "type": "directory",
+      "size": null,
+      "mtime_ns": 1797493640178726100,
+      "modified_at": "2026-12-17T07:47:20+00:00",
+      "sha256": null,
+      "category": "delete_candidate",
+      "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
+      "reason_codes": [
+        "cache_directory"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "not_applicable"
+    },
+    {
+      "path": "ops/activate-domain.sh",
+      "type": "file",
+      "size": 1602,
+      "mtime_ns": 1797495840531636000,
+      "modified_at": "2026-12-17T08:24:00+00:00",
+      "sha256": "d187437e03fe807c1aaf57759565648f1550710650f45eaab0efc509d7141d67",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/bootstrap-cert-http.conf",
+      "type": "file",
+      "size": 251,
+      "mtime_ns": 1797495224088030000,
+      "modified_at": "2026-12-17T08:13:44+00:00",
+      "sha256": "8b3f3a413bf485420bcba085bd665c9dc3243f59a44024d83c063f1c074a57d6",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/bootstrap-cert.sh",
+      "type": "file",
+      "size": 2097,
+      "mtime_ns": 1797495364881861000,
+      "modified_at": "2026-12-17T08:16:04+00:00",
+      "sha256": "836dd1f70c0624a35a0df759064d9a8bf80638320d6928dc55a77c789663dcc0",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/class-skylery.nginx.conf",
+      "type": "file",
+      "size": 1911,
+      "mtime_ns": 1797495840529850900,
+      "modified_at": "2026-12-17T08:24:00+00:00",
+      "sha256": "be90159edf1a8cfa9dffc2f68da20b788892b7414d098178bf12eb890431bab4",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/class-skylery.service",
+      "type": "file",
+      "size": 745,
+      "mtime_ns": 1797495224079028500,
+      "modified_at": "2026-12-17T08:13:44+00:00",
+      "sha256": "7372abac23e5e22820e5ead2e39faa627f139da8fe3eb53e0ed080d690d33b2e",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/deploy.ps1",
+      "type": "file",
+      "size": 3293,
+      "mtime_ns": 1797496237835916500,
+      "modified_at": "2026-12-17T08:30:37+00:00",
+      "sha256": "9d0923a81883614fa93383fd91d73623d9440853e2d4bfcf812dbdef3a0c75fd",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "ops/install-release.sh",
+      "type": "file",
+      "size": 2512,
+      "mtime_ns": 1797495518104750300,
+      "modified_at": "2026-12-17T08:18:38+00:00",
+      "sha256": "2b580e83c29fd7a5c15b13c0d096df3964fc25ec2f195fbb82e08fd0efffe682",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "package-lock.json",
+      "type": "file",
+      "size": 4750,
+      "mtime_ns": 1797493640173885900,
+      "modified_at": "2026-12-17T07:47:20+00:00",
+      "sha256": "960eacb86ce86ecedccdb0df83c6466cd1301886582e99c94a434c2e91db0a02",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "package.json",
+      "type": "file",
+      "size": 368,
+      "mtime_ns": 1797493623258609600,
+      "modified_at": "2026-12-17T07:47:03+00:00",
+      "sha256": "c52360e794dad22bd1ff6002c3189051bbd039583c2a5ad6db15e89e3d879e18",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "pca-charts.png",
+      "type": "file",
+      "size": 252154,
+      "mtime_ns": 1797494921900568100,
+      "modified_at": "2026-12-17T08:08:41+00:00",
+      "sha256": "9333c0ec15b55a501ad4856f8abe81703aac11738f9e17fdb739edeac007b6e0",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/css/styles.css",
+      "type": "file",
+      "size": 51289,
+      "mtime_ns": 1797494877917074000,
+      "modified_at": "2026-12-17T08:07:57+00:00",
+      "sha256": "16c44cfcf5607c10fc09d59b68f311c949821ab18fd0a5b917c106dd820f8f4f",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/favicon.svg",
+      "type": "file",
+      "size": 384,
+      "mtime_ns": 1797493775635283000,
+      "modified_at": "2026-12-17T07:49:35+00:00",
+      "sha256": "11d7a4931c94fc1410b8b606bc35d55b2e75d1c3a465dc2adeca8e5b1a88212a",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/algorithms.js",
+      "type": "file",
+      "size": 57923,
+      "mtime_ns": 1797493979663484600,
+      "modified_at": "2026-12-17T07:52:59+00:00",
+      "sha256": "6f35903b4e721ccdb2a2f1f7c5a6680bcd5dc00ac408aa59bed5fc8ffe5f58c7",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/app.js",
+      "type": "file",
+      "size": 99206,
+      "mtime_ns": 1797496519589435500,
+      "modified_at": "2026-12-17T08:35:19+00:00",
+      "sha256": "357abc5ac6204ecf3a652e97e7cf606375bc8537ffb2736bcc77ea1852b70023",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/charts.js",
+      "type": "file",
+      "size": 52918,
+      "mtime_ns": 1797494250288146600,
+      "modified_at": "2026-12-17T07:57:30+00:00",
+      "sha256": "a785dfc7ada1db2f5b58039c72935c9025504b1dead81cd619fa3e6afd5a1242",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/dtw-config.js",
+      "type": "file",
+      "size": 20929,
+      "mtime_ns": 1797496149437990600,
+      "modified_at": "2026-12-17T08:29:09+00:00",
+      "sha256": "108c5974af1095bb4f754824cf3c73d6d67cfa5cd46205ee1caa13777822cbd6",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/samples.js",
+      "type": "file",
+      "size": 10457,
+      "mtime_ns": 1797495923326857200,
+      "modified_at": "2026-12-17T08:25:23+00:00",
+      "sha256": "8a4630fc6157e14dfae50c78a09cff6e247fe245608ae1a3d365679ef2f08982",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/echarts.LICENSE",
+      "type": "file",
+      "size": 11990,
+      "mtime_ns": 1797493634689117700,
+      "modified_at": "2026-12-17T07:47:14+00:00",
+      "sha256": "634293835b43a6dd2094fa39182a3d9a6b9ca43b7fdb9ac354e8037af2a3093a",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/echarts.min.js",
+      "type": "file",
+      "size": 1034102,
+      "mtime_ns": 1797493635721416500,
+      "modified_at": "2026-12-17T07:47:15+00:00",
+      "sha256": "bf4a223524e40b77c304bec67e1222cf551f14880cf42c69dc046558e11c07b1",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/xlsx.full.min.js",
+      "type": "file",
+      "size": 881727,
+      "mtime_ns": 1797493634788097100,
+      "modified_at": "2026-12-17T07:47:14+00:00",
+      "sha256": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/xlsx.LICENSE",
+      "type": "file",
+      "size": 11355,
+      "mtime_ns": 1797493634602345100,
+      "modified_at": "2026-12-17T07:47:14+00:00",
+      "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/index.html",
+      "type": "file",
+      "size": 19610,
+      "mtime_ns": 1797494427260201300,
+      "modified_at": "2026-12-17T08:00:27+00:00",
+      "sha256": "ac876ee89dca1b16729f83686fe93918ca51f086706197a6a7825f3b2e3b3927",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "README.md",
+      "type": "file",
+      "size": 3997,
+      "mtime_ns": 1797496234137618600,
+      "modified_at": "2026-12-17T08:30:34+00:00",
+      "sha256": "26633f551119261f4f87e66d91a78d99dfbd3eeeb1678c33ad0df7f386a3fd8c",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "scripts/vendor.mjs",
+      "type": "file",
+      "size": 904,
+      "mtime_ns": 1797493623273535700,
+      "modified_at": "2026-12-17T07:47:03+00:00",
+      "sha256": "2547b1b9377e17fe23038fceb2e0ac67e435baef27d895b3a8e7ebc6243317db",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "server.py",
+      "type": "file",
+      "size": 11679,
+      "mtime_ns": 1797495840526461500,
+      "modified_at": "2026-12-17T08:24:00+00:00",
+      "sha256": "838c10d28bb0538ad59549babd7f4efb33b4a0ab3878a09b5bc5755b71434b05",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/__pycache__",
+      "type": "directory",
+      "size": null,
+      "mtime_ns": 1797495472328115700,
+      "modified_at": "2026-12-17T08:17:52+00:00",
+      "sha256": null,
+      "category": "delete_candidate",
+      "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
+      "reason_codes": [
+        "cache_directory"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "not_applicable"
+    },
+    {
+      "path": "tests/algorithms.test.mjs",
+      "type": "file",
+      "size": 10958,
+      "mtime_ns": 1797493896417573700,
+      "modified_at": "2026-12-17T07:51:36+00:00",
+      "sha256": "b32d4603bdb0d719294caff68c6a8732ebac0d53e905f09707f3c1f40536a81c",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/dtw-config.test.mjs",
+      "type": "file",
+      "size": 4032,
+      "mtime_ns": 1797496160287331400,
+      "modified_at": "2026-12-17T08:29:20+00:00",
+      "sha256": "aeb193cf76cda6d016e819d97ac4782a0bbfc6cf8c9103a2b77d2037ff0f8f3c",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/test_server.py",
+      "type": "file",
+      "size": 5349,
+      "mtime_ns": 1797494995003951500,
+      "modified_at": "2026-12-17T08:09:55+00:00",
+      "sha256": "d25502dc4042cddacb87281b4fd9830f9260c21b02cbb7705ea90e2030939615",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/ui-smoke.js",
+      "type": "file",
+      "size": 14322,
+      "mtime_ns": 1797496519591434400,
+      "modified_at": "2026-12-17T08:35:19+00:00",
+      "sha256": "b971d15be5986b9bbc9de38f70b00e37b74c59cf20711a952e00d36cb8051ec9",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    }
+  ],
+  "errors": [],
+  "content_digest": "a6c30e771cb01f7c"
+}

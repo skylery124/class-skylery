@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "closed_at": "2026-12-17T16:37:28+08:00",
+  "status": "dry_run",
+  "note": "线上已交付至 https://class.skylery.cn，最终 release 20261217T163610；五类实验、数据上传、逐图解释、划词 AI、移动端与部署续期均验证完成。唯一需用户决定的是是否轮换曾出现在对话中的 DeepSeek 密钥；另有设计与测试截图等 15 项需人工确认用途，未获明确确认前不清理。",
+  "inventory_digest": "a6c30e771cb01f7c",
+  "inventory": {
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261217T163727.json",
+    "latest": ".project-os/inventory/latest.json",
+    "summary": ".project-os/inventory/latest-summary.md"
+  },
+  "git": {
+    "available": true,
+    "is_repo": false,
+    "branch": null,
+    "head": null,
+    "dirty": null,
+    "changed_paths": null
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "auto_candidates": [],
+  "quarantine": null,
+  "post_cleanup_inventory": {
+    "digest": null,
+    "paths": null,
+    "error": null
+  },
+  "review_required": 15,
+  "report": ".project-os/reports/close-20261217T163728.md"
+}

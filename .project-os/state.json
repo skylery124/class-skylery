@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "project_name": "class-skylery",
+  "initialized_at": "2026-12-17T15:46:03+08:00",
+  "active_session": {
+    "session_id": "20261217T154604-007504",
+    "started_at": "2026-12-17T15:46:04+08:00",
+    "objective": "建设 class.skylery.cn 数据挖掘实验教学站：五类算法、上传数据自动制图与解释、划词 AI 问答，并安全部署"
+  },
+  "last_event": {
+    "action": "close",
+    "at": "2026-12-17T16:37:28+08:00"
+  },
+  "last_scan": {
+    "at": "2026-12-17T16:37:27+08:00",
+    "digest": "a6c30e771cb01f7c",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261217T163727.json",
+    "summary": ".project-os/inventory/latest-summary.md"
+  },
+  "last_checkpoint": {
+    "at": "2026-12-17T16:37:21+08:00",
+    "session_id": "20261217T154604-007504",
+    "note": "完成网站实现与线上交付：最终 release 为 /opt/class-skylery/releases/20261217T163610，站点 https://class.skylery.cn，class-skylery.service active/enabled，Nginx 与 TLS 校验通过。关键命令：node --test tests/*.test.mjs（20/20）；python -m unittest discover -s tests -p \"test_server.py\"（8/8）；Playwright ui-smoke（五个示例、DTW 宽/长表、CSV/TSV/XLSX/XLS、划词 AI、390px）；powershell -ExecutionPolicy Bypass -File ops/deploy.ps1。验证：线上五例推荐与结果一致、DTW 双城 6/6、真实 DeepSeek 请求 200、TLS SAN 正确、HTTP 301、密钥文件 root:root 600 且仓库/发布/日志无密钥模式；证书续期 2027-02-15。下一步：仅运行 close 干跑并汇报候选，未获用户明确确认前不清理任何文件。",
+    "inventory_digest": "a6c30e771cb01f7c"
+  },
+  "last_close": {
+    "at": "2026-12-17T16:37:28+08:00",
+    "status": "dry_run",
+    "report": ".project-os/reports/close-20261217T163728.md",
+    "run_id": null
+  }
+}
