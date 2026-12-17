@@ -35,3 +35,11 @@
 - 自动候选项：0；实际隔离：0
 - 报告：`.project-os/reports/close-20261217T163728.md`
 - 备注：线上已交付至 https://class.skylery.cn，最终 release 20261217T163610；五类实验、数据上传、逐图解释、划词 AI、移动端与部署续期均验证完成。唯一需用户决定的是是否轮换曾出现在对话中的 DeepSeek 密钥；另有设计与测试截图等 15 项需人工确认用途，未获明确确认前不清理。
+
+## 2026-12-17T16:59:33+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：用户要求上传至 GitHub：已初始化 main 分支并创建私有仓库 https://github.com/skylery124/class-skylery；初始提交 b6fed65 已推送。关键命令：git init -b main；git add .；密钥模式扫描；node --test tests/*.test.mjs（20/20）；python -m unittest discover -s tests -p "test_server.py"（8/8）；gh repo create ... --private --source=. --remote=origin --push；git ls-remote --heads origin main。验证：远端 main 与本地一致；仓库为 PRIVATE；47 个受控文件，未提交 .env、密钥、证书、node_modules、缓存或测试截图。下一步：提交本次项目记录更新并推送。
+- Git：`main` @ `b6fed658d63f`，有未提交修改，变更 6 项
+- 文件扫描：48 个，摘要 `7aa4e1a249957d5f`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
