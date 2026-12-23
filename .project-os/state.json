@@ -8,20 +8,20 @@
     "objective": "建设 class.skylery.cn 数据挖掘实验教学站：五类算法、上传数据自动制图与解释、划词 AI 问答，并安全部署"
   },
   "last_event": {
-    "action": "close",
-    "at": "2026-12-23T19:33:19+08:00"
+    "action": "checkpoint",
+    "at": "2026-12-23T20:58:07+08:00"
   },
   "last_scan": {
-    "at": "2026-12-23T19:33:18+08:00",
-    "digest": "fd1e0e1f88c980f4",
-    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T193318.json",
+    "at": "2026-12-23T20:58:06+08:00",
+    "digest": "3038fbf466cb3feb",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T205806.json",
     "summary": ".project-os/inventory/latest-summary.md"
   },
   "last_checkpoint": {
-    "at": "2026-12-23T19:33:17+08:00",
+    "at": "2026-12-23T20:58:07+08:00",
     "session_id": "20261217T154604-007504",
-    "note": "完成提交 1fdf18c 并推送 origin/main；部署 release 20261223T192732。线上验证：health 200 且 aiConfigured=true，CSP 与缓存/MIME 正确，service/nginx active，HTTP 301；40 项单测与 9 项服务端测试通过；线上 ui-smoke 与 library-ai-smoke 覆盖十份数据、CSV/TSV/XLSX/XLS、独立导航、390px 与公式布局；真实 DeepSeek 请求 200，21 个 KaTeX 节点、3 个块级公式、1 张表且零错误。准备执行 close 干跑，不运行 apply。",
-    "inventory_digest": "fd1e0e1f88c980f4"
+    "note": "现代界面与五实验 Python/CSV 代码导出已完成并通过发布前验证；关键命令：node --test tests/code-export.test.mjs、npm test、python -m unittest discover -s tests -p test_server.py、Playwright tests/ui-smoke.js、tests/library-ai-smoke.js、tests/code-export-smoke.js；结果：代码导出 11/11、项目测试 51/51、服务端 9/9，浏览器回归无错误，密钥模式匹配文件数为 0；下一步：提交推送 GitHub、部署 class.skylery.cn 并做线上验收。",
+    "inventory_digest": "3038fbf466cb3feb"
   },
   "last_close": {
     "at": "2026-12-23T19:33:19+08:00",

@@ -8,7 +8,7 @@
 - 项目名称：class-skylery
 - 创建时间：2026-12-17T15:46:03+08:00
 - 项目状态：active
-- 当前阶段：已线上交付，等待用户确认是否需要清理
+- 当前阶段：界面现代化与实验代码导出迭代开发
 - 隐私级别：公开站点；密钥与服务器配置仅存服务端
 - Git 仓库：`https://github.com/skylery124/class-skylery`（私有）
 
@@ -28,8 +28,8 @@
 
 ## 3. 方法与工具
 
-- 主要方法：无框架原生 HTML/CSS/ES Modules；ECharts 本地静态资源；SheetJS 本地解析 XLSX；浏览器内实现 Gower、Jacobi PCA、DTW、ID3/C4.5/CART、K-medoids/层次聚类/DBSCAN；Python 标准库提供 AI 代理。
-- 主要代码入口：`public/index.html`、`public/assets/js/app.js`、`public/assets/js/algorithms.js`、`public/assets/js/charts.js`、`public/assets/js/samples.js`、`public/assets/js/dtw-config.js`、`server.py`。
+- 主要方法：无框架原生 HTML/CSS/ES Modules；ECharts 本地静态资源；SheetJS 本地解析 XLSX；浏览器内实现 Gower、Jacobi PCA、DTW、ID3/C4.5/CART、K-medoids/层次聚类/DBSCAN；Python 标准库提供 AI 代理。界面以 `modern.css` 主题层现代化，导出器将当前数据与配置封装为独立 Python 教学脚本。
+- 主要代码入口：`public/index.html`、`public/assets/css/modern.css`、`public/assets/js/app.js`、`public/assets/js/code-export.js`、`public/assets/js/algorithms.js`、`public/assets/js/charts.js`、`public/assets/js/samples.js`、`public/assets/js/dtw-config.js`、`server.py`。
 - 运行环境：本地 Windows + Node.js 24 + Python 3.12；服务器 Alibaba Cloud Linux 3 + Python 3.6 + Nginx + systemd。
 - 依赖与版本锁定方式：前端第三方资源使用固定版本并随站点本地发布；业务代码无构建依赖。
 
@@ -40,6 +40,7 @@
 | 静态网站 | `public/` | 本地算法单测、浏览器交互回归、线上冒烟 | Agent |
 | AI 代理 | `server.py`、`ops/` | 接口校验、安全头、密钥泄漏扫描、线上请求 | Agent |
 | 部署与回滚 | `ops/` | Nginx/systemd 配置校验、原子发布演练、备份恢复 | Agent |
+| 代码与数据导出 | `public/assets/js/code-export.js`、导出弹窗 | 五类脚本生成、Python 语法与示例运行、浏览器下载/复制回归 | Agent |
 
 ## 5. 数据、权限与隐私
 
@@ -51,9 +52,9 @@
 ## 6. 复现基线
 
 - 数据版本/校验：实验范围来自用户附件；内置示例数据随代码维护并在测试中固定。
-- 代码版本：本地项目目录，未初始化 Git。
+- 代码版本：Git 仓库 `main` 分支，最新交付以提交记录为准。
 - 环境版本：Node.js v24.15.0、Python 3.12.10；服务器服务代码兼容 Python 3.6。
-- 关键命令：`node --test tests/*.test.mjs`、`python -m unittest discover -s tests -p "test_server.py"`、部署脚本 `ops/deploy.ps1`。
+- 关键命令：`node --test tests/*.test.mjs`、`python -m unittest discover -s tests -p "test_server.py"`、浏览器回归脚本、部署脚本 `ops/deploy.ps1`。
 - 已知随机性或非确定性：ID3/C4.5 有同等增益时按稳定字段顺序决定；k-means 风格初始化不用于最终算法，K-medoids 使用确定性最远点初始化和 PAM 替换。
 
 ## 7. 风险与升级路径
@@ -72,3 +73,4 @@
 | 2026-12-17 | 保留示例预设实验并校验五个示例的推荐条 | 推荐方法与实际打开的课程实验一致 |
 | 2026-12-17 | 将课堂 NAT 场景的 AI 限流调整为每 IP 每分钟 120 次、突发 40 次 | 避免小规模实验课共享出口时过早触发 429 |
 | 2026-12-17 | 初始化 Git 仓库并上传至 `skylery124/class-skylery` 私有仓库 | 源码、测试、部署与项目记录形成可追踪版本 |
+| 2026-12-23 | 增加现代浅色界面与现代导出弹窗，支持五类实验的 Python 脚本、当前数据 CSV、复制与下载 | 改善课堂展示与实验复现流程，不改变数据本地计算边界 |

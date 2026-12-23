@@ -4,13 +4,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="《数据挖掘与分析》交互实验台：上传数据，自动生成算法图解、可视化图表与结果解释。">
-    <meta name="theme-color" content="#f3efe5">
+    <meta name="theme-color" content="#f5f7fb">
     <title>观测台｜数据挖掘与分析实验</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261223">
-    <link rel="stylesheet" href="/assets/css/dataset-library.css?v=20261223">
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261223-modern">
+    <link rel="stylesheet" href="/assets/css/dataset-library.css?v=20261223-modern">
     <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css?v=0.19.1">
-    <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223">
+    <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223-modern">
+    <link rel="stylesheet" href="/assets/css/modern.css?v=20261223-modern">
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -349,10 +350,39 @@
       </div>
     </div>
 
+    <div class="modal" id="code-export-modal" role="dialog" aria-modal="true" aria-labelledby="code-export-title" hidden>
+      <div class="modal-card code-export-card">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow">REPRODUCIBLE NOTEBOOK</span>
+            <h2 id="code-export-title">导出实验代码</h2>
+          </div>
+          <button class="icon-button" id="close-code-export" type="button" aria-label="关闭代码导出">×</button>
+        </div>
+        <p class="modal-note" id="code-export-note">代码会按你当前选择的字段与参数生成，数据仅内嵌在本地下载的 Python 文件中。</p>
+        <div class="code-export-meta" aria-label="代码导出摘要">
+          <article><span>实验</span><strong id="code-export-experiment">—</strong></article>
+          <article><span>数据集</span><strong id="code-export-dataset">—</strong></article>
+          <article><span>规模</span><strong id="code-export-size">—</strong></article>
+          <article><span>依赖</span><strong id="code-export-dependencies">—</strong></article>
+        </div>
+        <div class="code-export-toolbar">
+          <p id="code-export-parameter-summary"></p>
+          <div class="code-export-actions">
+            <button class="button button-small button-secondary" id="code-export-copy" type="button">复制代码</button>
+            <button class="button button-small button-secondary" id="code-export-csv" type="button">下载数据 CSV</button>
+            <button class="button button-small button-primary" id="code-export-download" type="button">下载 Python 脚本</button>
+          </div>
+        </div>
+        <pre class="code-export-preview" tabindex="0" aria-label="Python 代码预览"><code id="code-export-preview">—</code></pre>
+        <p class="code-export-footnote">脚本内嵌的是当前浏览器中的数据副本。运行前请按文件头说明安装依赖；修改字段或参数后再次导出即可获得新版本。</p>
+      </div>
+    </div>
+
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <script src="/assets/vendor/echarts.min.js?v=5.6.0"></script>
     <script src="/assets/vendor/xlsx.full.min.js?v=0.20.3"></script>
-    <script type="module" src="/assets/js/app.js?v=20261223"></script>
+    <script type="module" src="/assets/js/app.js?v=20261223-modern"></script>
   </body>
 </html>

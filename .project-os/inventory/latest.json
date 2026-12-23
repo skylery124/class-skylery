@@ -2,32 +2,53 @@
   "schema_version": 1,
   "tool_version": "1.0.1",
   "project_name": "class-skylery",
-  "generated_at": "2026-12-23T19:33:18+08:00",
+  "generated_at": "2026-12-23T20:58:06+08:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10"
   },
   "summary": {
-    "total_entries": 131,
-    "files": 128,
+    "total_entries": 161,
+    "files": 158,
     "directories_and_links": 3,
     "categories": {
       "source": 0,
-      "code": 26,
+      "code": 36,
       "result": 0,
-      "docs": 16,
-      "work": 78,
+      "docs": 26,
+      "work": 88,
       "protected": 8,
       "delete_candidate": 3
     },
     "auto_safe_count": 0,
     "auto_safe_bytes": 0,
-    "review_required": 83,
-    "duplicate_groups": 1,
+    "review_required": 108,
+    "duplicate_groups": 5,
     "tracked_files": 102,
     "scan_errors": 0
   },
   "duplicates": [
+    {
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "size": 9548,
+      "canonical": ".playwright-cli/class-skylery-gower-dataset.py",
+      "paths": [
+        ".playwright-cli/class-skylery-gower-dataset.py",
+        ".playwright-cli/class-skylery-gower-dataset-1.py",
+        ".playwright-cli/class-skylery-gower-dataset-2.py",
+        ".playwright-cli/class-skylery-gower-dataset-3.py",
+        ".playwright-cli/class-skylery-gower-dataset-4.py"
+      ]
+    },
+    {
+      "sha256": "06ca686fff84a5868b91619a902dda50e3ed0367a38d2212b425d52ba968e037",
+      "size": 10172,
+      "canonical": ".playwright-cli/class-skylery-gower-dataset-5.py",
+      "paths": [
+        ".playwright-cli/class-skylery-gower-dataset-5.py",
+        ".playwright-cli/class-skylery-gower-dataset-6.py"
+      ]
+    },
     {
       "sha256": "c6bc224f9b78192b83fef57e59cd458a97ff729e8851e225a66e6ceb08e55972",
       "size": 28864,
@@ -35,6 +56,35 @@
       "paths": [
         ".playwright-cli/page-2026-12-23T11-29-20-479Z.yml",
         ".playwright-cli/page-2026-12-23T11-32-11-237Z.yml"
+      ]
+    },
+    {
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "size": 28861,
+      "canonical": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "paths": [
+        ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+        ".playwright-cli/page-2026-12-23T12-24-27-474Z.yml",
+        ".playwright-cli/page-2026-12-23T12-26-14-228Z.yml",
+        ".playwright-cli/page-2026-12-23T12-28-22-128Z.yml",
+        ".playwright-cli/page-2026-12-23T12-48-34-382Z.yml",
+        ".playwright-cli/page-2026-12-23T12-49-22-081Z.yml",
+        ".playwright-cli/page-2026-12-23T12-51-25-709Z.yml",
+        ".playwright-cli/page-2026-12-23T12-53-02-749Z.yml"
+      ]
+    },
+    {
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "size": 456,
+      "canonical": ".playwright-cli/购买电脑决策表.csv",
+      "paths": [
+        ".playwright-cli/购买电脑决策表.csv",
+        ".playwright-cli/购买电脑决策表-1.csv",
+        ".playwright-cli/购买电脑决策表-2.csv",
+        ".playwright-cli/购买电脑决策表-3.csv",
+        ".playwright-cli/购买电脑决策表-4.csv",
+        ".playwright-cli/购买电脑决策表-5.csv",
+        ".playwright-cli/购买电脑决策表-6.csv"
       ]
     }
   ],
@@ -116,6 +166,144 @@
       "hash_status": "hashed"
     },
     {
+      "path": ".playwright-cli/class-skylery-gower-dataset-1.py",
+      "type": "file",
+      "size": 9548,
+      "mtime_ns": 1798028784587965700,
+      "modified_at": "2026-12-23T12:26:24+00:00",
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同",
+      "reason_codes": [
+        "code",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/class-skylery-gower-dataset.py",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset-2.py",
+      "type": "file",
+      "size": 9548,
+      "mtime_ns": 1798028822256013100,
+      "modified_at": "2026-12-23T12:27:02+00:00",
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同",
+      "reason_codes": [
+        "code",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/class-skylery-gower-dataset.py",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset-3.py",
+      "type": "file",
+      "size": 9548,
+      "mtime_ns": 1798028872944310400,
+      "modified_at": "2026-12-23T12:27:52+00:00",
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同",
+      "reason_codes": [
+        "code",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/class-skylery-gower-dataset.py",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset-4.py",
+      "type": "file",
+      "size": 9548,
+      "mtime_ns": 1798028912863614400,
+      "modified_at": "2026-12-23T12:28:32+00:00",
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同",
+      "reason_codes": [
+        "code",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/class-skylery-gower-dataset.py",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset-5.py",
+      "type": "file",
+      "size": 10172,
+      "mtime_ns": 1798030143440382800,
+      "modified_at": "2026-12-23T12:49:03+00:00",
+      "sha256": "06ca686fff84a5868b91619a902dda50e3ed0367a38d2212b425d52ba968e037",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset-6.py",
+      "type": "file",
+      "size": 10172,
+      "mtime_ns": 1798030399656750200,
+      "modified_at": "2026-12-23T12:53:19+00:00",
+      "sha256": "06ca686fff84a5868b91619a902dda50e3ed0367a38d2212b425d52ba968e037",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同",
+      "reason_codes": [
+        "code",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/class-skylery-gower-dataset-5.py",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/class-skylery-gower-dataset.py",
+      "type": "file",
+      "size": 9548,
+      "mtime_ns": 1798028685903472200,
+      "modified_at": "2026-12-23T12:24:45+00:00",
+      "sha256": "b515b9bb66240f4a6f8aefecb57fa8c7fc4103b0047702c31d8d32625794b30c",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": ".playwright-cli/console-2026-12-23T10-59-48-773Z.log",
       "type": "file",
       "size": 450216,
@@ -126,6 +314,25 @@
       "reason": "日志、临时输出或过程文件；需确认是否保留",
       "reason_codes": [
         "intermediate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/modern-home.png",
+      "type": "file",
+      "size": 667409,
+      "mtime_ns": 1798028481858215600,
+      "modified_at": "2026-12-23T12:21:21+00:00",
+      "sha256": "f39e9cb789d1b69b8b36969698d3353da62f3b7e90c786e97bf08de6c21ba4d9",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
       ],
       "auto_safe": false,
       "review_required": true,
@@ -440,6 +647,203 @@
       "hash_status": "hashed"
     },
     {
+      "path": ".playwright-cli/page-2026-12-23T12-11-32-769Z.yml",
+      "type": "file",
+      "size": 0,
+      "mtime_ns": 1798027892775949400,
+      "modified_at": "2026-12-23T12:11:32+00:00",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798028327593588500,
+      "modified_at": "2026-12-23T12:18:47+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-21-06-170Z.yml",
+      "type": "file",
+      "size": 31162,
+      "mtime_ns": 1798028466177787300,
+      "modified_at": "2026-12-23T12:21:06+00:00",
+      "sha256": "1cdf91f01ab50630625cbb4d7a88f8657eb8da125fd8a52351a145f09e2e93b9",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-24-27-474Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798028667484614500,
+      "modified_at": "2026-12-23T12:24:27+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-26-14-228Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798028774236470500,
+      "modified_at": "2026-12-23T12:26:14+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-28-22-128Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798028902137601400,
+      "modified_at": "2026-12-23T12:28:22+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-48-34-382Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798030114394268100,
+      "modified_at": "2026-12-23T12:48:34+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-49-22-081Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798030162094743600,
+      "modified_at": "2026-12-23T12:49:22+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-51-25-709Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798030285718977100,
+      "modified_at": "2026-12-23T12:51:25+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T12-53-02-749Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798030382766001100,
+      "modified_at": "2026-12-23T12:53:02+00:00",
+      "sha256": "fe2e90f3ed4e50a1f730237ecc4aa65b8dac3c3358c54f08b5a5af4a34539e26",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T12-18-47-586Z.yml",
+      "hash_status": "hashed"
+    },
+    {
       "path": ".playwright-cli/real-ai-smoke.js",
       "type": "file",
       "size": 3333,
@@ -459,11 +863,150 @@
       "hash_status": "hashed"
     },
     {
+      "path": ".playwright-cli/购买电脑决策表-1.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798028784819551900,
+      "modified_at": "2026-12-23T12:26:24+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表-2.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798028822485089000,
+      "modified_at": "2026-12-23T12:27:02+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表-3.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798028873213086200,
+      "modified_at": "2026-12-23T12:27:53+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表-4.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798028913096249700,
+      "modified_at": "2026-12-23T12:28:33+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表-5.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798030143746218400,
+      "modified_at": "2026-12-23T12:49:03+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表-6.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798030400010371500,
+      "modified_at": "2026-12-23T12:53:20+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同",
+      "reason_codes": [
+        "ambiguous_data",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/购买电脑决策表.csv",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/购买电脑决策表.csv",
+      "type": "file",
+      "size": 456,
+      "mtime_ns": 1798028686173040300,
+      "modified_at": "2026-12-23T12:24:46+00:00",
+      "sha256": "f99fd3f5d0cca19fd95eaa013b3ed5a8af760528420abc08372e2305fa8e0d3e",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "__pycache__",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1798025254679950400,
-      "modified_at": "2026-12-23T11:27:34+00:00",
+      "mtime_ns": 1798030023661927000,
+      "modified_at": "2026-12-23T12:47:03+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -537,10 +1080,10 @@
     {
       "path": "mobile-ai-formulas.png",
       "type": "file",
-      "size": 59923,
-      "mtime_ns": 1798025483182573700,
-      "modified_at": "2026-12-23T11:31:23+00:00",
-      "sha256": "f682cf1ff3630694b6bf7ea96fab883ebe0f1cc3943947e2f09d29d82004a4c7",
+      "size": 59390,
+      "mtime_ns": 1798030330187738300,
+      "modified_at": "2026-12-23T12:52:10+00:00",
+      "sha256": "13c9a5c942db4cba86490ae20c27bc8a7167c31773c74ed155f5312493310205",
       "category": "work",
       "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
       "reason_codes": [
@@ -556,10 +1099,29 @@
     {
       "path": "mobile-cluster.png",
       "type": "file",
-      "size": 189028,
-      "mtime_ns": 1798025431516609100,
-      "modified_at": "2026-12-23T11:30:31+00:00",
-      "sha256": "b298343d31ecc3400d162ef02111248b5c68d905a7b051ec9dfd3a2517ea54d2",
+      "size": 246740,
+      "mtime_ns": 1798030192072393000,
+      "modified_at": "2026-12-23T12:49:52+00:00",
+      "sha256": "70f7f49a7e212affb068d5d5c3ad3f3e7dc61cd4e64073148c288470c8fd8991",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "mobile-code-export.png",
+      "type": "file",
+      "size": 132281,
+      "mtime_ns": 1798030410983865800,
+      "modified_at": "2026-12-23T12:53:30+00:00",
+      "sha256": "38bb7ce08f1df51ed070fff176b77e2df3d27c16b61853ee375ccd55bd8a498b",
       "category": "work",
       "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
       "reason_codes": [
@@ -708,10 +1270,10 @@
     {
       "path": "ops/deploy.ps1",
       "type": "file",
-      "size": 3531,
-      "mtime_ns": 1798024152975014800,
-      "modified_at": "2026-12-23T11:09:12+00:00",
-      "sha256": "28aeb1d13c822e41cfb6b4f4a38e5362e45d0854b124b987cade8153189bb432",
+      "size": 3648,
+      "mtime_ns": 1798028283978779300,
+      "modified_at": "2026-12-23T12:18:03+00:00",
+      "sha256": "e0e64eda85073627ba666497e8a7affb82d9a49f9c570da4b9fee4bf402899dd",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -820,6 +1382,25 @@
       "hash_status": "hashed"
     },
     {
+      "path": "public/assets/css/modern.css",
+      "type": "file",
+      "size": 41204,
+      "mtime_ns": 1798028961543741800,
+      "modified_at": "2026-12-23T12:29:21+00:00",
+      "sha256": "430fa2a97d79cee79f4c9407248c491ef9b67cd115c789e67d94a1ba73979707",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "public/assets/css/rich-text.css",
       "type": "file",
       "size": 4286,
@@ -898,10 +1479,10 @@
     {
       "path": "public/assets/js/app.js",
       "type": "file",
-      "size": 101455,
-      "mtime_ns": 1798025029665708700,
-      "modified_at": "2026-12-23T11:23:49+00:00",
-      "sha256": "3569d4a120c0c259ed2cf669a8d59e7f587d280ea264c62d611ab4224918fb44",
+      "size": 113954,
+      "mtime_ns": 1798029568231908600,
+      "modified_at": "2026-12-23T12:39:28+00:00",
+      "sha256": "ab28bd950d414d214d9cb9547e9f3d8ab7de8f0f1cc940f2ac8f3a072acc1310",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -930,6 +1511,25 @@
       "review_required": false,
       "protected": false,
       "git_tracked": true,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/js/code-export.js",
+      "type": "file",
+      "size": 61236,
+      "mtime_ns": 1798029568238428900,
+      "modified_at": "2026-12-23T12:39:28+00:00",
+      "sha256": "634e62c10cecfe39526bab37d1c7eb796f3959cdc6890c3e4b4c8e56ec074040",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2285,10 +2885,10 @@
     {
       "path": "public/index.html",
       "type": "file",
-      "size": 20098,
-      "mtime_ns": 1798024936863038800,
-      "modified_at": "2026-12-23T11:22:16+00:00",
-      "sha256": "fb196d74cbb26135316281dd11112be747dc6fc9fc155c7370b5cc0da7c19d29",
+      "size": 22249,
+      "mtime_ns": 1798027689150775600,
+      "modified_at": "2026-12-23T12:08:09+00:00",
+      "sha256": "b7c8b948e63b1b912c516239f188baecc4f76a1e6adf4ff3f129b060701e5f4a",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -2304,10 +2904,10 @@
     {
       "path": "README.md",
       "type": "file",
-      "size": 4126,
-      "mtime_ns": 1798025106638749300,
-      "modified_at": "2026-12-23T11:25:06+00:00",
-      "sha256": "c6379695a052efe627c595228bd2ae7a565fc8afee99a86236dd0ea5d88b5fb3",
+      "size": 4504,
+      "mtime_ns": 1798028283981247600,
+      "modified_at": "2026-12-23T12:18:03+00:00",
+      "sha256": "942a9c812dcac9477e2d3b46f61b0e600739db2a285faf276a7a5264f7570ba2",
       "category": "protected",
       "reason": "命中受保护文件名或敏感配置规则",
       "reason_codes": [
@@ -2393,6 +2993,44 @@
       "review_required": true,
       "protected": false,
       "git_tracked": true,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/code-export-smoke.js",
+      "type": "file",
+      "size": 20399,
+      "mtime_ns": 1798030081622182400,
+      "modified_at": "2026-12-23T12:48:01+00:00",
+      "sha256": "7700b7e4a691dcadb1faf516d8a95cf9c459c3d2e9f06c9075531e6ffbfbb4be",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/code-export.test.mjs",
+      "type": "file",
+      "size": 26979,
+      "mtime_ns": 1798029929409149800,
+      "modified_at": "2026-12-23T12:45:29+00:00",
+      "sha256": "44afa5e715558b239041e6aadc9d05d0b8966457584e83177807acb81cbb9319",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2531,5 +3169,5 @@
     }
   ],
   "errors": [],
-  "content_digest": "fd1e0e1f88c980f4"
+  "content_digest": "3038fbf466cb3feb"
 }

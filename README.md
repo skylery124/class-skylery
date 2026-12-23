@@ -12,7 +12,8 @@
 - **自动上传分析**：支持 CSV、TSV、XLSX、XLS；识别字段类型与实验结构，推荐方法并自动生成图表和解释。
 - **逐图教学解读**：每张图提供图的作用、阅读方式，以及根据当前结果动态生成的结论。
 - **划词 AI 助教**：选中课程解释后可带入选区追问；DeepSeek 密钥仅保存在服务端环境变量。
-- **导出与响应式**：可导出单图 PNG 与 Markdown 实验报告；覆盖桌面和移动端。
+- **实验代码导出**：按当前实验、字段与参数生成独立 Python 教学脚本，内嵌当前数据副本，并同时导出带 UTF-8 BOM 的 CSV。脚本包含依赖说明、结果输出与 PNG 图表。
+- **导出与响应式**：可导出单图 PNG、Markdown 实验报告、Python 脚本与数据 CSV；现代浅色界面覆盖桌面和移动端。
 
 ## 本地运行
 
@@ -31,9 +32,10 @@ node --test tests/*.test.mjs
 python -m unittest discover -s tests -p "test_server.py"
 npx playwright cli -s=class-lab run-code --filename=tests/ui-smoke.js
 npx playwright cli -s=class-lab run-code --filename=tests/library-ai-smoke.js
+npx playwright cli -s=class-lab run-code --filename=tests/code-export-smoke.js
 ```
 
-浏览器回归默认使用本地 `http://127.0.0.1:18765/`，可通过 `CLASS_LAB_BASE_URL` 指向线上站点；覆盖独立视图导航、十份课程数据、宽表与长表 DTW 自动识别、上传 CSV/TSV/XLSX/XLS、AI 富文本与公式、划词引用、安全转义与 390px 移动端布局。
+浏览器回归默认使用本地 `http://127.0.0.1:18765/`，可通过 `CLASS_LAB_BASE_URL` 指向线上站点；覆盖独立视图导航、十份课程数据、宽表与长表 DTW 自动识别、上传 CSV/TSV/XLSX/XLS、AI 富文本与公式、划词引用、五类实验代码与数据导出、安全转义和 390px 移动端布局。
 
 ## 目录
 

@@ -76,3 +76,19 @@
 - 自动候选项：0；实际隔离：0
 - 报告：`.project-os/reports/close-20261223T193319.md`
 - 备注：独立实验视图、十份数据集与公式富文本已上线；仅生成收尾报告，不清理。
+
+## 2026-12-23T20:06:40+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：阶段：启动界面现代化与代码导出优化；关键检查：Git main 干净，HEAD 7313e039，Project OS 与项目边界已核对；结果：确认现有五实验控件、独立导航、数据集库和 AI 富文本架构，尚未修改文件；下一步：并行实现 modern.css 与可测试的 Python 代码导出器，再接入模态框并回归、部署。
+- Git：`main` @ `7313e039879e`，有未提交修改，变更 5 项
+- 文件扫描：128 个，摘要 `fd1e0e1f88c980f4`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T20:58:07+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：现代界面与五实验 Python/CSV 代码导出已完成并通过发布前验证；关键命令：node --test tests/code-export.test.mjs、npm test、python -m unittest discover -s tests -p test_server.py、Playwright tests/ui-smoke.js、tests/library-ai-smoke.js、tests/code-export-smoke.js；结果：代码导出 11/11、项目测试 51/51、服务端 9/9，浏览器回归无错误，密钥模式匹配文件数为 0；下一步：提交推送 GitHub、部署 class.skylery.cn 并做线上验收。
+- Git：`main` @ `7313e039879e`，有未提交修改，变更 16 项
+- 文件扫描：158 个，摘要 `3038fbf466cb3feb`
+- 分类摘要：`.project-os/inventory/latest-summary.md`

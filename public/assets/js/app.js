@@ -25,6 +25,7 @@ import {
 } from "./dataset-library.js";
 import { renderAiAnswer } from "./rich-text.js";
 import { getSample } from "./samples.js";
+import { generatePythonCode, toCsv } from "./code-export.js";
 
 const EXPERIMENT_META = {
   gower: {
@@ -138,6 +139,15 @@ const state = {
   contextSummaries: {},
   activeExperiment: "overview",
   sampleId: "",
+  codeExport: {
+    experiment: "",
+    filename: "",
+    code: "",
+    csv: "",
+    datasetName: "",
+    requestId: 0,
+    trigger: null,
+  },
   ai: {
     selection: "",
     experiment: "课程概览",
@@ -514,6 +524,7 @@ function tableHtml(columns, rows, numericColumns = new Set(), caption = "") {
 function openDataModal() {
   const dataset = state.dataset;
   if (!dataset) return;
+  closeCodeExport();
   const numeric = new Set(dataset.columns.filter((column) => column.type === "numeric").map((column) => column.name));
   $("#data-modal-title").textContent = dataset.name;
   $("#data-modal-note").textContent = `仅展示前 ${Math.min(80, dataset.rows.length)} 行。数据类型由系统推断，可在各实验参数区改选具体字段。`;
@@ -577,16 +588,16 @@ function selectField(id, label, options, selected, hint = "") {
 
 function switchField(id, label, checked, hint = "") {
   return `
-    <div class="switch-row">
-      <label for="${id}">
+    <label class="switch-row" for="${id}">
+      <span>
         ${esc(label)}
         ${hint ? `<small>${esc(hint)}</small>` : ""}
-      </label>
+      </span>
       <span class="switch">
         <input id="${id}" type="checkbox" ${checked ? "checked" : ""}>
         <span class="switch-track"></span>
       </span>
-    </div>
+    </label>
   `;
 }
 
@@ -742,6 +753,16 @@ function renderEmptyResult(experiment, hasDataset) {
   `;
 }
 
+function configActionsMarkup(experiment) {
+  return `
+    <div class="config-actions">
+      <button class="button button-primary" type="submit">运行分析</button>
+      <button class="button button-secondary" type="button" data-export-code="${experiment}" title="按当前数据和参数生成可运行的 Python 脚本">导出代码</button>
+      <button class="button button-ghost" type="button" data-reset-config="${experiment}" title="用推荐设置重置参数">重置</button>
+    </div>
+  `;
+}
+
 function renderLabs() {
   disposeCharts();
   const root = $("#lab-root");
@@ -791,12 +812,7 @@ function renderLabs() {
             </div>
             <div class="config-body">
               ${renderControls(experiment, dataset)}
-              ${dataset ? `
-                <div class="config-actions">
-                  <button class="button button-primary" type="submit">运行分析</button>
-                  <button class="button button-secondary" type="button" data-reset-config="${experiment}" title="用推荐设置重置参数">重置</button>
-                </div>
-              ` : ""}
+              ${dataset ? configActionsMarkup(experiment) : ""}
             </div>
           </form>
           <section class="result-panel" aria-labelledby="result-title-${experiment}">
@@ -869,13 +885,252 @@ function downloadFile(filename, content, type = "text/plain;charset=utf-8") {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function safeFilename(value, fallback = "dataset") {
+  const cleaned = String(value ?? "")
+    .replace(/\.[a-z0-9]{1,8}$/i, "")
+    .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, "-")
+    .replace(/\s+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 72);
+  return cleaned || fallback;
+}
+
+function selectedNames(name, root = document) {
+  return $$(`input[name="${name}"]:checked`, root).map((input) => input.value);
+}
+
+function collectExperimentConfig(experiment, dataset, root = document) {
+  if (experiment === "gower") {
+    const features = selectedNames("gower-feature", root).map((name) => {
+      const index = dataset.columns.findIndex((column) => column.name === name);
+      const select = $(`select[name="gower-feature-type"][data-index="${index}"]`, root);
+      const original = dataset.columns[index];
+      const selectedType = select?.value || original?.type || "categorical";
+      const type = selectedType === "boolean"
+        && !dataset.rows.some((row) => typeof row[name] === "boolean")
+        ? "categorical"
+        : selectedType;
+      return { name, type, weight: 1 };
+    });
+    return {
+      features,
+      labelField: $("#gower-label", root)?.value || "",
+      showRaw: $("#gower-show-raw", root)?.checked ?? true,
+    };
+  }
+  if (experiment === "pca") {
+    return {
+      features: selectedNames("pca-feature", root),
+      standardize: $("#pca-standardize", root)?.checked ?? true,
+      colorField: $("#pca-color", root)?.value || "",
+    };
+  }
+  if (experiment === "dtw") {
+    const inferred = inferDTWConfig(dataset);
+    const mode = $('input[name="dtw-mode"]:checked', root)?.value || inferred.mode;
+    const common = {
+      mode,
+      normalize: $("#dtw-normalize", root)?.checked ?? false,
+      window: Math.max(0, Math.floor(Number($("#dtw-window", root)?.value || 0))),
+    };
+    if (mode === "long") {
+      return {
+        ...common,
+        seriesField: $("#dtw-series-field", root)?.value || inferred.seriesField || "",
+        orderField: $("#dtw-order-field", root)?.value ?? inferred.orderField ?? "",
+        valueField: $("#dtw-value-field", root)?.value || inferred.valueField || "",
+      };
+    }
+    return {
+      ...common,
+      fieldA: $("#dtw-field-a", root)?.value || inferred.fieldA || "",
+      fieldB: $("#dtw-field-b", root)?.value || inferred.fieldB || "",
+      orderField: $("#dtw-order-field", root)?.value ?? inferred.orderField ?? "",
+    };
+  }
+  if (experiment === "trees") {
+    return {
+      target: $("#tree-target", root)?.value || "",
+      features: selectedNames("tree-feature", root),
+      maxDepth: Math.max(1, Math.min(12, Number($("#tree-depth", root)?.value || 5))),
+      minLeaf: Math.max(1, Number($("#tree-min-leaf", root)?.value || 1)),
+      loo: $("#tree-loo", root)?.checked ?? true,
+    };
+  }
+
+  const features = selectedNames("cluster-feature", root);
+  const standardize = $("#cluster-standardize", root)?.checked ?? true;
+  const minPts = Math.max(2, Number($("#cluster-minpts", root)?.value || 4));
+  const rawEps = $("#cluster-eps", root)?.value?.trim() || "";
+  let eps = rawEps ? Math.max(0.01, Number(rawEps)) : null;
+  if (!Number.isFinite(eps)) eps = null;
+  if (eps == null && features.length) {
+    const retainedRows = dataset.rows.filter((row) =>
+      features.every((name) => numericValue(row[name]) != null)
+    );
+    if (retainedRows.length >= 4) {
+      const suggestion = suggestDBSCANEps(
+        retainedRows,
+        features.map((name) => ({ name, label: name, type: "numeric" })),
+        { minPts, standardize },
+      );
+      const candidate = Number(
+        suggestion?.eps ?? suggestion?.suggestedEps ?? suggestion?.candidate ?? 0.8,
+      );
+      const rounded = Number(number(candidate, 3));
+      eps = Math.max(0.01, Number.isFinite(rounded) ? rounded : 0.8);
+    }
+  }
+  return {
+    features,
+    standardize,
+    k: Math.max(2, Math.min(10, Number($("#cluster-k", root)?.value || 3))),
+    minPts,
+    method: $("#cluster-method", root)?.value || "ward",
+    eps,
+  };
+}
+
+function exportParameterSummary(experiment, config) {
+  if (experiment === "gower") {
+    const customTypes = config.features.filter((feature) => feature.type !== "numeric" && feature.type !== "categorical").length;
+    return `${config.features.length} 个字段 · 权重均为 1 · 标签字段：${config.labelField || "按行号"}${customTypes ? ` · ${customTypes} 个布尔字段` : ""}`;
+  }
+  if (experiment === "pca") {
+    return `${config.features.length} 个数值特征 · ${config.standardize ? "Z-score 标准化" : "保留原始尺度"} · 着色：${config.colorField || "无"}`;
+  }
+  if (experiment === "dtw") {
+    const fields = config.mode === "long"
+      ? `${config.seriesField} / ${config.orderField || "原始顺序"} / ${config.valueField}`
+      : `${config.fieldA} ↔ ${config.fieldB}`;
+    return `${config.mode === "long" ? "长表" : "宽表"} · ${fields} · ${config.normalize ? "已标准化" : "原始幅值"} · 窗口 ${config.window || "不限"}`;
+  }
+  if (experiment === "trees") {
+    return `目标：${config.target} · ${config.features.length} 个训练特征 · 最大深度 ${config.maxDepth} · 最少叶节点 ${config.minLeaf} · ${config.loo ? "留一法评估" : "训练集评估"}`;
+  }
+  return `${config.features.length} 个数值特征 · ${config.standardize ? "Z-score 标准化" : "原始尺度"} · K=${config.k} · minPts=${config.minPts} · ${config.method} · eps=${config.eps ?? "自动"}`;
+}
+
+const EXPORT_DEPENDENCIES = {
+  gower: "NumPy · matplotlib",
+  pca: "pandas · NumPy · scikit-learn · matplotlib",
+  dtw: "NumPy · matplotlib",
+  trees: "NumPy · matplotlib",
+  cluster: "pandas · NumPy · SciPy · scikit-learn · matplotlib",
+};
+
+function normalizeExportResult(result, experiment) {
+  const fallbackFilename = `class-skylery-${experiment}-reproduce.py`;
+  if (typeof result === "string") {
+    return {
+      code: result,
+      filename: fallbackFilename,
+      dependencies: EXPORT_DEPENDENCIES[experiment],
+      parameterSummary: "",
+    };
+  }
+  const code = result?.code ?? result?.script ?? "";
+  if (!code) throw new Error("代码生成器没有返回可用的 Python 脚本。");
+  const dependencies = Array.isArray(result.dependencies)
+    ? result.dependencies.join(" · ")
+    : result.dependencies || EXPORT_DEPENDENCIES[experiment];
+  return {
+    code,
+    filename: result.filename || fallbackFilename,
+    dependencies,
+    parameterSummary: result.parameterSummary || result.summary || "",
+  };
+}
+
+async function copyText(text) {
+  const previousFocus = document.activeElement;
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return;
+    } catch {
+      // Clipboard API can be denied outside a direct user gesture; use a local fallback.
+    }
+  }
+  const textarea = document.createElement("textarea");
+  textarea.value = text;
+  textarea.setAttribute("readonly", "");
+  textarea.style.position = "fixed";
+  textarea.style.opacity = "0";
+  document.body.append(textarea);
+  textarea.select();
+  const copied = document.execCommand("copy");
+  textarea.remove();
+  previousFocus?.focus?.();
+  if (!copied) throw new Error("浏览器不允许访问剪贴板，请手动选择代码复制。");
+}
+
+async function openCodeExport(experiment, trigger = null) {
+  const dataset = state.dataset;
+  if (!dataset) {
+    toast("请先上传数据或加载示例，再导出代码。", "error");
+    return;
+  }
+  experiment = normalizeExperiment(experiment);
+  const requestId = (state.codeExport.requestId || 0) + 1;
+  state.codeExport.requestId = requestId;
+  if (!$("#data-modal").hidden) $("#data-modal").hidden = true;
+  try {
+    const root = document.getElementById(`lab-${experiment}`) || document;
+    const config = collectExperimentConfig(experiment, dataset, root);
+    const result = normalizeExportResult(
+      await generatePythonCode({ experiment, dataset, config }),
+      experiment,
+    );
+    if (state.codeExport.requestId !== requestId || state.dataset !== dataset) return;
+    const csv = toCsv(dataset);
+    const summary = result.parameterSummary || exportParameterSummary(experiment, config);
+    state.codeExport = {
+      experiment,
+      filename: safeFilename(result.filename, `class-skylery-${experiment}-reproduce`) + ".py",
+      code: result.code,
+      csv,
+      datasetName: dataset.name || "current-dataset",
+      trigger,
+    };
+    const modal = $("#code-export-modal");
+    $("#code-export-experiment").textContent = `${EXPERIMENT_META[experiment].number} · ${EXPERIMENT_META[experiment].short}`;
+    $("#code-export-dataset").textContent = dataset.name || "当前数据";
+    $("#code-export-size").textContent = `${dataset.rows.length} 行 × ${dataset.columns.length} 列`;
+    $("#code-export-dependencies").textContent = result.dependencies;
+    $("#code-export-parameter-summary").textContent = summary;
+    $("#code-export-preview").textContent = result.code;
+    modal.scrollTop = 0;
+    modal.hidden = false;
+    document.body.classList.add("modal-open");
+    $(".code-export-preview", modal).scrollTop = 0;
+    window.setTimeout(() => $("#close-code-export").focus(), 0);
+  } catch (error) {
+    console.error(error);
+    toast(error instanceof Error ? error.message : "代码生成失败", "error");
+  }
+}
+
+function closeCodeExport() {
+  const modal = $("#code-export-modal");
+  if (!modal || modal.hidden) return;
+  const trigger = state.codeExport.trigger;
+  modal.hidden = true;
+  document.body.classList.remove("modal-open");
+  if (trigger?.isConnected) trigger.focus();
+  else {
+    document.querySelector(".lab-section:not([hidden]) [data-export-code]")?.focus();
+  }
+}
+
 function reportActions(experiment, report) {
   const actions = $(`#result-actions-${experiment}`);
   if (!actions) return;
   actions.innerHTML = `
+    <button class="button button-small button-secondary" type="button" data-export-code="${experiment}">导出代码</button>
     <button class="button button-small button-secondary" type="button" data-export-report="${experiment}">导出报告</button>
   `;
-  actions.querySelector("button").addEventListener("click", () => {
+  actions.querySelector("[data-export-report]").addEventListener("click", () => {
     const filename = `class-skylery-${experiment}-${new Date().toISOString().slice(0, 10)}.md`;
     downloadFile(filename, markdownReport(experiment, report), "text/markdown;charset=utf-8");
     toast("实验报告已导出");
@@ -1159,7 +1414,7 @@ async function runPCAExperiment(experiment) {
   const featureNames = features.map((feature) => feature.name);
   const retainedRows = dataset.rows.filter((row) => featureNames.every((name) => numericValue(row[name]) != null));
   const dropped = dataset.rows.length - retainedRows.length;
-  if (retainedRows.length < 3) throw new Error("删除缺失行后不足 3 个样本，无法稳定计算 PCA。");
+  if (retainedRows.length < 2) throw new Error("删除缺失行后不足 2 个样本，无法计算 PCA。");
   const result = runPCA(retainedRows, features, { standardize });
   result.labels = retainedRows.map((row, index) => sampleLabel(row, index, preferredLabelColumn(dataset)));
   result.sampleNames = result.labels;
@@ -1684,12 +1939,7 @@ function resetConfig(experiment) {
     </div>
     <div class="config-body">
       ${renderControls(experiment, state.dataset)}
-      ${state.dataset ? `
-        <div class="config-actions">
-          <button class="button button-primary" type="submit">运行分析</button>
-          <button class="button button-secondary" type="button" data-reset-config="${experiment}" title="用推荐设置重置参数">重置</button>
-        </div>
-      ` : ""}
+      ${state.dataset ? configActionsMarkup(experiment) : ""}
     </div>
   `;
   toast("参数已重置，点击运行即可应用");
@@ -1813,6 +2063,12 @@ function bindLabEvents() {
       runExperiment(run.dataset.runEmpty);
       return;
     }
+    const exportCode = event.target.closest("[data-export-code]");
+    if (exportCode) {
+      event.preventDefault();
+      openCodeExport(exportCode.dataset.exportCode, exportCode);
+      return;
+    }
     const load = event.target.closest("[data-load-lab-sample]");
     if (load) {
       event.preventDefault();
@@ -1887,6 +2143,74 @@ function bindViewHistory() {
   window.addEventListener("hashchange", () => {
     if (state.activeExperiment !== viewFromLocation()) {
       navigateToView(viewFromLocation(), { historyMode: "none", scroll: true });
+    }
+  });
+}
+
+function bindCodeExportModal() {
+  const modal = $("#code-export-modal");
+  $("#close-code-export").addEventListener("click", closeCodeExport);
+  modal.addEventListener("click", (event) => {
+    if (event.target === modal) closeCodeExport();
+  });
+  $("#code-export-download").addEventListener("click", () => {
+    if (!state.codeExport.code) return;
+    downloadFile(
+      state.codeExport.filename,
+      state.codeExport.code,
+      "text/x-python;charset=utf-8",
+    );
+    toast("Python 脚本已下载");
+  });
+  $("#code-export-csv").addEventListener("click", () => {
+    if (!state.codeExport.csv) return;
+    const csvName = safeFilename(
+      state.codeExport.datasetName,
+      `${state.codeExport.experiment}-data`,
+    ) + ".csv";
+    downloadFile(
+      csvName,
+      `\uFEFF${state.codeExport.csv}`,
+      "text/csv;charset=utf-8",
+    );
+    toast("当前数据 CSV 已下载");
+  });
+  $("#code-export-copy").addEventListener("click", async (event) => {
+    if (!state.codeExport.code) return;
+    const button = event.currentTarget;
+    const original = button.textContent;
+    try {
+      await copyText(state.codeExport.code);
+      button.textContent = "已复制";
+      toast("Python 代码已复制");
+      window.setTimeout(() => {
+        button.textContent = original;
+      }, 1600);
+    } catch (error) {
+      toast(error instanceof Error ? error.message : "复制失败", "error");
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (modal.hidden) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      closeCodeExport();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const focusable = $$(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      modal,
+    ).filter((node) => node.getClientRects().length > 0);
+    if (!focusable.length) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
     }
   });
 }
@@ -2117,6 +2441,7 @@ async function init() {
   bindLabEvents();
   bindStaticNavigation();
   bindViewHistory();
+  bindCodeExportModal();
   bindDataModal();
   bindAiEvents();
   bindSelectionAsk();
