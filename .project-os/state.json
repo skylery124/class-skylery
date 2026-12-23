@@ -8,20 +8,20 @@
     "objective": "建设 class.skylery.cn 数据挖掘实验教学站：五类算法、上传数据自动制图与解释、划词 AI 问答，并安全部署"
   },
   "last_event": {
-    "action": "close",
-    "at": "2026-12-23T21:07:57+08:00"
+    "action": "checkpoint",
+    "at": "2026-12-23T23:50:29+08:00"
   },
   "last_scan": {
-    "at": "2026-12-23T21:07:56+08:00",
-    "digest": "79eb8651e72d16ad",
-    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T210757.json",
+    "at": "2026-12-23T23:50:28+08:00",
+    "digest": "f16a75b39e5df12e",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T235029.json",
     "summary": ".project-os/inventory/latest-summary.md"
   },
   "last_checkpoint": {
-    "at": "2026-12-23T21:07:46+08:00",
+    "at": "2026-12-23T23:50:29+08:00",
     "session_id": "20261217T154604-007504",
-    "note": "GitHub 提交 09655d3 已推送至 origin/main 并部署到 https://class.skylery.cn；服务器 release=20261223T210009，systemd=active，Nginx 配置通过；线上 /api/health=200 且 aiConfigured=true，modern.css/code-export.js/app.js 均为 200 正确 MIME，CSP 保持 script-src self；线上 code export Playwright 回归 ok=true、browserErrors=[]，下载 Python 编译通过、CSV 首字节 EF BB BF；下一步：生成 close dry-run 报告并记录交付，不执行清理。",
-    "inventory_digest": "79eb8651e72d16ad"
+    "note": "步骤：完成 AI 助教语音输入、ASR 代理、独立限流与隐私边界；关键命令：node --test tests/*.test.mjs，python -m unittest discover -s tests -p test_server.py，Playwright ui/library-ai/code-export/voice-input smoke；结果：算法及前端单测 65 项、服务端 18 项和四组浏览器回归通过，密钥扫描无真实命中；下一步：Git 提交推送、生产部署与线上验收。",
+    "inventory_digest": "f16a75b39e5df12e"
   },
   "last_close": {
     "at": "2026-12-23T21:07:57+08:00",

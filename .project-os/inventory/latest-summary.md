@@ -1,11 +1,11 @@
 # 文件分类摘要 — class-skylery
 
-- 扫描时间：2026-12-23T21:07:56+08:00
-- 内容摘要：`79eb8651e72d16ad`
-- 文件：165；目录/链接记录：3
+- 扫描时间：2026-12-23T23:50:28+08:00
+- 内容摘要：`f16a75b39e5df12e`
+- 文件：176；目录/链接记录：3
 - 自动可隔离：0 个（0 B）
-- 需人工确认：114 个
-- 重复内容组：5 组
+- 需人工确认：123 个
+- 重复内容组：6 组
 - 扫描错误：0 个
 
 > `work` 表示中间产物，不等于可删除；只有 `delete_candidate` 才会进入清理评估。
@@ -16,10 +16,10 @@
 | 类别 | 说明 | 数量 |
 |---|---|---:|
 | source | 原始资料 | 0 |
-| code | 有效代码 | 39 |
+| code | 有效代码 | 43 |
 | result | 结果文件 | 0 |
-| docs | 文档/配置 | 28 |
-| work | 中间产物 | 90 |
+| docs | 文档/配置 | 31 |
+| work | 中间产物 | 94 |
 | protected | 受保护文件 | 8 |
 | delete_candidate | 可删除候选项 | 3 |
 
@@ -41,11 +41,15 @@
 | `.playwright-cli/class-skylery-gower-dataset-6.py` | file | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-7.py` | file | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-8.py` | file | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-9.py` | file | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset.py` | file | code | 代码或分析脚本；默认不作为可删除项 |
 | `.playwright-cli/console-2026-12-23T10-59-48-773Z.log` | file | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/console-2026-12-23T15-32-15-396Z.log` | file | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/console-2026-12-23T15-33-20-682Z.log` | file | work | 日志、临时输出或过程文件；需确认是否保留 |
 | `.playwright-cli/modern-home.png` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `.playwright-cli/page-2026-12-23T11-29-20-479Z.yml` | file | docs | 配置文件；视为有效资料 |
 | `.playwright-cli/page-2026-12-23T11-32-11-237Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T12-11-32-769Z.yml` | file | docs | 配置文件；视为有效资料 |
 | `.playwright-cli/page-2026-12-23T12-18-47-586Z.yml` | file | docs | 配置文件；视为有效资料 |
 | `.playwright-cli/page-2026-12-23T12-24-27-474Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同 |
 | `.playwright-cli/page-2026-12-23T12-26-14-228Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同 |
@@ -56,6 +60,9 @@
 | `.playwright-cli/page-2026-12-23T12-53-02-749Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-18-47-586Z.yml 完全相同 |
 | `.playwright-cli/page-2026-12-23T13-02-51-173Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同 |
 | `.playwright-cli/page-2026-12-23T13-05-45-645Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T15-32-15-565Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-11-32-769Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T15-33-20-912Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-11-32-769Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T15-45-58-565Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-11-32-769Z.yml 完全相同 |
 | `.playwright-cli/购买电脑决策表-1.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-2.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-3.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
@@ -64,6 +71,7 @@
 | `.playwright-cli/购买电脑决策表-6.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-7.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-8.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-9.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表.csv` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `__pycache__` | directory | delete_candidate | 依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录 |
 | `gower-desktop.png` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
@@ -125,14 +133,6 @@
 | `public/assets/vendor/katex/fonts/KaTeX_Script-Regular.woff2` | file | work | 未识别用途；保留并等待人工确认 |
 | `public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.ttf` | file | work | 未识别用途；保留并等待人工确认 |
 | `public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff2` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.ttf` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff2` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.ttf` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2` | file | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Size4-Regular.ttf` | file | work | 未识别用途；保留并等待人工确认 |
 
 仅显示前 100 个；完整清单见 `latest.json`。
 
@@ -141,7 +141,8 @@
 重复项不会被自动隔离。先确认哪个副本是权威版本。
 
 - 保留候选 `.playwright-cli/class-skylery-gower-dataset.py`；同哈希：`.playwright-cli/class-skylery-gower-dataset.py`、`.playwright-cli/class-skylery-gower-dataset-1.py`、`.playwright-cli/class-skylery-gower-dataset-2.py`、`.playwright-cli/class-skylery-gower-dataset-3.py`、`.playwright-cli/class-skylery-gower-dataset-4.py`
-- 保留候选 `.playwright-cli/class-skylery-gower-dataset-5.py`；同哈希：`.playwright-cli/class-skylery-gower-dataset-5.py`、`.playwright-cli/class-skylery-gower-dataset-6.py`、`.playwright-cli/class-skylery-gower-dataset-7.py`、`.playwright-cli/class-skylery-gower-dataset-8.py`
+- 保留候选 `.playwright-cli/class-skylery-gower-dataset-5.py`；同哈希：`.playwright-cli/class-skylery-gower-dataset-5.py`、`.playwright-cli/class-skylery-gower-dataset-6.py`、`.playwright-cli/class-skylery-gower-dataset-7.py`、`.playwright-cli/class-skylery-gower-dataset-8.py`、`.playwright-cli/class-skylery-gower-dataset-9.py`
 - 保留候选 `.playwright-cli/page-2026-12-23T11-29-20-479Z.yml`；同哈希：`.playwright-cli/page-2026-12-23T11-29-20-479Z.yml`、`.playwright-cli/page-2026-12-23T11-32-11-237Z.yml`、`.playwright-cli/page-2026-12-23T13-02-51-173Z.yml`、`.playwright-cli/page-2026-12-23T13-05-45-645Z.yml`
+- 保留候选 `.playwright-cli/page-2026-12-23T12-11-32-769Z.yml`；同哈希：`.playwright-cli/page-2026-12-23T12-11-32-769Z.yml`、`.playwright-cli/page-2026-12-23T15-32-15-565Z.yml`、`.playwright-cli/page-2026-12-23T15-33-20-912Z.yml`、`.playwright-cli/page-2026-12-23T15-45-58-565Z.yml`
 - 保留候选 `.playwright-cli/page-2026-12-23T12-18-47-586Z.yml`；同哈希：`.playwright-cli/page-2026-12-23T12-18-47-586Z.yml`、`.playwright-cli/page-2026-12-23T12-24-27-474Z.yml`、`.playwright-cli/page-2026-12-23T12-26-14-228Z.yml`、`.playwright-cli/page-2026-12-23T12-28-22-128Z.yml`、`.playwright-cli/page-2026-12-23T12-48-34-382Z.yml`、`.playwright-cli/page-2026-12-23T12-49-22-081Z.yml`、`.playwright-cli/page-2026-12-23T12-51-25-709Z.yml`、`.playwright-cli/page-2026-12-23T12-53-02-749Z.yml`
-- 保留候选 `.playwright-cli/购买电脑决策表.csv`；同哈希：`.playwright-cli/购买电脑决策表.csv`、`.playwright-cli/购买电脑决策表-1.csv`、`.playwright-cli/购买电脑决策表-2.csv`、`.playwright-cli/购买电脑决策表-3.csv`、`.playwright-cli/购买电脑决策表-4.csv`、`.playwright-cli/购买电脑决策表-5.csv`、`.playwright-cli/购买电脑决策表-6.csv`、`.playwright-cli/购买电脑决策表-7.csv`、`.playwright-cli/购买电脑决策表-8.csv`
+- 保留候选 `.playwright-cli/购买电脑决策表.csv`；同哈希：`.playwright-cli/购买电脑决策表.csv`、`.playwright-cli/购买电脑决策表-1.csv`、`.playwright-cli/购买电脑决策表-2.csv`、`.playwright-cli/购买电脑决策表-3.csv`、`.playwright-cli/购买电脑决策表-4.csv`、`.playwright-cli/购买电脑决策表-5.csv`、`.playwright-cli/购买电脑决策表-6.csv`、`.playwright-cli/购买电脑决策表-7.csv`、`.playwright-cli/购买电脑决策表-8.csv`、`.playwright-cli/购买电脑决策表-9.csv`

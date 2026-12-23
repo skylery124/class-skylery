@@ -109,3 +109,11 @@
 - 自动候选项：0；实际隔离：0
 - 报告：`.project-os/reports/close-20261223T210757.md`
 - 备注：交付现代界面与五实验 Python/CSV 代码导出；提交 09655d3，线上 release 20261223T210009，自动化与线上验收通过；未完成事项：无；本次仅 dry-run，不清理、不移动、不删除文件。
+
+## 2026-12-23T23:50:29+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：步骤：完成 AI 助教语音输入、ASR 代理、独立限流与隐私边界；关键命令：node --test tests/*.test.mjs，python -m unittest discover -s tests -p test_server.py，Playwright ui/library-ai/code-export/voice-input smoke；结果：算法及前端单测 65 项、服务端 18 项和四组浏览器回归通过，密钥扫描无真实命中；下一步：Git 提交推送、生产部署与线上验收。
+- Git：`main` @ `89915dc1a500`，有未提交修改，变更 20 项
+- 文件扫描：176 个，摘要 `f16a75b39e5df12e`
+- 分类摘要：`.project-os/inventory/latest-summary.md`

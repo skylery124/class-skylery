@@ -6,19 +6,26 @@ import json
 import mimetypes
 import os
 import socketserver
+import struct
 import threading
 import time
 import urllib.error
 import urllib.request
+import uuid
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import unquote, urlparse
 
 
 ROOT = os.path.realpath(os.path.join(os.path.dirname(__file__), "public"))
-DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_CHAT_URL = "https://api.deepseek.com/chat/completions"
+DEEPSEEK_ASR_URL = "https://api.deepseek.com/v1/tools/asr"
 MAX_BODY_BYTES = 24 * 1024
+MAX_AUDIO_BYTES = 8 * 1024 * 1024
+MAX_AUDIO_DURATION_MS = 120 * 1000
 RATE_LIMIT = 120
 RATE_WINDOW_SECONDS = 60
+ASR_RATE_LIMIT = 60
+WAV_SAMPLE_RATES = {8000, 16000, 22050, 24000, 32000, 44100, 48000}
 
 ALLOWED_ORIGINS = {
     "https://class.skylery.cn",
@@ -29,6 +36,7 @@ ALLOWED_ORIGINS = {
 
 RATE_LOCK = threading.Lock()
 RATE_BUCKETS = collections.defaultdict(collections.deque)
+ASR_RATE_BUCKETS = collections.defaultdict(collections.deque)
 
 MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -135,7 +143,7 @@ def request_deepseek(data):
         ensure_ascii=False,
     ).encode("utf-8")
     request = urllib.request.Request(
-        DEEPSEEK_URL,
+        DEEPSEEK_CHAT_URL,
         data=body,
         headers={
             "Authorization": "Bearer %s" % api_key,
@@ -169,6 +177,127 @@ def request_deepseek(data):
     return {"answer": answer[:12000], "model": model}
 
 
+def validate_wav_audio(raw):
+    if len(raw) < 44:
+        raise ClientError(400, "录音文件过短或不是有效的 WAV 音频")
+    if len(raw) > MAX_AUDIO_BYTES:
+        raise ClientError(413, "录音文件不能超过 8 MB")
+    if raw[:4] != b"RIFF" or raw[8:12] != b"WAVE":
+        raise ClientError(400, "录音必须是 16 位 PCM WAV 格式")
+    riff_size = struct.unpack_from("<I", raw, 4)[0]
+    if riff_size + 8 != len(raw):
+        raise ClientError(400, "录音文件长度信息无效")
+
+    offset = 12
+    fmt = None
+    data_size = None
+    while offset + 8 <= len(raw):
+        chunk_id = raw[offset:offset + 4]
+        chunk_size = struct.unpack_from("<I", raw, offset + 4)[0]
+        data_start = offset + 8
+        data_end = data_start + chunk_size
+        if data_end > len(raw):
+            raise ClientError(400, "录音文件内容不完整")
+        if chunk_id == b"fmt ":
+            if fmt is not None or chunk_size < 16:
+                raise ClientError(400, "录音格式信息无效")
+            fmt = struct.unpack_from("<HHIIHH", raw, data_start)
+        elif chunk_id == b"data":
+            if data_size is not None:
+                raise ClientError(400, "录音包含多个数据段")
+            data_size = chunk_size
+        offset = data_end + (chunk_size & 1)
+
+    if offset != len(raw) or fmt is None or data_size is None or data_size <= 0:
+        raise ClientError(400, "录音缺少完整的 PCM 数据")
+
+    audio_format, channels, sample_rate, byte_rate, block_align, bits = fmt
+    if audio_format != 1 or bits != 16:
+        raise ClientError(400, "录音必须是 16 位 PCM WAV 格式")
+    if channels not in (1, 2):
+        raise ClientError(400, "录音仅支持单声道或双声道")
+    if sample_rate not in WAV_SAMPLE_RATES:
+        raise ClientError(400, "录音采样率不受支持")
+    if block_align != channels * 2 or byte_rate != sample_rate * block_align:
+        raise ClientError(400, "录音格式参数不一致")
+    if data_size % block_align:
+        raise ClientError(400, "录音 PCM 数据不完整")
+
+    duration_ms = int(round(data_size * 1000.0 / byte_rate))
+    if duration_ms > MAX_AUDIO_DURATION_MS:
+        raise ClientError(413, "单次录音不能超过 120 秒")
+    return {
+        "sampleRate": sample_rate,
+        "channels": channels,
+        "durationMs": duration_ms,
+    }
+
+
+def request_deepseek_asr(raw_audio):
+    api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+    if not api_key:
+        raise ClientError(503, "语音识别尚未完成密钥配置")
+
+    boundary = "----ClassSkyleryASR%s" % uuid.uuid4().hex
+    body = b"".join((
+        ("--%s\r\n" % boundary).encode("ascii"),
+        b'Content-Disposition: form-data; name="file"; filename="speech.wav"\r\n',
+        b"Content-Type: audio/wav\r\n\r\n",
+        raw_audio,
+        ("\r\n--%s--\r\n" % boundary).encode("ascii"),
+    ))
+    request = urllib.request.Request(
+        DEEPSEEK_ASR_URL,
+        data=body,
+        headers={
+            "Authorization": "Bearer %s" % api_key,
+            "Content-Type": "multipart/form-data; boundary=%s" % boundary,
+            "Accept": "application/json",
+            "User-Agent": "ClassSkylery-ASR/1.0",
+        },
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(request, timeout=75) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as error:
+        if error.code in (401, 403):
+            raise ClientError(502, "语音识别服务鉴权失败，请检查服务端配置")
+        if error.code == 413:
+            raise ClientError(413, "录音文件不能超过 8 MB")
+        if error.code == 429:
+            raise ClientError(429, "语音识别服务当前繁忙，请稍后再试")
+        if error.code == 504:
+            raise ClientError(504, "语音识别超时，请缩短录音后重试")
+        if error.code == 408:
+            raise ClientError(504, "录音上传超时，请重试")
+        if error.code == 400:
+            raise ClientError(400, "录音格式或时长不符合识别要求，请重新录制")
+        if error.code == 503:
+            raise ClientError(502, "语音识别服务暂时不可用，请稍后再试")
+        raise ClientError(502, "语音识别服务暂时不可用")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise ClientError(504, "语音识别服务响应超时，请稍后再试")
+    except (ValueError, TypeError):
+        raise ClientError(502, "语音识别服务返回内容无法解析")
+
+    if not isinstance(result, dict):
+        raise ClientError(502, "语音识别服务返回内容无法解析")
+    text = result.get("text")
+    duration_ms = result.get("duration_ms", 0)
+    if not isinstance(text, str):
+        raise ClientError(502, "语音识别服务返回内容无法解析")
+    text = text.strip()
+    if not text:
+        raise ClientError(422, "没有识别到清晰语音，请靠近麦克风后重试")
+    try:
+        duration_ms = max(0, int(duration_ms))
+    except (TypeError, ValueError):
+        duration_ms = 0
+    return {"text": text[:12000], "durationMs": duration_ms}
+
+
 def client_ip(handler):
     forwarded = handler.headers.get("X-Real-IP", "").strip()
     if forwarded:
@@ -188,6 +317,18 @@ def enforce_rate_limit(ip):
         bucket.append(now)
 
 
+def enforce_asr_rate_limit(ip):
+    now = time.monotonic()
+    cutoff = now - RATE_WINDOW_SECONDS
+    with RATE_LOCK:
+        bucket = ASR_RATE_BUCKETS[ip]
+        while bucket and bucket[0] < cutoff:
+            bucket.popleft()
+        if len(bucket) >= ASR_RATE_LIMIT:
+            raise ClientError(429, "语音转写过于频繁，请一分钟后再试")
+        bucket.append(now)
+
+
 class RequestHandler(BaseHTTPRequestHandler):
     server_version = "ClassSkylery/1.0"
     protocol_version = "HTTP/1.1"
@@ -202,7 +343,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", cache_control)
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
-        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(self), geolocation=()")
         self.send_header("Content-Security-Policy",
                          "default-src 'self'; script-src 'self'; "
                          "style-src 'self' 'unsafe-inline'; "
@@ -217,6 +358,8 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("Referrer-Policy", "no-referrer")
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.end_headers()
         self.wfile.write(raw)
 
@@ -234,10 +377,13 @@ class RequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         if parsed.path == "/api/health":
+            configured = bool(os.environ.get("DEEPSEEK_API_KEY", "").strip())
             self.send_json(200, {
                 "ok": True,
                 "service": "class-skylery",
-                "aiConfigured": bool(os.environ.get("DEEPSEEK_API_KEY", "").strip()),
+                "aiConfigured": configured,
+                "asrConfigured": configured,
+                "asrMaxSeconds": MAX_AUDIO_DURATION_MS // 1000,
             })
             return
         if parsed.path.startswith("/api/"):
@@ -266,12 +412,13 @@ class RequestHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urlparse(self.path)
-        if parsed.path != "/api/ai/ask":
+        if parsed.path not in ("/api/ai/ask", "/api/ai/transcribe"):
             self.send_json(404, {"error": "接口不存在"})
             return
 
         origin = self.headers.get("Origin", "").rstrip("/")
         if origin and origin not in ALLOWED_ORIGINS:
+            self.close_connection = True
             self.send_json(403, {"error": "不允许的请求来源"})
             return
 
@@ -280,19 +427,39 @@ class RequestHandler(BaseHTTPRequestHandler):
         except ValueError:
             self.send_json(400, {"error": "请求长度无效"})
             return
+        max_body = MAX_AUDIO_BYTES if parsed.path == "/api/ai/transcribe" else MAX_BODY_BYTES
         if length <= 0:
             self.send_json(400, {"error": "请求内容不能为空"})
             return
-        if length > MAX_BODY_BYTES:
+        if length > max_body:
+            self.close_connection = True
             self.send_json(413, {"error": "请求内容过大"})
             return
 
+        is_transcribe = parsed.path == "/api/ai/transcribe"
+        if is_transcribe:
+            media_type = self.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+            if media_type not in ("audio/wav", "audio/x-wav", "audio/wave"):
+                self.close_connection = True
+                self.send_json(415, {"error": "语音请求必须使用 audio/wav 格式"})
+                return
+            try:
+                enforce_asr_rate_limit(client_ip(self))
+            except ClientError as error:
+                self.close_connection = True
+                self.send_json(error.status, {"error": error.message})
+                return
+
         try:
-            enforce_rate_limit(client_ip(self))
             raw = self.rfile.read(length)
-            payload = json.loads(raw.decode("utf-8"))
-            data = validate_ai_payload(payload)
-            result = request_deepseek(data)
+            if is_transcribe:
+                validate_wav_audio(raw)
+                result = request_deepseek_asr(raw)
+            else:
+                enforce_rate_limit(client_ip(self))
+                payload = json.loads(raw.decode("utf-8"))
+                data = validate_ai_payload(payload)
+                result = request_deepseek(data)
         except ClientError as error:
             self.send_json(error.status, {"error": error.message})
             return

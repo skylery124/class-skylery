@@ -30,6 +30,8 @@ tar -xzf "$ARCHIVE" -C "$STAGE" --no-same-owner
 
 test -f "$STAGE/server.py"
 test -f "$STAGE/public/index.html"
+test -f "$STAGE/public/assets/js/voice-input.js"
+test -f "$STAGE/public/assets/js/pcm-capture-worklet.js"
 chown -R root:www "$STAGE"
 chmod -R u=rwX,g=rX,o= "$STAGE"
 

@@ -7,11 +7,11 @@
     <meta name="theme-color" content="#f5f7fb">
     <title>观测台｜数据挖掘与分析实验</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261223-modern">
-    <link rel="stylesheet" href="/assets/css/dataset-library.css?v=20261223-modern">
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261223-voice">
+    <link rel="stylesheet" href="/assets/css/dataset-library.css?v=20261223-voice">
     <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css?v=0.19.1">
-    <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223-modern">
-    <link rel="stylesheet" href="/assets/css/modern.css?v=20261223-modern">
+    <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223-voice">
+    <link rel="stylesheet" href="/assets/css/modern.css?v=20261223-voice">
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -284,11 +284,11 @@
           <strong>观测台</strong>
           <span>给《数据挖掘与分析》的一间可交互教室</span>
         </div>
-        <p>算法计算在浏览器本地完成。只有主动向 AI 助教提问时，所选文字、问题和课程上下文才会发送至服务端。图表由 ECharts 5.6.0 绘制，表格由 SheetJS 0.20.3 解析。</p>
+        <p>算法计算在浏览器本地完成。主动使用语音输入时，录音会在转写期间发送至服务端，识别文本由你确认后再向 AI 提问；上传的数据集不会随语音发送。图表由 ECharts 5.6.0 绘制，表格由 SheetJS 0.20.3 解析。</p>
       </footer>
     </main>
 
-    <aside class="ai-drawer" id="ai-drawer" aria-labelledby="ai-title" aria-hidden="true">
+    <aside class="ai-drawer" id="ai-drawer" aria-labelledby="ai-title" aria-hidden="true" inert>
       <div class="ai-drawer-head">
         <div>
           <span class="eyebrow">AI TEACHING ASSISTANT</span>
@@ -321,10 +321,17 @@
         </div>
         <label class="sr-only" for="ai-question">输入向 AI 助教提问的内容</label>
         <textarea id="ai-question" rows="2" maxlength="500" placeholder="输入你的问题…"></textarea>
-        <button class="button button-primary" type="submit" id="ai-submit-button">
-          <span>发送问题</span>
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m3 10 14-7-4 14-3-5z"/><path d="m10 12 7-9"/></svg>
-        </button>
+        <div class="ai-composer-actions">
+          <button class="ai-voice-button" type="button" id="ai-voice-button" aria-label="开始语音输入" aria-pressed="false">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><rect x="7" y="2.5" width="6" height="10" rx="3"/><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3M7 18h6"/></svg>
+            <span id="ai-voice-label">语音输入</span>
+          </button>
+          <button class="button button-primary" type="submit" id="ai-submit-button">
+            <span>发送问题</span>
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m3 10 14-7-4 14-3-5z"/><path d="m10 12 7-9"/></svg>
+          </button>
+        </div>
+        <p class="ai-voice-status" id="ai-voice-status" role="status" aria-live="polite" data-state="idle"><span id="ai-voice-status-message">点击麦克风开始录音，最长 120 秒；识别结果会先填入输入框，供你修改确认。</span><span id="ai-voice-elapsed" aria-hidden="true"></span></p>
       </form>
     </aside>
     <div class="drawer-scrim" id="drawer-scrim" hidden></div>
@@ -383,6 +390,6 @@
 
     <script src="/assets/vendor/echarts.min.js?v=5.6.0"></script>
     <script src="/assets/vendor/xlsx.full.min.js?v=0.20.3"></script>
-    <script type="module" src="/assets/js/app.js?v=20261223-modern"></script>
+    <script type="module" src="/assets/js/app.js?v=20261223-voice"></script>
   </body>
 </html>

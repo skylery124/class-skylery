@@ -50,6 +50,10 @@ try {
     Assert-NativeSuccess "JavaScript syntax check (samples.js)"
     node --check public/assets/js/dtw-config.js
     Assert-NativeSuccess "JavaScript syntax check (dtw-config.js)"
+    node --check public/assets/js/voice-input.js
+    Assert-NativeSuccess "JavaScript syntax check (voice-input.js)"
+    node --check public/assets/js/pcm-capture-worklet.js
+    Assert-NativeSuccess "JavaScript syntax check (pcm-capture-worklet.js)"
     node --test tests/*.test.mjs
     Assert-NativeSuccess "Algorithm tests"
     python -m py_compile server.py

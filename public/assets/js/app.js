@@ -26,6 +26,11 @@ import {
 import { renderAiAnswer } from "./rich-text.js";
 import { getSample } from "./samples.js";
 import { generatePythonCode, toCsv } from "./code-export.js";
+import {
+  VOICE_MAX_SECONDS,
+  formatVoiceTime,
+  startVoiceRecording,
+} from "./voice-input.js";
 
 const EXPERIMENT_META = {
   gower: {
@@ -154,6 +159,15 @@ const state = {
     context: "",
     messages: [],
     busy: false,
+    voice: {
+      status: "idle",
+      recorder: null,
+      timer: null,
+      requestId: 0,
+      controller: null,
+      asrConfigured: null,
+      maxSeconds: VOICE_MAX_SECONDS,
+    },
   },
 };
 
@@ -2232,6 +2246,10 @@ async function checkAiHealth() {
   try {
     const response = await fetch("/api/health", { headers: { Accept: "application/json" } });
     const payload = await response.json();
+    state.ai.voice.asrConfigured = Boolean(payload.asrConfigured);
+    if (Number.isFinite(Number(payload.asrMaxSeconds)) && Number(payload.asrMaxSeconds) > 0) {
+      state.ai.voice.maxSeconds = Math.min(VOICE_MAX_SECONDS, Number(payload.asrMaxSeconds));
+    }
     if (payload.aiConfigured) {
       status.textContent = "AI 助教在线";
       status.className = "status-pill is-online";
@@ -2239,9 +2257,246 @@ async function checkAiHealth() {
       status.textContent = "AI 待配置";
       status.className = "status-pill is-offline";
     }
+    if (!state.ai.voice.asrConfigured && state.ai.voice.status === "idle") {
+      setAiVoiceStatus("error", "语音转写服务尚未配置，当前仅可使用文字提问。");
+    } else {
+      syncAiVoiceControls();
+    }
   } catch {
     status.textContent = "AI 状态未知";
     status.className = "status-pill is-offline";
+    syncAiVoiceControls();
+  }
+}
+
+const AI_VOICE_LABELS = {
+  starting: "准备录音…",
+  recording: "停止录音",
+  transcribing: "正在转写",
+  idle: "语音输入",
+  success: "语音输入",
+  error: "语音输入",
+};
+
+function syncAiVoiceControls() {
+  const voice = state.ai.voice;
+  const button = $("#ai-voice-button");
+  const submit = $("#ai-submit-button");
+  const label = $("#ai-voice-label");
+  if (!button || !submit || !label) return;
+  const captureActive = ["starting", "recording"].includes(voice.status);
+  const workflowActive = ["starting", "recording", "transcribing"].includes(voice.status);
+  button.disabled = state.ai.busy
+    || (voice.asrConfigured === false && voice.status !== "recording")
+    || ["starting", "transcribing"].includes(voice.status);
+  button.setAttribute("aria-pressed", captureActive ? "true" : "false");
+  button.setAttribute("aria-label", voice.status === "recording" ? "停止录音并转写" : "开始语音输入");
+  button.dataset.state = voice.status;
+  submit.disabled = state.ai.busy || workflowActive;
+  label.textContent = AI_VOICE_LABELS[voice.status] || "语音输入";
+}
+
+function setAiVoiceStatus(status, message) {
+  state.ai.voice.status = status;
+  const statusNode = $("#ai-voice-status");
+  if (statusNode) {
+    statusNode.dataset.state = status;
+    const messageNode = $("#ai-voice-status-message");
+    const elapsedNode = $("#ai-voice-elapsed");
+    if (messageNode) {
+      messageNode.textContent = message;
+      if (elapsedNode) elapsedNode.textContent = "";
+    } else {
+      statusNode.textContent = message;
+    }
+  }
+  syncAiVoiceControls();
+}
+
+function clearAiVoiceTimer() {
+  if (state.ai.voice.timer !== null) {
+    window.clearInterval(state.ai.voice.timer);
+    state.ai.voice.timer = null;
+  }
+}
+
+function updateAiVoiceRecordingStatus() {
+  const recorder = state.ai.voice.recorder;
+  if (!recorder || state.ai.voice.status !== "recording") return;
+  const elapsed = Math.min(state.ai.voice.maxSeconds, recorder.getElapsedSeconds());
+  const status = $("#ai-voice-status");
+  status.dataset.state = "recording";
+  const elapsedNode = $("#ai-voice-elapsed");
+  if (elapsedNode) {
+    elapsedNode.textContent = ` ${formatVoiceTime(elapsed)} / ${formatVoiceTime(state.ai.voice.maxSeconds)}`;
+  }
+}
+
+function startAiVoiceClock() {
+  clearAiVoiceTimer();
+  updateAiVoiceRecordingStatus();
+  state.ai.voice.timer = window.setInterval(() => {
+    const recorder = state.ai.voice.recorder;
+    if (!recorder || state.ai.voice.status !== "recording") return;
+    updateAiVoiceRecordingStatus();
+    if (recorder.getElapsedSeconds() >= state.ai.voice.maxSeconds) {
+      void stopAiVoiceCapture();
+    }
+  }, 250);
+}
+
+function aiVoiceErrorMessage(error) {
+  const code = String(error?.code || error?.name || "");
+  const message = error instanceof Error ? error.message.trim() : "";
+  if (["NotAllowedError", "SecurityError", "permission-denied"].includes(code)) {
+    return "未获得麦克风权限。请在浏览器地址栏允许本站使用麦克风后再试。";
+  }
+  if (["NotFoundError", "DevicesNotFoundError", "microphone-missing"].includes(code)) {
+    return "没有检测到可用的麦克风，请连接设备后再试。";
+  }
+  if (["NotReadableError", "TrackStartError", "microphone-busy"].includes(code)) {
+    return "麦克风正被其他应用占用，请关闭占用设备后再试。";
+  }
+  if (["NotSupportedError", "unsupported"].includes(code)) {
+    return "当前浏览器不支持录音所需的音频能力，请使用新版 Chrome、Edge 或 Safari。";
+  }
+  if (["too-short", "empty-recording"].includes(code)) {
+    return "录音时间太短，请靠近麦克风说完问题后再停止。";
+  }
+  if (["AbortError", "cancelled"].includes(code)) {
+    return "录音已取消。";
+  }
+  if (message && /[\u3400-\u9fff]/.test(message)) return message;
+  return "语音输入失败，请检查麦克风权限后重试。";
+}
+
+function insertAiVoiceTranscript(rawText) {
+  const field = $("#ai-question");
+  const text = String(rawText || "").replace(/\s+/g, " ").trim();
+  if (!text) return { inserted: false, truncated: false };
+  const current = field.value.trimEnd();
+  const combined = current ? `${current} ${text}` : text;
+  const limit = Number(field.maxLength) > 0 ? Number(field.maxLength) : 500;
+  const next = combined.slice(0, limit);
+  field.value = next;
+  field.focus({ preventScroll: true });
+  field.setSelectionRange(next.length, next.length);
+  return { inserted: next !== current, truncated: combined.length > limit };
+}
+
+async function transcribeAiVoice(result, captureId) {
+  const voice = state.ai.voice;
+  if (captureId !== voice.requestId || !$("#ai-drawer").classList.contains("is-open")) return;
+  if (!(result?.wav instanceof Uint8Array) || result.wav.byteLength === 0) {
+    throw Object.assign(new Error("没有录到有效音频，请重新录制。"), { code: "audio-empty" });
+  }
+  const controller = new AbortController();
+  voice.controller = controller;
+  setAiVoiceStatus(
+    "transcribing",
+    `正在转写 ${formatVoiceTime((result.durationMs || 0) / 1000)} 的录音，请稍候…`,
+  );
+  try {
+    const response = await fetch("/api/ai/transcribe", {
+      method: "POST",
+      headers: { "Content-Type": "audio/wav", Accept: "application/json" },
+      body: new Blob([result.wav], { type: "audio/wav" }),
+      signal: controller.signal,
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(payload.error || `语音转写失败（${response.status}）`);
+    }
+    if (captureId !== voice.requestId || !$("#ai-drawer").classList.contains("is-open")) return;
+    const inserted = insertAiVoiceTranscript(payload.text);
+    if (!inserted.inserted) throw new Error("没有识别到清晰语音，请靠近麦克风后重试。");
+    setAiVoiceStatus(
+      "success",
+      inserted.truncated
+        ? "转写文本已填入输入框，超过 500 字的部分已截断，请检查后发送。"
+        : "转写文本已填入输入框，请检查并修改后再发送。",
+    );
+  } catch (error) {
+    if (captureId !== voice.requestId) return;
+    if (error?.name === "AbortError") return;
+    setAiVoiceStatus("error", aiVoiceErrorMessage(error));
+  } finally {
+    if (voice.controller === controller) voice.controller = null;
+    if (captureId === voice.requestId) syncAiVoiceControls();
+  }
+}
+
+async function stopAiVoiceCapture() {
+  const voice = state.ai.voice;
+  if (voice.status !== "recording" || !voice.recorder) return;
+  const recorder = voice.recorder;
+  const captureId = voice.requestId;
+  clearAiVoiceTimer();
+  setAiVoiceStatus("transcribing", "正在整理录音并准备转写…");
+  try {
+    const result = await recorder.stop();
+    if (captureId !== voice.requestId || !$("#ai-drawer").classList.contains("is-open")) return;
+    voice.recorder = null;
+    await transcribeAiVoice(result, captureId);
+  } catch (error) {
+    if (captureId !== voice.requestId) return;
+    voice.recorder = null;
+    setAiVoiceStatus("error", aiVoiceErrorMessage(error));
+  } finally {
+    if (captureId === voice.requestId && voice.recorder === recorder) voice.recorder = null;
+  }
+}
+
+async function startAiVoiceCapture() {
+  const voice = state.ai.voice;
+  if (["starting", "recording", "transcribing"].includes(voice.status) || state.ai.busy) return;
+  if (voice.asrConfigured === false) {
+    setAiVoiceStatus("error", "语音转写服务尚未配置，当前仅可使用文字提问。");
+    return;
+  }
+  if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+    setAiVoiceStatus("error", "当前页面无法使用麦克风，请通过 HTTPS 打开站点并使用新版浏览器。");
+    return;
+  }
+  const captureId = ++voice.requestId;
+  setAiVoiceStatus("starting", "正在请求麦克风权限…");
+  try {
+    const recorder = await startVoiceRecording({
+      onEnded: () => {
+        if (captureId !== voice.requestId || voice.status !== "recording") return;
+        cancelAiVoice("麦克风连接已中断，请检查设备后重试。", "error");
+      },
+    });
+    if (captureId !== voice.requestId || !$("#ai-drawer").classList.contains("is-open")) {
+      await recorder.cancel().catch(() => {});
+      return;
+    }
+    voice.recorder = recorder;
+    setAiVoiceStatus("recording", "正在录音，再次点击即可停止并转写。");
+    startAiVoiceClock();
+  } catch (error) {
+    if (captureId !== voice.requestId) return;
+    voice.recorder = null;
+    setAiVoiceStatus("error", aiVoiceErrorMessage(error));
+  }
+}
+
+function cancelAiVoice(
+  message = "点击麦克风开始录音，最长 120 秒；识别结果会先填入输入框，供你修改确认。",
+  status = "idle",
+) {
+  const voice = state.ai.voice;
+  voice.requestId += 1;
+  clearAiVoiceTimer();
+  if (voice.controller) {
+    voice.controller.abort();
+    voice.controller = null;
+  }
+  const recorder = voice.recorder;
+  voice.recorder = null;
+  setAiVoiceStatus(status, message);
+  if (recorder) {
+    void recorder.cancel().catch(() => {});
   }
 }
 
@@ -2264,15 +2519,27 @@ function openAiDrawer(selection = "") {
   }
   drawer.classList.add("is-open");
   drawer.setAttribute("aria-hidden", "false");
+  drawer.inert = false;
   $("#drawer-scrim").hidden = false;
-  window.setTimeout(() => $("#ai-question").focus(), 260);
+  window.setTimeout(() => {
+    if (drawer.classList.contains("is-open") && !drawer.contains(document.activeElement)) {
+      $("#ai-question").focus();
+    }
+  }, 260);
   $("#selection-popover").hidden = true;
+  if (state.ai.voice.asrConfigured === false) {
+    setAiVoiceStatus("error", "语音转写服务尚未配置，当前仅可使用文字提问。");
+  } else {
+    syncAiVoiceControls();
+  }
 }
 
 function closeAiDrawer() {
   const drawer = $("#ai-drawer");
+  cancelAiVoice();
   drawer.classList.remove("is-open");
   drawer.setAttribute("aria-hidden", "true");
+  drawer.inert = true;
   $("#drawer-scrim").hidden = true;
 }
 
@@ -2313,10 +2580,12 @@ function appendAiMessage(role, content, options = {}) {
 
 async function submitAiQuestion(question) {
   const cleaned = question.trim();
-  if (!cleaned || state.ai.busy) return;
+  const voiceActive = ["starting", "recording", "transcribing"].includes(state.ai.voice.status);
+  if (!cleaned || state.ai.busy || voiceActive) return;
   state.ai.busy = true;
   $("#ai-submit-button").disabled = true;
   $("#ai-submit-button span").textContent = "思考中…";
+  syncAiVoiceControls();
   const selection = state.ai.selection;
   appendAiMessage("user", cleaned, { selection });
   const loading = appendAiMessage("assistant", "", { loading: true });
@@ -2341,8 +2610,8 @@ async function submitAiQuestion(question) {
     appendAiMessage("assistant", error instanceof Error ? error.message : "AI 暂时无法回答，请稍后再试。", { error: true });
   } finally {
     state.ai.busy = false;
-    $("#ai-submit-button").disabled = false;
     $("#ai-submit-button span").textContent = "发送问题";
+    syncAiVoiceControls();
   }
 }
 
@@ -2365,6 +2634,13 @@ function bindAiEvents() {
     event.preventDefault();
     submitAiQuestion($("#ai-question").value);
   });
+  $("#ai-voice-button").addEventListener("click", () => {
+    if (state.ai.voice.status === "recording") {
+      void stopAiVoiceCapture();
+    } else {
+      void startAiVoiceCapture();
+    }
+  });
   $("#ai-question").addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
@@ -2374,6 +2650,13 @@ function bindAiEvents() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && $("#ai-drawer").classList.contains("is-open")) closeAiDrawer();
   });
+  window.addEventListener("pagehide", () => {
+    cancelAiVoice();
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) cancelAiVoice();
+  });
+  syncAiVoiceControls();
 }
 
 function validSelectionTarget(range) {

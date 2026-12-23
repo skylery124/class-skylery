@@ -8,7 +8,7 @@
 - 项目名称：class-skylery
 - 创建时间：2026-12-17T15:46:03+08:00
 - 项目状态：active
-- 当前阶段：界面现代化与实验代码导出迭代开发
+- 当前阶段：AI 助教语音输入接入与发布验证
 - 隐私级别：公开站点；密钥与服务器配置仅存服务端
 - Git 仓库：`https://github.com/skylery124/class-skylery`（私有）
 
@@ -28,7 +28,7 @@
 
 ## 3. 方法与工具
 
-- 主要方法：无框架原生 HTML/CSS/ES Modules；ECharts 本地静态资源；SheetJS 本地解析 XLSX；浏览器内实现 Gower、Jacobi PCA、DTW、ID3/C4.5/CART、K-medoids/层次聚类/DBSCAN；Python 标准库提供 AI 代理。界面以 `modern.css` 主题层现代化，导出器将当前数据与配置封装为独立 Python 教学脚本。
+- 主要方法：无框架原生 HTML/CSS/ES Modules；ECharts 本地静态资源；SheetJS 本地解析 XLSX；浏览器内实现 Gower、Jacobi PCA、DTW、ID3/C4.5/CART、K-medoids/层次聚类/DBSCAN；Web Audio API 与 AudioWorklet 采集 16 kHz 单声道 PCM WAV；Python 标准库提供文字问答与 DeepSeek ASR 代理。界面以 `modern.css` 主题层现代化，导出器将当前数据与配置封装为独立 Python 教学脚本。
 - 主要代码入口：`public/index.html`、`public/assets/css/modern.css`、`public/assets/js/app.js`、`public/assets/js/code-export.js`、`public/assets/js/algorithms.js`、`public/assets/js/charts.js`、`public/assets/js/samples.js`、`public/assets/js/dtw-config.js`、`server.py`。
 - 运行环境：本地 Windows + Node.js 24 + Python 3.12；服务器 Alibaba Cloud Linux 3 + Python 3.6 + Nginx + systemd。
 - 依赖与版本锁定方式：前端第三方资源使用固定版本并随站点本地发布；业务代码无构建依赖。
@@ -44,8 +44,8 @@
 
 ## 5. 数据、权限与隐私
 
-- 可处理的数据：用户主动选择的 CSV、TSV、XLSX 教学数据。文件只在浏览器内解析和计算。
-- 禁止外传的数据：原始上传文件、完整数据行、密钥、服务器凭据。AI 请求默认只发送用户所选文字、提问、实验名和脱敏参数摘要。
+- 可处理的数据：用户主动选择的 CSV、TSV、XLSX 教学数据，以及主动点击麦克风采集的短语音。数据文件只在浏览器内解析和计算，音频仅用于一次 ASR 转写。
+- 禁止外传的数据：原始上传数据集、完整数据行、密钥、服务器凭据。AI 文字请求只发送用户所选文字、提问、实验名和脱敏参数摘要。语音请求只发送用户主动录制的 WAV，服务端在内存中转发，不落盘、不记录请求正文。
 - 第三方许可限制：ECharts 与 SheetJS 保留各自许可证与版本说明。
 - 敏感信息存放位置（不得写入 Git）：服务器 `/etc/class-skylery/ai.env`，权限 `root:root 600`，由 systemd 在启动服务时读取。
 
@@ -54,7 +54,7 @@
 - 数据版本/校验：实验范围来自用户附件；内置示例数据随代码维护并在测试中固定。
 - 代码版本：Git 仓库 `main` 分支，最新交付以提交记录为准。
 - 环境版本：Node.js v24.15.0、Python 3.12.10；服务器服务代码兼容 Python 3.6。
-- 关键命令：`node --test tests/*.test.mjs`、`python -m unittest discover -s tests -p "test_server.py"`、浏览器回归脚本、部署脚本 `ops/deploy.ps1`。
+- 关键命令：`node --test tests/*.test.mjs`、`python -m unittest discover -s tests -p "test_server.py"`、`tests/voice-input-smoke.js`、部署脚本 `ops/deploy.ps1`。
 - 已知随机性或非确定性：ID3/C4.5 有同等增益时按稳定字段顺序决定；k-means 风格初始化不用于最终算法，K-medoids 使用确定性最远点初始化和 PAM 替换。
 
 ## 7. 风险与升级路径
@@ -74,3 +74,4 @@
 | 2026-12-17 | 将课堂 NAT 场景的 AI 限流调整为每 IP 每分钟 120 次、突发 40 次 | 避免小规模实验课共享出口时过早触发 429 |
 | 2026-12-17 | 初始化 Git 仓库并上传至 `skylery124/class-skylery` 私有仓库 | 源码、测试、部署与项目记录形成可追踪版本 |
 | 2026-12-23 | 增加现代浅色界面与现代导出弹窗，支持五类实验的 Python 脚本、当前数据 CSV、复制与下载 | 改善课堂展示与实验复现流程，不改变数据本地计算边界 |
+| 2026-12-23 | 为 AI 助教接入浏览器录音、DeepSeek ASR 代理、转写确认、独立限流与隐私说明 | 支持语音提问，原始数据集仍不离开浏览器，录音不落盘且密钥仅存服务端 |
