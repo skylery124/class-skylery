@@ -1,6 +1,8 @@
 async page => {
+  const currentOrigin = /^https?:\/\//.test(page.url()) ? new URL(page.url()).origin : "";
   const baseUrl = (
     globalThis.process?.env?.CLASS_LAB_BASE_URL
+    || currentOrigin
     || "http://127.0.0.1:18765"
   ).replace(/\/+$/, "");
   const assert = (condition, message) => {

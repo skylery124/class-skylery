@@ -52,7 +52,7 @@ npx playwright cli -s=class-lab run-code --filename=tests/code-export-smoke.js
 npx playwright cli -s=voice-test run-code --filename=tests/voice-input-smoke.js
 ```
 
-浏览器回归默认使用本地 `http://127.0.0.1:18765/`，可通过 `CLASS_LAB_BASE_URL` 指向线上站点。覆盖独立视图导航、十份基础与进阶课程数据及其预期图表数量、五类动态表格、宽表与长表 DTW 自动识别、上传 CSV/TSV/XLSX/XLS、AI 富文本与公式、划词引用、语音模拟采集与转写、权限拒绝和错误状态、五类实验代码与 Markdown/CSV 导出、安全转义、退化输入边界和 390px 移动端布局。
+浏览器回归默认沿用当前 Playwright 会话的站点来源，若会话尚未打开页面则使用本地 `http://127.0.0.1:18765/`；使用普通 Playwright Runner 时也可通过 `CLASS_LAB_BASE_URL` 指定站点。线上复测先执行 `npx playwright cli -s=online open https://class.skylery.cn`，再把后续命令的会话名改为 `-s=online`。回归覆盖独立视图导航、十份基础与进阶课程数据及其预期图表数量、五类动态表格、宽表与长表 DTW 自动识别、上传 CSV/TSV/XLSX/XLS、AI 富文本与公式、划词引用、语音模拟采集与转写、权限拒绝和错误状态、五类实验代码与 Markdown/CSV 导出、安全转义、退化输入边界和 390px 移动端布局。
 
 ## 目录
 
