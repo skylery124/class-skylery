@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "closed_at": "2026-12-23T21:07:57+08:00",
+  "status": "dry_run",
+  "note": "交付现代界面与五实验 Python/CSV 代码导出；提交 09655d3，线上 release 20261223T210009，自动化与线上验收通过；未完成事项：无；本次仅 dry-run，不清理、不移动、不删除文件。",
+  "inventory_digest": "79eb8651e72d16ad",
+  "inventory": {
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T210757.json",
+    "latest": ".project-os/inventory/latest.json",
+    "summary": ".project-os/inventory/latest-summary.md"
+  },
+  "git": {
+    "available": true,
+    "is_repo": true,
+    "branch": "main",
+    "head": "09655d3df113f0609c2442632252a017ff17a518",
+    "dirty": true,
+    "changed_paths": 7
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "auto_candidates": [],
+  "quarantine": null,
+  "post_cleanup_inventory": {
+    "digest": null,
+    "paths": null,
+    "error": null
+  },
+  "review_required": 114,
+  "report": ".project-os/reports/close-20261223T210757.md"
+}

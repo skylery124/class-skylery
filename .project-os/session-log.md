@@ -92,3 +92,20 @@
 - Git：`main` @ `7313e039879e`，有未提交修改，变更 16 项
 - 文件扫描：158 个，摘要 `3038fbf466cb3feb`
 - 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T21:07:46+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：GitHub 提交 09655d3 已推送至 origin/main 并部署到 https://class.skylery.cn；服务器 release=20261223T210009，systemd=active，Nginx 配置通过；线上 /api/health=200 且 aiConfigured=true，modern.css/code-export.js/app.js 均为 200 正确 MIME，CSP 保持 script-src self；线上 code export Playwright 回归 ok=true、browserErrors=[]，下载 Python 编译通过、CSV 首字节 EF BB BF；下一步：生成 close dry-run 报告并记录交付，不执行清理。
+- Git：`main` @ `09655d3df113`，有未提交修改，变更 5 项
+- 文件扫描：165 个，摘要 `79eb8651e72d16ad`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T21:07:57+08:00 — 收尾评估
+
+- Session：`20261217T154604-007504`
+- 状态：dry_run
+- 文件扫描摘要：`79eb8651e72d16ad`
+- 自动候选项：0；实际隔离：0
+- 报告：`.project-os/reports/close-20261223T210757.md`
+- 备注：交付现代界面与五实验 Python/CSV 代码导出；提交 09655d3，线上 release 20261223T210009，自动化与线上验收通过；未完成事项：无；本次仅 dry-run，不清理、不移动、不删除文件。
