@@ -9,24 +9,24 @@
   },
   "last_event": {
     "action": "close",
-    "at": "2026-12-24T00:10:33+08:00"
+    "at": "2026-12-24T02:12:41+08:00"
   },
   "last_scan": {
-    "at": "2026-12-24T00:10:32+08:00",
-    "digest": "278210487fad9df8",
-    "snapshot": ".project-os/inventory/snapshots/inventory-20261224T001032.json",
+    "at": "2026-12-24T02:12:40+08:00",
+    "digest": "bb55d76edd1fffd0",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261224T021240.json",
     "summary": ".project-os/inventory/latest-summary.md"
   },
   "last_checkpoint": {
-    "at": "2026-12-23T23:50:29+08:00",
+    "at": "2026-12-24T02:12:31+08:00",
     "session_id": "20261217T154604-007504",
-    "note": "步骤：完成 AI 助教语音输入、ASR 代理、独立限流与隐私边界；关键命令：node --test tests/*.test.mjs，python -m unittest discover -s tests -p test_server.py，Playwright ui/library-ai/code-export/voice-input smoke；结果：算法及前端单测 65 项、服务端 18 项和四组浏览器回归通过，密钥扫描无真实命中；下一步：Git 提交推送、生产部署与线上验收。",
-    "inventory_digest": "f16a75b39e5df12e"
+    "note": "五类算法教学增强已提交并推送；部署 20261224T021111；Node 99/99、Python 18/18、本地与线上浏览器回归通过；下一步仅做只读收尾报告。",
+    "inventory_digest": "bb55d76edd1fffd0"
   },
   "last_close": {
-    "at": "2026-12-24T00:10:33+08:00",
+    "at": "2026-12-24T02:12:41+08:00",
     "status": "dry_run",
-    "report": ".project-os/reports/close-20261224T001033.md",
+    "report": ".project-os/reports/close-20261224T021241.md",
     "run_id": null
   }
 }

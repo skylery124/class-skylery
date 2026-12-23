@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "closed_at": "2026-12-24T02:12:41+08:00",
+  "status": "dry_run",
+  "note": "交付十套基础/进阶教学数据、逐图解释、动态表格、报告和线上发布；未完成事项无；仅生成只读收尾报告。",
+  "inventory_digest": "bb55d76edd1fffd0",
+  "inventory": {
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261224T021240.json",
+    "latest": ".project-os/inventory/latest.json",
+    "summary": ".project-os/inventory/latest-summary.md"
+  },
+  "git": {
+    "available": true,
+    "is_repo": true,
+    "branch": "main",
+    "head": "cc35cb792531ee3cc3d0df04f73de94377054676",
+    "dirty": true,
+    "changed_paths": 7
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "auto_candidates": [],
+  "quarantine": null,
+  "post_cleanup_inventory": {
+    "digest": null,
+    "paths": null,
+    "error": null
+  },
+  "review_required": 168,
+  "report": ".project-os/reports/close-20261224T021241.md"
+}

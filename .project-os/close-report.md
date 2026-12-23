@@ -1,35 +1,35 @@
 # 项目收尾报告 — class-skylery
 
-- 生成时间：2026-12-24T00:10:33+08:00
+- 生成时间：2026-12-24T02:12:41+08:00
 - 状态：**仅评估（未移动文件）**
-- 文件扫描摘要：`278210487fad9df8`
+- 文件扫描摘要：`bb55d76edd1fffd0`
 - 项目记录：`.project-os/`
-- Git：`main` @ `26aefe6719fe`，有未提交修改，变更 4 项
+- Git：`main` @ `cc35cb792531`，有未提交修改，变更 7 项
 
 ## 1. 交付与验收
 
 > 由项目负责人补充。不要把未完成事项写成已完成。
 
-- 已完成交付物：
-- 验收证据（相对路径/DOI/提交）：
-- 尚未完成：
-- 收尾备注：交付：AI 助教语音输入已实现、部署并验证；语音经本站 Nginx 内存缓冲与服务端内存代理 DeepSeek ASR，不落盘、不记录正文，转写文本由用户确认后发送；验证：算法及前端单测 65 项、服务端 18 项、四组线上浏览器回归、线上健康检查与真实中文 WAV ASR 均通过；Git：26aefe6 已推送 main；未完成：无。
+- 已完成交付物：五类算法教学增强、十套基础与进阶样例、逐图作用与动态解读、五类动态结果表和完整教学边界；五类实验均支持上传数据后自动生成图表与解释，并支持 Markdown 报告、当前数据 CSV 与独立 Python 代码导出。线上站点已部署到 `https://class.skylery.cn`。
+- 验收证据（相对路径/DOI/提交）：`public/assets/js/samples.js`、`public/assets/js/teaching.js`、`public/assets/js/report-format.js`、`tests/samples.test.mjs`、`tests/teaching.test.mjs`；Node 测试 99/99、Python 测试 18/18、本地与线上浏览器回归通过；线上健康检查确认 AI 与 ASR 已配置；教学增强提交 `67234a5`、回归来源修正提交 `286938f`、发布记录提交 `cc35cb7`；线上发布版本 `20261224T021111`。
+- 尚未完成：无。
+- 收尾备注：交付十套基础/进阶教学数据、逐图解释、动态表格、报告和线上发布；未完成事项无；仅生成只读收尾报告。
 
 ## 2. 文件分类
 
 | 类别 | 说明 | 数量 |
 |---|---|---:|
 | source | 原始资料 | 0 |
-| code | 有效代码 | 49 |
+| code | 有效代码 | 56 |
 | result | 结果文件 | 0 |
-| docs | 文档/配置 | 33 |
-| work | 中间产物 | 97 |
-| protected | 受保护文件 | 8 |
+| docs | 文档/配置 | 59 |
+| work | 中间产物 | 114 |
+| protected | 受保护文件 | 9 |
 | delete_candidate | 可删除候选项 | 3 |
 
 - 自动可隔离：0 个（0 B）
-- 需人工确认：130 个
-- 重复内容组：7 组
+- 需人工确认：168 个
+- 重复内容组：10 组
 
 ## 3. 自动隔离候选项
 
@@ -47,9 +47,20 @@
 
 | 路径 | 类别 | 原因 |
 |---|---|---|
+| `.playwright-cli/.gitignore` | protected | 命中受保护文件名或敏感配置规则 |
+| `.playwright-cli/.playwright-cli/.gitignore` | protected | 命中受保护文件名或敏感配置规则；内容与 .playwright-cli/.gitignore 完全相同 |
+| `.playwright-cli/.playwright-cli/page-2026-12-23T17-31-03-441Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/.playwright-cli/page-2026-12-23T17-32-08-077Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/.playwright-cli/page-2026-12-23T17-53-44-673Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/.playwright-cli/page-2026-12-23T17-55-25-889Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-1.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-10.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-11.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-12.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-13.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-14.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-15.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
+| `.playwright-cli/class-skylery-gower-dataset-16.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset-5.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-2.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-3.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同 |
 | `.playwright-cli/class-skylery-gower-dataset-4.py` | code | 代码或分析脚本；默认不作为可删除项；内容与 .playwright-cli/class-skylery-gower-dataset.py 完全相同 |
@@ -63,6 +74,9 @@
 | `.playwright-cli/console-2026-12-23T15-32-15-396Z.log` | work | 日志、临时输出或过程文件；需确认是否保留 |
 | `.playwright-cli/console-2026-12-23T15-33-20-682Z.log` | work | 日志、临时输出或过程文件；需确认是否保留 |
 | `.playwright-cli/console-2026-12-23T16-03-50-542Z.log` | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/console-2026-12-23T17-20-40-380Z.log` | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/console-2026-12-23T17-33-31-964Z.log` | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/mobile-ai-formulas.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `.playwright-cli/modern-home.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `.playwright-cli/page-2026-12-23T11-29-20-479Z.yml` | docs | 配置文件；视为有效资料 |
 | `.playwright-cli/page-2026-12-23T11-32-11-237Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同 |
@@ -82,9 +96,30 @@
 | `.playwright-cli/page-2026-12-23T15-45-58-565Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T12-11-32-769Z.yml 完全相同 |
 | `.playwright-cli/page-2026-12-23T16-03-53-080Z.yml` | docs | 配置文件；视为有效资料 |
 | `.playwright-cli/page-2026-12-23T16-05-29-818Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T16-03-53-080Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-13-40-977Z.yml` | docs | 配置文件；视为有效资料 |
+| `.playwright-cli/page-2026-12-23T17-18-08-979Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-19-25-793Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-20-42-295Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-23-24-074Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-25-05-631Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-25-54-214Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-28-06-627Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-28-48-490Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-33-33-927Z.yml` | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T17-13-40-977Z.yml 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-36-50-994Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
+| `.playwright-cli/page-2026-12-23T17-37-34-369Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
+| `.playwright-cli/page-2026-12-23T17-38-07-121Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/page-2026-12-23T17-37-34-369Z.png 完全相同 |
+| `.playwright-cli/page-2026-12-23T17-39-42-770Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
+| `.playwright-cli/page-2026-12-23T17-40-13-512Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
+| `.playwright-cli/page-2026-12-23T17-41-17-502Z.png` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `.playwright-cli/购买电脑决策表-1.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-10.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-11.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-12.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-13.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-14.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-15.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
+| `.playwright-cli/购买电脑决策表-16.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-2.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-3.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
 | `.playwright-cli/购买电脑决策表-4.csv` | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果；内容与 .playwright-cli/购买电脑决策表.csv 完全相同 |
@@ -112,53 +147,18 @@
 | `public/assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2` | work | 未识别用途；保留并等待人工确认 |
 | `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.ttf` | work | 未识别用途；保留并等待人工确认 |
 | `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Bold.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Bold.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Bold.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Italic.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Italic.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Italic.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Regular.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-Italic.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.ttf` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2` | work | 未识别用途；保留并等待人工确认 |
-| `public/assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.ttf` | work | 未识别用途；保留并等待人工确认 |
 
 仅显示前 100 个；完整清单见 `inventory/latest.json`。
 
 ## 6. 复现记录
 
 - 环境：Windows-11-10.0.26300-SP0 / Python 3.12.10
-- Git 状态：`main` @ `26aefe6719fe`，有未提交修改，变更 4 项
-- 扫描摘要：`278210487fad9df8`
+- Git 状态：`main` @ `cc35cb792531`，有未提交修改，变更 7 项
+- 扫描摘要：`bb55d76edd1fffd0`
 - 最新快照：`inventory/latest.json`
 - 会话记录：`session-log.md`
 - 机器日志：`run-log.jsonl`
-- 复现顺序：核对输入哈希 → 切换到记录中的 Git 提交 → 按 session-log 的关键命令重跑 → 对照结果与验收证据。
+- 复现顺序：核对输入哈希，切换到记录中的 Git 提交，执行 `node --test tests/*.test.mjs`、`python -m unittest discover -s tests -p "test_server.py"`、`tests/ui-smoke.js`、`tests/library-ai-smoke.js`、`tests/code-export-smoke.js` 和 `tests/voice-input-smoke.js`，最后对照线上版本 `20261224T021111` 与验收证据。
 
 ## 7. 收尾检查
 
