@@ -1,11 +1,11 @@
 # 文件分类摘要 — class-skylery
 
-- 扫描时间：2026-12-23T19:26:08+08:00
-- 内容摘要：`9e50af229e858b40`
-- 文件：123；目录/链接记录：3
+- 扫描时间：2026-12-23T19:33:18+08:00
+- 内容摘要：`fd1e0e1f88c980f4`
+- 文件：128；目录/链接记录：3
 - 自动可隔离：0 个（0 B）
-- 需人工确认：81 个
-- 重复内容组：0 组
+- 需人工确认：83 个
+- 重复内容组：1 组
 - 扫描错误：0 个
 
 > `work` 表示中间产物，不等于可删除；只有 `delete_candidate` 才会进入清理评估。
@@ -16,9 +16,9 @@
 | 类别 | 说明 | 数量 |
 |---|---|---:|
 | source | 原始资料 | 0 |
-| code | 有效代码 | 23 |
+| code | 有效代码 | 26 |
 | result | 结果文件 | 0 |
-| docs | 文档/配置 | 14 |
+| docs | 文档/配置 | 16 |
 | work | 中间产物 | 78 |
 | protected | 受保护文件 | 8 |
 | delete_candidate | 可删除候选项 | 3 |
@@ -34,6 +34,8 @@
 | 路径 | 类型 | 类别 | 原因 |
 |---|---|---|---|
 | `.playwright-cli/console-2026-12-23T10-59-48-773Z.log` | file | work | 日志、临时输出或过程文件；需确认是否保留 |
+| `.playwright-cli/page-2026-12-23T11-29-20-479Z.yml` | file | docs | 配置文件；视为有效资料 |
+| `.playwright-cli/page-2026-12-23T11-32-11-237Z.yml` | file | docs | 配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同 |
 | `__pycache__` | directory | delete_candidate | 依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录 |
 | `gower-desktop.png` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
 | `home-desktop-v2.png` | file | work | 数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果 |
@@ -114,3 +116,9 @@
 | `tests/dtw-config.test.mjs` | file | work | 未识别用途；保留并等待人工确认 |
 | `tests/rich-text.test.mjs` | file | work | 未识别用途；保留并等待人工确认 |
 | `tests/samples.test.mjs` | file | work | 未识别用途；保留并等待人工确认 |
+
+## 重复内容
+
+重复项不会被自动隔离。先确认哪个副本是权威版本。
+
+- 保留候选 `.playwright-cli/page-2026-12-23T11-29-20-479Z.yml`；同哈希：`.playwright-cli/page-2026-12-23T11-29-20-479Z.yml`、`.playwright-cli/page-2026-12-23T11-32-11-237Z.yml`

@@ -2,32 +2,42 @@
   "schema_version": 1,
   "tool_version": "1.0.1",
   "project_name": "class-skylery",
-  "generated_at": "2026-12-23T19:26:08+08:00",
+  "generated_at": "2026-12-23T19:33:18+08:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10"
   },
   "summary": {
-    "total_entries": 126,
-    "files": 123,
+    "total_entries": 131,
+    "files": 128,
     "directories_and_links": 3,
     "categories": {
       "source": 0,
-      "code": 23,
+      "code": 26,
       "result": 0,
-      "docs": 14,
+      "docs": 16,
       "work": 78,
       "protected": 8,
       "delete_candidate": 3
     },
     "auto_safe_count": 0,
     "auto_safe_bytes": 0,
-    "review_required": 81,
-    "duplicate_groups": 0,
-    "tracked_files": 31,
+    "review_required": 83,
+    "duplicate_groups": 1,
+    "tracked_files": 102,
     "scan_errors": 0
   },
-  "duplicates": [],
+  "duplicates": [
+    {
+      "sha256": "c6bc224f9b78192b83fef57e59cd458a97ff729e8851e225a66e6ceb08e55972",
+      "size": 28864,
+      "canonical": ".playwright-cli/page-2026-12-23T11-29-20-479Z.yml",
+      "paths": [
+        ".playwright-cli/page-2026-12-23T11-29-20-479Z.yml",
+        ".playwright-cli/page-2026-12-23T11-32-11-237Z.yml"
+      ]
+    }
+  ],
   "entries": [
     {
       "path": ".env.example",
@@ -119,6 +129,44 @@
       ],
       "auto_safe": false,
       "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/online-library-ai-smoke.js",
+      "type": "file",
+      "size": 9249,
+      "mtime_ns": 1798025394827888400,
+      "modified_at": "2026-12-23T11:29:54+00:00",
+      "sha256": "4728b9e2a9e61bf7178449e0eebf317a6e97d752a75641c906901d9c4bf4330d",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/online-ui-smoke.js",
+      "type": "file",
+      "size": 17686,
+      "mtime_ns": 1798025394821330200,
+      "modified_at": "2026-12-23T11:29:54+00:00",
+      "sha256": "81339db62926c9cc5740db2d7a3db99081f3c6110e836ffdda9bf37c9c0699f9",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
       "protected": false,
       "git_tracked": false,
       "duplicate_of": null,
@@ -353,11 +401,69 @@
       "hash_status": "hashed"
     },
     {
+      "path": ".playwright-cli/page-2026-12-23T11-29-20-479Z.yml",
+      "type": "file",
+      "size": 28864,
+      "mtime_ns": 1798025360488175900,
+      "modified_at": "2026-12-23T11:29:20+00:00",
+      "sha256": "c6bc224f9b78192b83fef57e59cd458a97ff729e8851e225a66e6ceb08e55972",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T11-32-11-237Z.yml",
+      "type": "file",
+      "size": 28864,
+      "mtime_ns": 1798025531250807900,
+      "modified_at": "2026-12-23T11:32:11+00:00",
+      "sha256": "c6bc224f9b78192b83fef57e59cd458a97ff729e8851e225a66e6ceb08e55972",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料；内容与 .playwright-cli/page-2026-12-23T11-29-20-479Z.yml 完全相同",
+      "reason_codes": [
+        "config",
+        "duplicate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": ".playwright-cli/page-2026-12-23T11-29-20-479Z.yml",
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/real-ai-smoke.js",
+      "type": "file",
+      "size": 3333,
+      "mtime_ns": 1798025510023079800,
+      "modified_at": "2026-12-23T11:31:50+00:00",
+      "sha256": "26384f1e60da903f281d65f9b8a82a258a7993ac9ffed05c38fabb74873f55d7",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "__pycache__",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1798024988167522300,
-      "modified_at": "2026-12-23T11:23:08+00:00",
+      "mtime_ns": 1798025254679950400,
+      "modified_at": "2026-12-23T11:27:34+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -431,10 +537,10 @@
     {
       "path": "mobile-ai-formulas.png",
       "type": "file",
-      "size": 60621,
-      "mtime_ns": 1798025065002251000,
-      "modified_at": "2026-12-23T11:24:25+00:00",
-      "sha256": "4be3923cec5b9febfe5b1ea247a0520ebc9673eb012dfd3cb7231bf2b62bfc82",
+      "size": 59923,
+      "mtime_ns": 1798025483182573700,
+      "modified_at": "2026-12-23T11:31:23+00:00",
+      "sha256": "f682cf1ff3630694b6bf7ea96fab883ebe0f1cc3943947e2f09d29d82004a4c7",
       "category": "work",
       "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
       "reason_codes": [
@@ -450,10 +556,10 @@
     {
       "path": "mobile-cluster.png",
       "type": "file",
-      "size": 189025,
-      "mtime_ns": 1798025050929507900,
-      "modified_at": "2026-12-23T11:24:10+00:00",
-      "sha256": "7d0a4e0592d63789106cd1081830327a35e469367aeb700c0a615343235f2671",
+      "size": 189028,
+      "mtime_ns": 1798025431516609100,
+      "modified_at": "2026-12-23T11:30:31+00:00",
+      "sha256": "b298343d31ecc3400d162ef02111248b5c68d905a7b051ec9dfd3a2517ea54d2",
       "category": "work",
       "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
       "reason_codes": [
@@ -709,7 +815,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -728,7 +834,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -842,7 +948,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -868,10 +974,10 @@
     {
       "path": "public/assets/js/rich-text.js",
       "type": "file",
-      "size": 17169,
-      "mtime_ns": 1798023150464726700,
-      "modified_at": "2026-12-23T10:52:30+00:00",
-      "sha256": "bf2b8fe5b42c6ece3b5d1e553b242f75718c6db7d39f8513dbb0ce8ec8b6efbc",
+      "size": 17168,
+      "mtime_ns": 1798025189864047200,
+      "modified_at": "2026-12-23T11:26:29+00:00",
+      "sha256": "8a77c7f2fe5fb3314ccc3574de36e3945b95b6eb69d764bb97a6a5e223f11b7e",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -880,7 +986,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -956,7 +1062,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -975,7 +1081,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -994,7 +1100,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1013,7 +1119,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1032,7 +1138,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1051,7 +1157,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1070,7 +1176,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1089,7 +1195,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1108,7 +1214,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1127,7 +1233,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1146,7 +1252,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1165,7 +1271,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1184,7 +1290,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1203,7 +1309,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1222,7 +1328,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1241,7 +1347,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1260,7 +1366,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1279,7 +1385,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1298,7 +1404,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1317,7 +1423,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1336,7 +1442,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1355,7 +1461,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1374,7 +1480,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1393,7 +1499,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1412,7 +1518,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1431,7 +1537,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1450,7 +1556,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1469,7 +1575,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1488,7 +1594,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1507,7 +1613,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1526,7 +1632,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1545,7 +1651,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1564,7 +1670,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1583,7 +1689,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1602,7 +1708,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1621,7 +1727,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1640,7 +1746,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1659,7 +1765,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1678,7 +1784,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1697,7 +1803,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1716,7 +1822,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1735,7 +1841,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1754,7 +1860,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1773,7 +1879,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1792,7 +1898,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1811,7 +1917,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1830,7 +1936,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1849,7 +1955,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1868,7 +1974,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1887,7 +1993,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1906,7 +2012,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1925,7 +2031,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1944,7 +2050,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1963,7 +2069,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -1982,7 +2088,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2001,7 +2107,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2020,7 +2126,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2039,7 +2145,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2058,7 +2164,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2077,7 +2183,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2096,7 +2202,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2115,7 +2221,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2134,7 +2240,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": true,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2256,8 +2362,8 @@
       "path": "tests/__pycache__",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1798024594414775400,
-      "modified_at": "2026-12-23T11:16:34+00:00",
+      "mtime_ns": 1798025255099520900,
+      "modified_at": "2026-12-23T11:27:35+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -2305,7 +2411,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2343,7 +2449,7 @@
       "auto_safe": false,
       "review_required": false,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2362,7 +2468,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2381,7 +2487,7 @@
       "auto_safe": false,
       "review_required": true,
       "protected": false,
-      "git_tracked": false,
+      "git_tracked": true,
       "duplicate_of": null,
       "hash_status": "hashed"
     },
@@ -2425,5 +2531,5 @@
     }
   ],
   "errors": [],
-  "content_digest": "9e50af229e858b40"
+  "content_digest": "fd1e0e1f88c980f4"
 }

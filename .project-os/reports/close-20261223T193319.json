@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "closed_at": "2026-12-23T19:33:19+08:00",
+  "status": "dry_run",
+  "note": "独立实验视图、十份数据集与公式富文本已上线；仅生成收尾报告，不清理。",
+  "inventory_digest": "fd1e0e1f88c980f4",
+  "inventory": {
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T193318.json",
+    "latest": ".project-os/inventory/latest.json",
+    "summary": ".project-os/inventory/latest-summary.md"
+  },
+  "git": {
+    "available": true,
+    "is_repo": true,
+    "branch": "main",
+    "head": "1fdf18c848bd356216ccd282f313ab9e916c68c7",
+    "dirty": true,
+    "changed_paths": 7
+  },
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.10"
+  },
+  "auto_candidates": [],
+  "quarantine": null,
+  "post_cleanup_inventory": {
+    "digest": null,
+    "paths": null,
+    "error": null
+  },
+  "review_required": 83,
+  "report": ".project-os/reports/close-20261223T193319.md"
+}

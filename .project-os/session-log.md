@@ -59,3 +59,20 @@
 - Git：`main` @ `d2b807b6ca59`，有未提交修改，变更 29 项
 - 文件扫描：123 个，摘要 `9e50af229e858b40`
 - 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T19:33:17+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：完成提交 1fdf18c 并推送 origin/main；部署 release 20261223T192732。线上验证：health 200 且 aiConfigured=true，CSP 与缓存/MIME 正确，service/nginx active，HTTP 301；40 项单测与 9 项服务端测试通过；线上 ui-smoke 与 library-ai-smoke 覆盖十份数据、CSV/TSV/XLSX/XLS、独立导航、390px 与公式布局；真实 DeepSeek 请求 200，21 个 KaTeX 节点、3 个块级公式、1 张表且零错误。准备执行 close 干跑，不运行 apply。
+- Git：`main` @ `1fdf18c848bd`，有未提交修改，变更 5 项
+- 文件扫描：128 个，摘要 `fd1e0e1f88c980f4`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T19:33:19+08:00 — 收尾评估
+
+- Session：`20261217T154604-007504`
+- 状态：dry_run
+- 文件扫描摘要：`fd1e0e1f88c980f4`
+- 自动候选项：0；实际隔离：0
+- 报告：`.project-os/reports/close-20261223T193319.md`
+- 备注：独立实验视图、十份数据集与公式富文本已上线；仅生成收尾报告，不清理。

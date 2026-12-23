@@ -8,25 +8,25 @@
     "objective": "建设 class.skylery.cn 数据挖掘实验教学站：五类算法、上传数据自动制图与解释、划词 AI 问答，并安全部署"
   },
   "last_event": {
-    "action": "checkpoint",
-    "at": "2026-12-23T19:26:09+08:00"
+    "action": "close",
+    "at": "2026-12-23T19:33:19+08:00"
   },
   "last_scan": {
-    "at": "2026-12-23T19:26:08+08:00",
-    "digest": "9e50af229e858b40",
-    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T192608.json",
+    "at": "2026-12-23T19:33:18+08:00",
+    "digest": "fd1e0e1f88c980f4",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T193318.json",
     "summary": ".project-os/inventory/latest-summary.md"
   },
   "last_checkpoint": {
-    "at": "2026-12-23T19:26:09+08:00",
+    "at": "2026-12-23T19:33:17+08:00",
     "session_id": "20261217T154604-007504",
-    "note": "完成独立实验视图、十份课程数据集、AI Markdown/KaTeX 富文本公式渲染与安全依赖升级；40 项单元测试、9 项服务端测试及两组 Playwright 冒烟通过；准备提交、推送并部署线上。",
-    "inventory_digest": "9e50af229e858b40"
+    "note": "完成提交 1fdf18c 并推送 origin/main；部署 release 20261223T192732。线上验证：health 200 且 aiConfigured=true，CSP 与缓存/MIME 正确，service/nginx active，HTTP 301；40 项单测与 9 项服务端测试通过；线上 ui-smoke 与 library-ai-smoke 覆盖十份数据、CSV/TSV/XLSX/XLS、独立导航、390px 与公式布局；真实 DeepSeek 请求 200，21 个 KaTeX 节点、3 个块级公式、1 张表且零错误。准备执行 close 干跑，不运行 apply。",
+    "inventory_digest": "fd1e0e1f88c980f4"
   },
   "last_close": {
-    "at": "2026-12-17T16:37:28+08:00",
+    "at": "2026-12-23T19:33:19+08:00",
     "status": "dry_run",
-    "report": ".project-os/reports/close-20261217T163728.md",
+    "report": ".project-os/reports/close-20261223T193319.md",
     "run_id": null
   }
 }
