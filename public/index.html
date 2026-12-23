@@ -7,14 +7,17 @@
     <meta name="theme-color" content="#f3efe5">
     <title>观测台｜数据挖掘与分析实验</title>
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/assets/css/styles.css?v=20261217">
+    <link rel="stylesheet" href="/assets/css/styles.css?v=20261223">
+    <link rel="stylesheet" href="/assets/css/dataset-library.css?v=20261223">
+    <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css?v=0.19.1">
+    <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223">
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
 
     <div class="page-grid" aria-hidden="true"></div>
     <header class="topbar">
-      <a class="brand" href="#overview" aria-label="返回观测台首页">
+      <a class="brand" href="#overview" data-open-view="overview" aria-label="返回观测台首页">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 36 36"><circle cx="10" cy="24" r="3"/><circle cx="18" cy="12" r="3"/><circle cx="27" cy="20" r="3"/><path d="M10 24 18 12l9 8M10 24l17-4"/></svg>
         </span>
@@ -81,7 +84,7 @@
     </aside>
 
     <main id="main-content">
-      <section class="hero" id="overview" aria-labelledby="hero-title">
+      <section class="hero" id="overview" data-overview-panel aria-labelledby="hero-title">
         <div class="hero-copy">
           <div class="hero-kicker">
             <span class="sequence">DM / 01—05</span>
@@ -157,7 +160,7 @@
         </div>
       </section>
 
-      <section class="upload-zone-section" aria-labelledby="upload-title">
+      <section class="upload-zone-section" data-overview-panel aria-labelledby="upload-title">
         <div class="section-heading compact">
           <div>
             <span class="eyebrow">START HERE / 自动识别</span>
@@ -197,7 +200,11 @@
         <div class="dataset-summary" id="dataset-summary" hidden aria-live="polite"></div>
       </section>
 
-      <section class="course-map" aria-labelledby="map-title">
+      <section class="dataset-library-section" data-overview-panel aria-label="课程数据集库">
+        <div id="dataset-library"></div>
+      </section>
+
+      <section class="course-map" data-overview-panel aria-labelledby="map-title">
         <div class="section-heading">
           <div>
             <span class="eyebrow">THE FIVE EXPERIMENTS</span>
@@ -269,14 +276,14 @@
         </div>
       </section>
 
-      <div id="lab-root" aria-live="polite"></div>
+      <div id="lab-root" data-lab-root aria-live="polite"></div>
 
       <footer class="site-footer">
         <div>
           <strong>观测台</strong>
           <span>给《数据挖掘与分析》的一间可交互教室</span>
         </div>
-        <p>算法计算在浏览器本地完成。只有主动向 AI 助教提问时，所选文字、问题和课程上下文才会发送至服务端。图表由 ECharts 5.6.0 绘制，表格由 SheetJS 0.18.5 解析。</p>
+        <p>算法计算在浏览器本地完成。只有主动向 AI 助教提问时，所选文字、问题和课程上下文才会发送至服务端。图表由 ECharts 5.6.0 绘制，表格由 SheetJS 0.20.3 解析。</p>
       </footer>
     </main>
 
@@ -345,7 +352,7 @@
     <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 
     <script src="/assets/vendor/echarts.min.js?v=5.6.0"></script>
-    <script src="/assets/vendor/xlsx.full.min.js?v=0.18.5"></script>
-    <script type="module" src="/assets/js/app.js?v=20261217"></script>
+    <script src="/assets/vendor/xlsx.full.min.js?v=0.20.3"></script>
+    <script type="module" src="/assets/js/app.js?v=20261223"></script>
   </body>
 </html>

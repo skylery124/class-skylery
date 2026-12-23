@@ -9,19 +9,19 @@
   },
   "last_event": {
     "action": "checkpoint",
-    "at": "2026-12-17T16:59:33+08:00"
+    "at": "2026-12-23T19:26:09+08:00"
   },
   "last_scan": {
-    "at": "2026-12-17T16:59:33+08:00",
-    "digest": "7aa4e1a249957d5f",
-    "snapshot": ".project-os/inventory/snapshots/inventory-20261217T165933.json",
+    "at": "2026-12-23T19:26:08+08:00",
+    "digest": "9e50af229e858b40",
+    "snapshot": ".project-os/inventory/snapshots/inventory-20261223T192608.json",
     "summary": ".project-os/inventory/latest-summary.md"
   },
   "last_checkpoint": {
-    "at": "2026-12-17T16:59:33+08:00",
+    "at": "2026-12-23T19:26:09+08:00",
     "session_id": "20261217T154604-007504",
-    "note": "用户要求上传至 GitHub：已初始化 main 分支并创建私有仓库 https://github.com/skylery124/class-skylery；初始提交 b6fed65 已推送。关键命令：git init -b main；git add .；密钥模式扫描；node --test tests/*.test.mjs（20/20）；python -m unittest discover -s tests -p \"test_server.py\"（8/8）；gh repo create ... --private --source=. --remote=origin --push；git ls-remote --heads origin main。验证：远端 main 与本地一致；仓库为 PRIVATE；47 个受控文件，未提交 .env、密钥、证书、node_modules、缓存或测试截图。下一步：提交本次项目记录更新并推送。",
-    "inventory_digest": "7aa4e1a249957d5f"
+    "note": "完成独立实验视图、十份课程数据集、AI Markdown/KaTeX 富文本公式渲染与安全依赖升级；40 项单元测试、9 项服务端测试及两组 Playwright 冒烟通过；准备提交、推送并部署线上。",
+    "inventory_digest": "9e50af229e858b40"
   },
   "last_close": {
     "at": "2026-12-17T16:37:28+08:00",

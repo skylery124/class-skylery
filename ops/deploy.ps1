@@ -36,6 +36,10 @@ try {
   if (-not $SkipTests) {
     node --check public/assets/js/app.js
     Assert-NativeSuccess "JavaScript syntax check (app.js)"
+    node --check public/assets/js/dataset-library.js
+    Assert-NativeSuccess "JavaScript syntax check (dataset-library.js)"
+    node --check public/assets/js/rich-text.js
+    Assert-NativeSuccess "JavaScript syntax check (rich-text.js)"
     node --check public/assets/js/algorithms.js
     Assert-NativeSuccess "JavaScript syntax check (algorithms.js)"
     node --check public/assets/js/charts.js

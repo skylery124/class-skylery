@@ -30,9 +30,10 @@ npm run serve
 node --test tests/*.test.mjs
 python -m unittest discover -s tests -p "test_server.py"
 npx playwright cli -s=class-lab run-code --filename=tests/ui-smoke.js
+npx playwright cli -s=class-lab run-code --filename=tests/library-ai-smoke.js
 ```
 
-浏览器回归默认使用本地 `http://127.0.0.1:18765/`，可通过 `CLASS_LAB_BASE_URL` 指向线上站点；覆盖五个示例、宽表与长表 DTW 自动识别、手动模式切换、上传 CSV/TSV/XLSX/XLS、划词引用、AI 请求模拟与 390px 移动端布局。
+浏览器回归默认使用本地 `http://127.0.0.1:18765/`，可通过 `CLASS_LAB_BASE_URL` 指向线上站点；覆盖独立视图导航、十份课程数据、宽表与长表 DTW 自动识别、上传 CSV/TSV/XLSX/XLS、AI 富文本与公式、划词引用、安全转义与 390px 移动端布局。
 
 ## 目录
 
@@ -62,6 +63,7 @@ npx playwright cli -s=class-lab run-code --filename=tests/ui-smoke.js
 ## 第三方组件
 
 - ECharts 5.6.0（Apache-2.0）
-- SheetJS 0.18.5（Apache-2.0）
+- SheetJS 0.20.3（Apache-2.0）
+- KaTeX 0.19.1（MIT）
 
 许可证原文位于 `public/assets/vendor/`。

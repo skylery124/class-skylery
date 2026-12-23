@@ -43,3 +43,19 @@
 - Git：`main` @ `b6fed658d63f`，有未提交修改，变更 6 项
 - 文件扫描：48 个，摘要 `7aa4e1a249957d5f`
 - 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T18:47:19+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：恢复既有线上项目：用户要求优化左侧导航为独立实验视图、扩充数据集，并修复 AI 助教公式完整显示。当前基线 main@d2b807b，已读取项目卡片与 inventory；下一阶段完成三项实现、自动化与浏览器回归后部署并推送 GitHub。
+- Git：`main` @ `d2b807b6ca59`，有未提交修改，变更 5 项
+- 文件扫描：48 个，摘要 `7aa4e1a249957d5f`
+- 分类摘要：`.project-os/inventory/latest-summary.md`
+
+## 2026-12-23T19:26:09+08:00 — 检查点
+
+- Session：`20261217T154604-007504`
+- 说明：完成独立实验视图、十份课程数据集、AI Markdown/KaTeX 富文本公式渲染与安全依赖升级；40 项单元测试、9 项服务端测试及两组 Playwright 冒烟通过；准备提交、推送并部署线上。
+- Git：`main` @ `d2b807b6ca59`，有未提交修改，变更 29 项
+- 文件扫描：123 个，摘要 `9e50af229e858b40`
+- 分类摘要：`.project-os/inventory/latest-summary.md`

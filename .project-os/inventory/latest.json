@@ -2,27 +2,27 @@
   "schema_version": 1,
   "tool_version": "1.0.1",
   "project_name": "class-skylery",
-  "generated_at": "2026-12-17T16:59:33+08:00",
+  "generated_at": "2026-12-23T19:26:08+08:00",
   "environment": {
     "os": "Windows-11-10.0.26300-SP0",
     "python": "3.12.10"
   },
   "summary": {
-    "total_entries": 51,
-    "files": 48,
+    "total_entries": 126,
+    "files": 123,
     "directories_and_links": 3,
     "categories": {
       "source": 0,
-      "code": 17,
+      "code": 23,
       "result": 0,
-      "docs": 12,
-      "work": 12,
-      "protected": 7,
+      "docs": 14,
+      "work": 78,
+      "protected": 8,
       "delete_candidate": 3
     },
     "auto_safe_count": 0,
     "auto_safe_bytes": 0,
-    "review_required": 15,
+    "review_required": 81,
     "duplicate_groups": 0,
     "tracked_files": 31,
     "scan_errors": 0
@@ -101,6 +101,25 @@
       "auto_safe": false,
       "review_required": false,
       "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/console-2026-12-23T10-59-48-773Z.log",
+      "type": "file",
+      "size": 450216,
+      "mtime_ns": 1798023918398602600,
+      "modified_at": "2026-12-23T11:05:18+00:00",
+      "sha256": "b89344711d1f3a2daddff93d65d0d57160b8bb6fda358b8cc8598b8a16144581",
+      "category": "work",
+      "reason": "日志、临时输出或过程文件；需确认是否保留",
+      "reason_codes": [
+        "intermediate"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
       "git_tracked": false,
       "duplicate_of": null,
       "hash_status": "hashed"
@@ -296,11 +315,49 @@
       "hash_status": "hashed"
     },
     {
+      "path": ".playwright-cli/page-2026-12-23T10-53-17-468Z.yml",
+      "type": "file",
+      "size": 11160,
+      "mtime_ns": 1798023197476358100,
+      "modified_at": "2026-12-23T10:53:17+00:00",
+      "sha256": "cd4575c4ff36934759690b69f701fe007ead87c4c51b3c042dffb2522e34c621",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": ".playwright-cli/page-2026-12-23T10-59-50-322Z.yml",
+      "type": "file",
+      "size": 28861,
+      "mtime_ns": 1798023590329248100,
+      "modified_at": "2026-12-23T10:59:50+00:00",
+      "sha256": "550892a82dad851fbff0bec123cd96038e1be36ba388f697bc25170b650c2e77",
+      "category": "docs",
+      "reason": "配置文件；视为有效资料",
+      "reason_codes": [
+        "config"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "__pycache__",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1797496572072967100,
-      "modified_at": "2026-12-17T08:36:12+00:00",
+      "mtime_ns": 1798024988167522300,
+      "modified_at": "2026-12-23T11:23:08+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -372,12 +429,31 @@
       "hash_status": "hashed"
     },
     {
+      "path": "mobile-ai-formulas.png",
+      "type": "file",
+      "size": 60621,
+      "mtime_ns": 1798025065002251000,
+      "modified_at": "2026-12-23T11:24:25+00:00",
+      "sha256": "4be3923cec5b9febfe5b1ea247a0520ebc9673eb012dfd3cb7231bf2b62bfc82",
+      "category": "work",
+      "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
+      "reason_codes": [
+        "ambiguous_data"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "mobile-cluster.png",
       "type": "file",
-      "size": 189263,
-      "mtime_ns": 1797496550892893000,
-      "modified_at": "2026-12-17T08:35:50+00:00",
-      "sha256": "bf4fb29427c12d5d5e8d69be84c6d42d5730c5b2fff4f19eadac3c4b2b7d79a8",
+      "size": 189025,
+      "mtime_ns": 1798025050929507900,
+      "modified_at": "2026-12-23T11:24:10+00:00",
+      "sha256": "7d0a4e0592d63789106cd1081830327a35e469367aeb700c0a615343235f2671",
       "category": "work",
       "reason": "数据或图像文件；缺少路径语义，需确认它属于输入、中间结果还是最终结果",
       "reason_codes": [
@@ -413,8 +489,8 @@
       "path": "node_modules",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1797493640178726100,
-      "modified_at": "2026-12-17T07:47:20+00:00",
+      "mtime_ns": 1798024879990918500,
+      "modified_at": "2026-12-23T11:21:19+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -526,10 +602,10 @@
     {
       "path": "ops/deploy.ps1",
       "type": "file",
-      "size": 3293,
-      "mtime_ns": 1797496237835916500,
-      "modified_at": "2026-12-17T08:30:37+00:00",
-      "sha256": "9d0923a81883614fa93383fd91d73623d9440853e2d4bfcf812dbdef3a0c75fd",
+      "size": 3531,
+      "mtime_ns": 1798024152975014800,
+      "modified_at": "2026-12-23T11:09:12+00:00",
+      "sha256": "28aeb1d13c822e41cfb6b4f4a38e5362e45d0854b124b987cade8153189bb432",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -564,10 +640,10 @@
     {
       "path": "package-lock.json",
       "type": "file",
-      "size": 4750,
-      "mtime_ns": 1797493640173885900,
-      "modified_at": "2026-12-17T07:47:20+00:00",
-      "sha256": "960eacb86ce86ecedccdb0df83c6466cd1301886582e99c94a434c2e91db0a02",
+      "size": 2581,
+      "mtime_ns": 1798024880004213700,
+      "modified_at": "2026-12-23T11:21:20+00:00",
+      "sha256": "15210bc0816ef1f081838431787ed4f79366e874cf7e6c493f3a3a022a6364aa",
       "category": "protected",
       "reason": "命中受保护文件名或敏感配置规则",
       "reason_codes": [
@@ -583,10 +659,10 @@
     {
       "path": "package.json",
       "type": "file",
-      "size": 368,
-      "mtime_ns": 1797493623258609600,
-      "modified_at": "2026-12-17T07:47:03+00:00",
-      "sha256": "c52360e794dad22bd1ff6002c3189051bbd039583c2a5ad6db15e89e3d879e18",
+      "size": 436,
+      "mtime_ns": 1798024879996134600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "2e88ccf6c77aed2f0e5921a0ba0e61e2972bee45de724941a2e2a2fc0a763154",
       "category": "protected",
       "reason": "命中受保护文件名或敏感配置规则",
       "reason_codes": [
@@ -619,12 +695,50 @@
       "hash_status": "hashed"
     },
     {
+      "path": "public/assets/css/dataset-library.css",
+      "type": "file",
+      "size": 15000,
+      "mtime_ns": 1798023436390661500,
+      "modified_at": "2026-12-23T10:57:16+00:00",
+      "sha256": "e5badf30466849a2f464e5109f9202592ba8af9a4bfaa15f690ad46085d4b24b",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/css/rich-text.css",
+      "type": "file",
+      "size": 4286,
+      "mtime_ns": 1798023030623724200,
+      "modified_at": "2026-12-23T10:50:30+00:00",
+      "sha256": "347415e5ca3269aa5e9598ef12bd20e01aa11e2dfea1dc2b65a9e301ad190ed5",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "public/assets/css/styles.css",
       "type": "file",
-      "size": 51289,
-      "mtime_ns": 1797494877917074000,
-      "modified_at": "2026-12-17T08:07:57+00:00",
-      "sha256": "16c44cfcf5607c10fc09d59b68f311c949821ab18fd0a5b917c106dd820f8f4f",
+      "size": 51860,
+      "mtime_ns": 1798022914615262100,
+      "modified_at": "2026-12-23T10:48:34+00:00",
+      "sha256": "090b04219c524246cf3076892ebfda48de3d649c4cf761787180c085424c6afa",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -678,10 +792,10 @@
     {
       "path": "public/assets/js/app.js",
       "type": "file",
-      "size": 99206,
-      "mtime_ns": 1797496519589435500,
-      "modified_at": "2026-12-17T08:35:19+00:00",
-      "sha256": "357abc5ac6204ecf3a652e97e7cf606375bc8537ffb2736bcc77ea1852b70023",
+      "size": 101455,
+      "mtime_ns": 1798025029665708700,
+      "modified_at": "2026-12-23T11:23:49+00:00",
+      "sha256": "3569d4a120c0c259ed2cf669a8d59e7f587d280ea264c62d611ab4224918fb44",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -714,6 +828,25 @@
       "hash_status": "hashed"
     },
     {
+      "path": "public/assets/js/dataset-library.js",
+      "type": "file",
+      "size": 8553,
+      "mtime_ns": 1798023263225498700,
+      "modified_at": "2026-12-23T10:54:23+00:00",
+      "sha256": "e03b974092506c0c177d4f22b7e79289c1e2baf73e5a7f9dbf26c2a8a31848d9",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "public/assets/js/dtw-config.js",
       "type": "file",
       "size": 20929,
@@ -733,12 +866,31 @@
       "hash_status": "hashed"
     },
     {
+      "path": "public/assets/js/rich-text.js",
+      "type": "file",
+      "size": 17169,
+      "mtime_ns": 1798023150464726700,
+      "modified_at": "2026-12-23T10:52:30+00:00",
+      "sha256": "bf2b8fe5b42c6ece3b5d1e553b242f75718c6db7d39f8513dbb0ce8ec8b6efbc",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "public/assets/js/samples.js",
       "type": "file",
-      "size": 10457,
-      "mtime_ns": 1797495923326857200,
-      "modified_at": "2026-12-17T08:25:23+00:00",
-      "sha256": "8a4630fc6157e14dfae50c78a09cff6e247fe245608ae1a3d365679ef2f08982",
+      "size": 25682,
+      "mtime_ns": 1798022964139246400,
+      "modified_at": "2026-12-23T10:49:24+00:00",
+      "sha256": "6be9490b7692d17cd1727d706e57b10498146dd632088267a23c0d71abae5b53",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -790,12 +942,1209 @@
       "hash_status": "hashed"
     },
     {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_AMS-Regular.ttf",
+      "type": "file",
+      "size": 63632,
+      "mtime_ns": 1798024879203726200,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "68534840bcfdd2bffb6f0e8deb48684dd01e7f04ea2813267577afb906de1d13",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff",
+      "type": "file",
+      "size": 33516,
+      "mtime_ns": 1798024879319462900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "30da91e84c893f875e252689faebdc590b2871145e8adc7f9a9d4dbd8ce0b251",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_AMS-Regular.woff2",
+      "type": "file",
+      "size": 28076,
+      "mtime_ns": 1798024879425042200,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "0cdd387c9590a1a9f9794560022dbb59654a7d86f187aa0c81495ad42d3a7308",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.ttf",
+      "type": "file",
+      "size": 12368,
+      "mtime_ns": 1798024879209352300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "07d8e303ce4fc12b4bb54f1004170dd190a1f3db45d400fe68060df3e0897268",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff",
+      "type": "file",
+      "size": 7716,
+      "mtime_ns": 1798024879322464500,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "1ae6bd7475590e97e7f145a89e09ccde322f7a6bc0b91607b1c8b8ee28290fed",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Bold.woff2",
+      "type": "file",
+      "size": 6912,
+      "mtime_ns": 1798024879428620600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "de7701e42cf1f4cf0b766c03fb27977207eee2f4fd5d76fa82188406da43ea4c",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.ttf",
+      "type": "file",
+      "size": 12344,
+      "mtime_ns": 1798024879215530900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "ed0b74372feefcbb9c0666b2e210da37b7e49fa7fbbf3eeb11db5f693dacfbb7",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff",
+      "type": "file",
+      "size": 7656,
+      "mtime_ns": 1798024879328306300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "3398dd02302557a793f2863f88e02d96ce10df2abffa07c8e9fa90775116e65c",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Caligraphic-Regular.woff2",
+      "type": "file",
+      "size": 6908,
+      "mtime_ns": 1798024879433511100,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "5d53e70ad607c2352162dec9e0923fb54ecdafaccbf604cd8dcf7d00facb989b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.ttf",
+      "type": "file",
+      "size": 19584,
+      "mtime_ns": 1798024879222214800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "9163df9c7122432e6495b4229fa9071cf9ae86a758ae5efc4924ec2e1a6dbce1",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff",
+      "type": "file",
+      "size": 13296,
+      "mtime_ns": 1798024879332082000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "9be7ceb88004ab8ad124082246fbfcca4091e36385d4ec6ed1df67375dad50fb",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Bold.woff2",
+      "type": "file",
+      "size": 11348,
+      "mtime_ns": 1798024879437174700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "74444efd593c005e3f4573b44524704c0af0a937fe911cca9e94068d0d140d3f",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.ttf",
+      "type": "file",
+      "size": 19572,
+      "mtime_ns": 1798024879226276700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "1e6f9579e90e2cac37f8f60a597c436e075c114385652b7cbeb0dec0421291b3",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff",
+      "type": "file",
+      "size": 13208,
+      "mtime_ns": 1798024879338058700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "5e28753be717dac97f559f49bc10be9cf3c124ddcabda6659d11cb68febc6463",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Fraktur-Regular.woff2",
+      "type": "file",
+      "size": 11316,
+      "mtime_ns": 1798024879442351400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "51814d270d06ff0255dba0799994fa4d8c84d11f09951d47595f4abb1f3602dc",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Bold.ttf",
+      "type": "file",
+      "size": 51336,
+      "mtime_ns": 1798024879233548800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "138ac28d1663b3037e9c5f52371fa5c63d8324f4a38d22cd573e6ea3a3fd0cf8",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Bold.woff",
+      "type": "file",
+      "size": 29912,
+      "mtime_ns": 1798024879345947700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "c76c5d696297d51b9cb1639c7da4334f0e7dec81b42b11213b5e25ef671bb822",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Bold.woff2",
+      "type": "file",
+      "size": 25324,
+      "mtime_ns": 1798024879447481800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "0f60d1b897938ec918c8ce073092411baf9438f6739465693ff18b0f9d20b021",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.ttf",
+      "type": "file",
+      "size": 32968,
+      "mtime_ns": 1798024879239254600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "70ee1f64a20f2048c21940ef46d0144fd215baa953ca69afd1e31e98544f708f",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff",
+      "type": "file",
+      "size": 19412,
+      "mtime_ns": 1798024879357079200,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "a6f7ec0d846ac7ad975adb8959c37ed49b94acbc4ae436db9ce9e20287e4a64c",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-BoldItalic.woff2",
+      "type": "file",
+      "size": 16780,
+      "mtime_ns": 1798024879451188200,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "99cd42a3c072d918f2f44984a807cf7aa16e13545fd0875fc07c6c65f99e715b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Italic.ttf",
+      "type": "file",
+      "size": 33580,
+      "mtime_ns": 1798024879249377400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "0d85ae7cc30f23790a7f1a58c4a112fdca8aae769b6ba11429af1d98b1b6cb3a",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Italic.woff",
+      "type": "file",
+      "size": 19676,
+      "mtime_ns": 1798024879362302600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "f1d6ef86f3b11a528bd5185199bd2443ecb2b0dead96d88674b5a2c12be24bdf",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Italic.woff2",
+      "type": "file",
+      "size": 16988,
+      "mtime_ns": 1798024879455936500,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "97479ca6cce906abc961ecac96faa5f9ca2e61b8e7670d475826bcdee9a7c267",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Regular.ttf",
+      "type": "file",
+      "size": 53580,
+      "mtime_ns": 1798024879256031400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "d0332f52868370fd83ae7fa46470f90c8f2eab2fcf12bc4f88080b340c95a830",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff",
+      "type": "file",
+      "size": 30772,
+      "mtime_ns": 1798024879369191400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "c6368d87e8a1a3a5d337623d83d8dc4b868f242a9ad476237d6f8d1e0f168cdc",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Main-Regular.woff2",
+      "type": "file",
+      "size": 26272,
+      "mtime_ns": 1798024879459921400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "c2342cd8b869e01752a9321dc17213fc40d4d04c79688c1d43f2cf316abd7866",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.ttf",
+      "type": "file",
+      "size": 31196,
+      "mtime_ns": 1798024879261364500,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "f9377ab0271cda59af24bcffbd46a4d0c8a3572ffafdbb38de2ad5ea7b0d5ee5",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff",
+      "type": "file",
+      "size": 18668,
+      "mtime_ns": 1798024879374499000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "850c0af5c2238497febaf5e461d880bf458c341f42f4f330f1b1ab5698b1998e",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-BoldItalic.woff2",
+      "type": "file",
+      "size": 16400,
+      "mtime_ns": 1798024879465455900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "dc47344dbb6cb5b655c8460d561f4df5f501b90c804ad3c6cec65fe322351ab1",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-Italic.ttf",
+      "type": "file",
+      "size": 31308,
+      "mtime_ns": 1798024879266923800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "08ce98e51b04d58945a301e639e02b6998af29fdfd61a7b8afdd07bbfc479d4a",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff",
+      "type": "file",
+      "size": 18748,
+      "mtime_ns": 1798024879379425700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "8a8d244581371912b8f3f5a23e2437cb2a59cd9bcaebb0346e722c05737a2571",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Math-Italic.woff2",
+      "type": "file",
+      "size": 16440,
+      "mtime_ns": 1798024879470239300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "7af58c5ec8f132a2ddde9027c6d7814decce4d3b822a11192a42a20e2e973264",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.ttf",
+      "type": "file",
+      "size": 24504,
+      "mtime_ns": 1798024879272434900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "1ece03f79f95277d57dc7f6b435a74e1379b0d46104a8530286b60ff49369ea0",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff",
+      "type": "file",
+      "size": 14408,
+      "mtime_ns": 1798024879383054800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "ece03cfd83e22c212cdef66feb8442d25a083beb988db3f1883f3f9738d750ba",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Bold.woff2",
+      "type": "file",
+      "size": 12216,
+      "mtime_ns": 1798024879475350900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "e99ae51144bf1232efcc1bfe5add36262c6866b0faab24fa75740e1b98577a62",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.ttf",
+      "type": "file",
+      "size": 22364,
+      "mtime_ns": 1798024879278906400,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "3931dd81faed86ba021bb2bbdc36f5bed9a38d6b4f4077aca59b265aa1b02083",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff",
+      "type": "file",
+      "size": 14112,
+      "mtime_ns": 1798024879388149100,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "91ee67500cc0129aa0ace3ac5c61ff1692102f0f31d02b69347fba35dcb75bf2",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Italic.woff2",
+      "type": "file",
+      "size": 12028,
+      "mtime_ns": 1798024879481214000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "00b26ac825e2095056396e0553b8ac26d3f8ad158c3826e28b4c45b385c4714a",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.ttf",
+      "type": "file",
+      "size": 19436,
+      "mtime_ns": 1798024879283272300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "f36ea897e19f4a2e571d1e900e4e3710e438deb05a842486045ba0a3e616a4ad",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff",
+      "type": "file",
+      "size": 12316,
+      "mtime_ns": 1798024879393513700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "11e4dc8a6471ff6d6ee561d53d10fde8f7489e798257ff449c5d37c197435605",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_SansSerif-Regular.woff2",
+      "type": "file",
+      "size": 10344,
+      "mtime_ns": 1798024879484503000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "68e8c73ef42afd3ccec58bf0fba302cce448938e7fc020a5e31f8a952eee1342",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Script-Regular.ttf",
+      "type": "file",
+      "size": 16648,
+      "mtime_ns": 1798024879287817000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "1c67f068fea8bb09bf099c088b1cf64bd27516a6e07f4684344873564bb66a67",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Script-Regular.woff",
+      "type": "file",
+      "size": 10588,
+      "mtime_ns": 1798024879397492100,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "d96cdf2b3bdd4d64a8fd5f74a4c467f123a8a73931cd435889f08ffaf9bf947a",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Script-Regular.woff2",
+      "type": "file",
+      "size": 9644,
+      "mtime_ns": 1798024879490348000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "036d4e95149b69ff9bcc0cd55771efeb25ffa3947293e69acd78d5ac328c684b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.ttf",
+      "type": "file",
+      "size": 12228,
+      "mtime_ns": 1798024879292826600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "95b6d2f1a50173bfedb8c63e1d1c99b10427d0a4df4201cb44513b226951a22b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff",
+      "type": "file",
+      "size": 6496,
+      "mtime_ns": 1798024879403136600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "c943cc986384f59e86bea5fd7dc50a9c4dfe567a7c05eb40d6790720dead97c9",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size1-Regular.woff2",
+      "type": "file",
+      "size": 5468,
+      "mtime_ns": 1798024879492369100,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "6b47c40166b6dbe21a5dfca7718413f2147fd2399be1ba605d8ad39cedf25dfe",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.ttf",
+      "type": "file",
+      "size": 11508,
+      "mtime_ns": 1798024879297100600,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "a6b2099fb555c60e3a0db3a08842ebf1d732c6eb4e4bf44913613bed4fc4e39b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff",
+      "type": "file",
+      "size": 6188,
+      "mtime_ns": 1798024879406793900,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "2014c523c3210bcc166648c4d4cc57f05b747df07a24277bf71c51e67dc79e3d",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size2-Regular.woff2",
+      "type": "file",
+      "size": 5208,
+      "mtime_ns": 1798024879496604700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "d04c54219f9eaec6d4d4fd42dfb28785975a4794d6b2fc71e566b9cd6db842dd",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.ttf",
+      "type": "file",
+      "size": 7588,
+      "mtime_ns": 1798024879301138200,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "500e04d54f0d51666332c9d2089aa803be22aa878eca539e59fa53c6e522b082",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff",
+      "type": "file",
+      "size": 4420,
+      "mtime_ns": 1798024879410411300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "6ab6b62e9b62dae2c00dd90f791bd10950be0ecc3490d7d6045f51c2e8fe0949",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size3-Regular.woff2",
+      "type": "file",
+      "size": 3624,
+      "mtime_ns": 1798024879502304500,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "73d591271b1604960cb10bb90fee021670af7297017e0e98480b332d11f51995",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size4-Regular.ttf",
+      "type": "file",
+      "size": 10364,
+      "mtime_ns": 1798024879304805300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "c647367d1dd4e162468717d020e1fc0f1dc5c26ebfdffbe55261713bf88c5877",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff",
+      "type": "file",
+      "size": 5980,
+      "mtime_ns": 1798024879413324700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "99f9c6750b489c9462bf04900bd3f939df9b829339daaaaa99ef5495cdddea58",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Size4-Regular.woff2",
+      "type": "file",
+      "size": 4928,
+      "mtime_ns": 1798024879505286000,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "a4af7d414440a1c1790825cfb700cf9cf43b0f2c4b04f0ebc523011ad9853ec0",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.ttf",
+      "type": "file",
+      "size": 27556,
+      "mtime_ns": 1798024879309689700,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "f01f3e87d9c6a61c0c081ceb577abd864eb00a612f7ac1620dd6915fad2ef5aa",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff",
+      "type": "file",
+      "size": 16028,
+      "mtime_ns": 1798024879418109300,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "e14fed02b1aba7ce9f5afd5844b5d0321b22351febc720e0de8b8723527609f7",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/fonts/KaTeX_Typewriter-Regular.woff2",
+      "type": "file",
+      "size": 13568,
+      "mtime_ns": 1798024879511832800,
+      "modified_at": "2026-12-23T11:21:19+00:00",
+      "sha256": "71d517d67827787cfabdf186914cc3358eda539e37931941f2b2fd4a21f68c0b",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/katex.min.css",
+      "type": "file",
+      "size": 24793,
+      "mtime_ns": 1798024878026024000,
+      "modified_at": "2026-12-23T11:21:18+00:00",
+      "sha256": "00e0b094171b07f58422075f469b4feac2b2f7bce1aeec943c08da4d697f4dcf",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/katex.mjs",
+      "type": "file",
+      "size": 603305,
+      "mtime_ns": 1798024878763262100,
+      "modified_at": "2026-12-23T11:21:18+00:00",
+      "sha256": "5f0c3749f8b28ce1a63b68de34d3950bb4aa1a9e0130865e4b09ecc9a250c8b7",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "public/assets/vendor/katex/LICENSE",
+      "type": "file",
+      "size": 1107,
+      "mtime_ns": 1798024877873039000,
+      "modified_at": "2026-12-23T11:21:17+00:00",
+      "sha256": "766ccc1f306c885aa45542a9846bbd0a505b27a0374f146778171c2254ce18e3",
+      "category": "protected",
+      "reason": "命中受保护文件名或敏感配置规则",
+      "reason_codes": [
+        "protected_name"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": true,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "public/assets/vendor/xlsx.full.min.js",
       "type": "file",
-      "size": 881727,
-      "mtime_ns": 1797493634788097100,
-      "modified_at": "2026-12-17T07:47:14+00:00",
-      "sha256": "c9506197caf809a075b6dee1da0d36fb19da7158ffe8a88e7b0c96c5d8623c99",
+      "size": 951904,
+      "mtime_ns": 1798024876974939900,
+      "modified_at": "2026-12-23T11:21:16+00:00",
+      "sha256": "cc015130aa8521e7f088f88898eba949ccdcbfb38df0bd129b44b7273c3a6f41",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -812,8 +2161,8 @@
       "path": "public/assets/vendor/xlsx.LICENSE",
       "type": "file",
       "size": 11355,
-      "mtime_ns": 1797493634602345100,
-      "modified_at": "2026-12-17T07:47:14+00:00",
+      "mtime_ns": 1798024876902745500,
+      "modified_at": "2026-12-23T11:21:16+00:00",
       "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64",
       "category": "work",
       "reason": "未识别用途；保留并等待人工确认",
@@ -830,10 +2179,10 @@
     {
       "path": "public/index.html",
       "type": "file",
-      "size": 19610,
-      "mtime_ns": 1797494427260201300,
-      "modified_at": "2026-12-17T08:00:27+00:00",
-      "sha256": "ac876ee89dca1b16729f83686fe93918ca51f086706197a6a7825f3b2e3b3927",
+      "size": 20098,
+      "mtime_ns": 1798024936863038800,
+      "modified_at": "2026-12-23T11:22:16+00:00",
+      "sha256": "fb196d74cbb26135316281dd11112be747dc6fc9fc155c7370b5cc0da7c19d29",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -849,10 +2198,10 @@
     {
       "path": "README.md",
       "type": "file",
-      "size": 3997,
-      "mtime_ns": 1797496234137618600,
-      "modified_at": "2026-12-17T08:30:34+00:00",
-      "sha256": "26633f551119261f4f87e66d91a78d99dfbd3eeeb1678c33ad0df7f386a3fd8c",
+      "size": 4126,
+      "mtime_ns": 1798025106638749300,
+      "modified_at": "2026-12-23T11:25:06+00:00",
+      "sha256": "c6379695a052efe627c595228bd2ae7a565fc8afee99a86236dd0ea5d88b5fb3",
       "category": "protected",
       "reason": "命中受保护文件名或敏感配置规则",
       "reason_codes": [
@@ -868,10 +2217,10 @@
     {
       "path": "scripts/vendor.mjs",
       "type": "file",
-      "size": 904,
-      "mtime_ns": 1797493623273535700,
-      "modified_at": "2026-12-17T07:47:03+00:00",
-      "sha256": "2547b1b9377e17fe23038fceb2e0ac67e435baef27d895b3a8e7ebc6243317db",
+      "size": 1565,
+      "mtime_ns": 1798024914476468600,
+      "modified_at": "2026-12-23T11:21:54+00:00",
+      "sha256": "c0c980bf233e3a038fd672746c91aa58c736a60cb66288f1ed1a54c9e9793f82",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -887,10 +2236,10 @@
     {
       "path": "server.py",
       "type": "file",
-      "size": 11679,
-      "mtime_ns": 1797495840526461500,
-      "modified_at": "2026-12-17T08:24:00+00:00",
-      "sha256": "838c10d28bb0538ad59549babd7f4efb33b4a0ab3878a09b5bc5755b71434b05",
+      "size": 11994,
+      "mtime_ns": 1798024532660862800,
+      "modified_at": "2026-12-23T11:15:32+00:00",
+      "sha256": "f3641f7bf1ef68c2cf642abe9e87b252c147d4be8b73e27baf980e5604d07df0",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -907,8 +2256,8 @@
       "path": "tests/__pycache__",
       "type": "directory",
       "size": null,
-      "mtime_ns": 1797495472328115700,
-      "modified_at": "2026-12-17T08:17:52+00:00",
+      "mtime_ns": 1798024594414775400,
+      "modified_at": "2026-12-23T11:16:34+00:00",
       "sha256": null,
       "category": "delete_candidate",
       "reason": "依赖、缓存或运行目录；本工具不递归扫描，也不自动清理目录",
@@ -942,6 +2291,25 @@
       "hash_status": "hashed"
     },
     {
+      "path": "tests/dataset-library.test.mjs",
+      "type": "file",
+      "size": 6613,
+      "mtime_ns": 1798023436392667600,
+      "modified_at": "2026-12-23T10:57:16+00:00",
+      "sha256": "58371b68c8f3d734d9e62f5b1fd65dd47be939adc2bb168f31deb5d66f4c84a8",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "tests/dtw-config.test.mjs",
       "type": "file",
       "size": 4032,
@@ -961,12 +2329,69 @@
       "hash_status": "hashed"
     },
     {
+      "path": "tests/library-ai-smoke.js",
+      "type": "file",
+      "size": 9247,
+      "mtime_ns": 1798023854016409700,
+      "modified_at": "2026-12-23T11:04:14+00:00",
+      "sha256": "7d51a74d49708fe6f2251ecfe87acfa4e7cd27960c2eff524714b6a286ae0b40",
+      "category": "code",
+      "reason": "代码或分析脚本；默认不作为可删除项",
+      "reason_codes": [
+        "code"
+      ],
+      "auto_safe": false,
+      "review_required": false,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/rich-text.test.mjs",
+      "type": "file",
+      "size": 4435,
+      "mtime_ns": 1798025002024440500,
+      "modified_at": "2026-12-23T11:23:22+00:00",
+      "sha256": "1aead2961c33149205f322066aecdb237e162fe202a49970532152324ab589e6",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
+      "path": "tests/samples.test.mjs",
+      "type": "file",
+      "size": 6242,
+      "mtime_ns": 1798023012191075900,
+      "modified_at": "2026-12-23T10:50:12+00:00",
+      "sha256": "458577269f70fa34638d60f26f7bd2f78017479fba6531f9e93f6ad26e13ff1f",
+      "category": "work",
+      "reason": "未识别用途；保留并等待人工确认",
+      "reason_codes": [
+        "unclassified"
+      ],
+      "auto_safe": false,
+      "review_required": true,
+      "protected": false,
+      "git_tracked": false,
+      "duplicate_of": null,
+      "hash_status": "hashed"
+    },
+    {
       "path": "tests/test_server.py",
       "type": "file",
-      "size": 5349,
-      "mtime_ns": 1797494995003951500,
-      "modified_at": "2026-12-17T08:09:55+00:00",
-      "sha256": "d25502dc4042cddacb87281b4fd9830f9260c21b02cbb7705ea90e2030939615",
+      "size": 6538,
+      "mtime_ns": 1798024542874371700,
+      "modified_at": "2026-12-23T11:15:42+00:00",
+      "sha256": "42deb59e1a627aa28688ea1fbb04509bb0fe310dc76fd92c08c5452a33bb65c0",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -982,10 +2407,10 @@
     {
       "path": "tests/ui-smoke.js",
       "type": "file",
-      "size": 14322,
-      "mtime_ns": 1797496519591434400,
-      "modified_at": "2026-12-17T08:35:19+00:00",
-      "sha256": "b971d15be5986b9bbc9de38f70b00e37b74c59cf20711a952e00d36cb8051ec9",
+      "size": 17684,
+      "mtime_ns": 1798024978309473400,
+      "modified_at": "2026-12-23T11:22:58+00:00",
+      "sha256": "dd200904800f4f0ff786e10266bd70c86bc32a1fedbf3c5eadbb3f7de21de682",
       "category": "code",
       "reason": "代码或分析脚本；默认不作为可删除项",
       "reason_codes": [
@@ -1000,5 +2425,5 @@
     }
   ],
   "errors": [],
-  "content_digest": "7aa4e1a249957d5f"
+  "content_digest": "9e50af229e858b40"
 }

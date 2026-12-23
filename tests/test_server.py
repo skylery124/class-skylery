@@ -56,6 +56,8 @@ class AiProxyTests(unittest.TestCase):
         joined = "\n".join(message["content"] for message in messages)
         self.assertIn("方差解释率不是预测准确率", joined)
         self.assertIn("这句话怎么理解", joined)
+        self.assertIn("行内公式用 $...$", joined)
+        self.assertIn("独立公式用 $$...$$", joined)
         self.assertNotIn("sepal_length", joined)
 
     def test_request_deepseek_uses_server_key_without_logging_it(self):
@@ -113,7 +115,10 @@ class StaticServerTests(unittest.TestCase):
             headers = dict(response.headers.items())
         self.assertEqual(response.status, 200)
         self.assertIn("观测台", body)
-        self.assertIn("default-src 'self'", headers["Content-Security-Policy"])
+        policy = headers["Content-Security-Policy"]
+        self.assertIn("default-src 'self'", policy)
+        self.assertIn("script-src 'self'", policy)
+        self.assertIn("style-src 'self' 'unsafe-inline'", policy)
         self.assertEqual(headers["Cache-Control"], "no-cache")
         self.assertEqual(headers["X-Content-Type-Options"], "nosniff")
 
@@ -130,6 +135,20 @@ class StaticServerTests(unittest.TestCase):
         self.assertTrue(payload["ok"])
         self.assertTrue(payload["aiConfigured"])
         self.assertNotIn("secret-value", raw)
+
+    def test_vendored_katex_assets_have_safe_mime_types(self):
+        base = "http://127.0.0.1:%d/assets/vendor/katex/" % self.port
+        with urllib.request.urlopen(base + "katex.min.css") as response:
+            self.assertEqual(response.status, 200)
+            self.assertTrue(response.headers["Content-Type"].startswith("text/css"))
+            self.assertIn("immutable", response.headers["Cache-Control"])
+        with urllib.request.urlopen(base + "fonts/KaTeX_Main-Regular.woff2") as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers["Content-Type"], "font/woff2")
+            self.assertEqual(response.headers["X-Content-Type-Options"], "nosniff")
+        with urllib.request.urlopen(base + "katex.mjs") as response:
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers["Content-Type"], "text/javascript; charset=utf-8")
 
 
 if __name__ == "__main__":

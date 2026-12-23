@@ -19,6 +19,69 @@ async page => {
   );
   assert(titleLines.length === 2, "Hero title should use two intended lines");
 
+  const overviewView = await page.evaluate(() => ({
+    hash: window.location.hash,
+    active: document.querySelector(".rail-link.is-active")?.dataset.nav,
+    overviewVisible: Array.from(document.querySelectorAll("[data-overview-panel]"))
+      .every(node => !node.hidden && node.getClientRects().length > 0),
+    labRootHidden: document.querySelector("#lab-root")?.hidden,
+    xlsxVersion: window.XLSX?.version,
+  }));
+  assert(overviewView.hash === "#overview", `Initial hash mismatch: ${overviewView.hash}`);
+  assert(overviewView.active === "overview", `Initial active navigation mismatch: ${overviewView.active}`);
+  assert(overviewView.overviewVisible, "Course overview is not visible on initial load");
+  assert(overviewView.labRootHidden, "Experiment workspace should be hidden on the course overview");
+  assert(overviewView.xlsxVersion === "0.20.3", `Unexpected SheetJS version: ${overviewView.xlsxVersion}`);
+
+  await page.locator('.rail-link[data-nav="pca"]').click();
+  await page.locator("#lab-pca:not([hidden])").waitFor();
+  const pcaView = await page.evaluate(() => ({
+    hash: window.location.hash,
+    active: document.querySelector(".rail-link.is-active")?.dataset.nav,
+    overviewHidden: Array.from(document.querySelectorAll("[data-overview-panel]"))
+      .every(node => node.hidden),
+    visibleLabs: Array.from(document.querySelectorAll(".lab-section"))
+      .filter(node => !node.hidden)
+      .map(node => node.dataset.experiment),
+    position: document.querySelector("#current-position")?.textContent.trim(),
+    scrollY: window.scrollY,
+  }));
+  assert(pcaView.hash === "#lab-pca", `PCA navigation hash mismatch: ${pcaView.hash}`);
+  assert(pcaView.active === "pca", `PCA navigation active mismatch: ${pcaView.active}`);
+  assert(pcaView.overviewHidden, "Overview sections remained visible while viewing PCA");
+  assert(
+    pcaView.visibleLabs.length === 1 && pcaView.visibleLabs[0] === "pca",
+    `Expected only the PCA workspace, got ${pcaView.visibleLabs.join(", ")}`,
+  );
+  assert(pcaView.position.includes("PCA"), `Current position did not update: ${pcaView.position}`);
+  assert(pcaView.scrollY < 2, `Switching views should return to the top, got scrollY=${pcaView.scrollY}`);
+
+  await page.locator("#lab-pca .lab-back").click();
+  await page.locator("#overview:not([hidden])").waitFor();
+  assert(
+    await page.evaluate(() => window.location.hash === "#overview" && document.body.dataset.view === "overview"),
+    "Return-to-overview control did not restore the overview view",
+  );
+  await page.goBack();
+  await page.locator("#lab-pca:not([hidden])").waitFor();
+  assert(
+    await page.evaluate(() =>
+      window.location.hash === "#lab-pca"
+      && document.querySelector(".rail-link.is-active")?.dataset.nav === "pca"
+      && document.querySelector("#overview")?.hidden
+    ),
+    "Browser Back did not restore the PCA workspace",
+  );
+  await page.goto(`${baseUrl}/#lab-dtw`, { waitUntil: "domcontentloaded" });
+  await page.locator("#lab-dtw:not([hidden])").waitFor();
+  assert(
+    await page.evaluate(() =>
+      document.querySelectorAll(".lab-section:not([hidden])").length === 1
+      && document.querySelector(".rail-link.is-active")?.dataset.nav === "dtw"
+    ),
+    "Direct DTW hash link did not open the matching workspace",
+  );
+
   const cases = [
     { id: "computer", experiment: "gower", recommendation: "Gower", chartCount: 4 },
     { id: "iris", experiment: "pca", recommendation: "PCA", chartCount: 4 },
@@ -92,7 +155,10 @@ async page => {
       "utf8",
     ),
   });
-  await page.locator("#dataset-summary:not([hidden])").waitFor({ timeout: 10000 });
+  await page.locator("#dataset-summary:not([hidden])").waitFor({
+    state: "attached",
+    timeout: 10000,
+  });
   await page.locator("#result-body-dtw .analysis-status.is-success").waitFor({ timeout: 20000 });
   const uploadedDtw = await page.evaluate(() => ({
     recommendation: document.querySelector(".recommendation-strip strong")?.textContent || "",
@@ -187,7 +253,10 @@ async page => {
       mimeType: item.mimeType,
       buffer,
     });
-    await page.locator("#dataset-summary:not([hidden])").waitFor({ timeout: 10000 });
+    await page.locator("#dataset-summary:not([hidden])").waitFor({
+      state: "attached",
+      timeout: 10000,
+    });
     await page.locator("#result-body-gower .analysis-status.is-success").waitFor({ timeout: 20000 });
     const state = await page.evaluate(() => ({
       name: document.querySelector("#dataset-summary strong")?.textContent,

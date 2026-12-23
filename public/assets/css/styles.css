@@ -1336,6 +1336,10 @@ main {
   border-top: 1px solid var(--ink);
 }
 
+.lab-section:not([hidden]) {
+  animation: view-enter 220ms ease-out both;
+}
+
 .lab-section::before {
   position: absolute;
   top: -6px;
@@ -1377,6 +1381,29 @@ main {
 
 .lab-header > * {
   min-width: 0;
+}
+
+.lab-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 19px;
+  padding: 0;
+  border: 0;
+  color: var(--ink-soft);
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lab-back:hover {
+  color: var(--lab-tone, var(--orange));
+}
+
+.lab-back span {
+  font-size: 17px;
+  line-height: 1;
 }
 
 .lab-title-row {
@@ -3027,6 +3054,18 @@ main {
   .site-footer {
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+}
+
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

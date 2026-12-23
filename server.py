@@ -34,11 +34,15 @@ MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
+    ".mjs": "text/javascript; charset=utf-8",
     ".json": "application/json; charset=utf-8",
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".ico": "image/x-icon",
     ".txt": "text/plain; charset=utf-8",
+    ".woff2": "font/woff2",
+    ".woff": "font/woff",
+    ".ttf": "font/ttf",
 }
 
 
@@ -97,7 +101,9 @@ def build_messages(data):
     system = (
         "你是《数据挖掘与分析》课程的助教。请用准确、清楚、循序渐进的中文解释。"
         "如果用户提供了页面选区，先围绕选区解释，再回答追问；使用当前实验名和简短上下文，"
-        "但不要虚构未提供的数据、结果或算法行为。涉及公式时可适当使用 Markdown 和 LaTeX。"
+        "但不要虚构未提供的数据、结果或算法行为。涉及公式时使用标准 LaTeX 定界符："
+        "行内公式用 $...$，独立公式用 $$...$$；可用 Markdown 标题、列表和表格组织说明，"
+        "不要输出原始 HTML。"
         "如果问题超出课程或材料范围，简短说明边界后给出可行建议。回答控制在 600 字以内。"
     )
     parts = ["当前实验：%s" % data["experiment"]]
@@ -198,7 +204,8 @@ class RequestHandler(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "strict-origin-when-cross-origin")
         self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
         self.send_header("Content-Security-Policy",
-                         "default-src 'self'; script-src 'self'; style-src 'self'; "
+                         "default-src 'self'; script-src 'self'; "
+                         "style-src 'self' 'unsafe-inline'; "
                          "img-src 'self' data: blob:; connect-src 'self'; font-src 'self' data:; "
                          "object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
 

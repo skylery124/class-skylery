@@ -19,6 +19,11 @@ import {
   extractDTWSeries,
   inferDTWConfig,
 } from "./dtw-config.js";
+import {
+  renderDatasetLibrary,
+  renderExperimentSampleSwitcher,
+} from "./dataset-library.js";
+import { renderAiAnswer } from "./rich-text.js";
 import { getSample } from "./samples.js";
 
 const EXPERIMENT_META = {
@@ -132,6 +137,7 @@ const state = {
   results: {},
   contextSummaries: {},
   activeExperiment: "overview",
+  sampleId: "",
   ai: {
     selection: "",
     experiment: "课程概览",
@@ -193,14 +199,62 @@ function toast(message, type = "info") {
   window.setTimeout(() => item.remove(), 4200);
 }
 
-function scrollToSection(id, behavior = "smooth") {
-  const element = document.getElementById(id);
-  if (element) element.scrollIntoView({ behavior, block: "start" });
-}
-
 function normalizeExperiment(experiment) {
   if (experiment === "clustering") return "cluster";
   return EXPERIMENT_META[experiment] ? experiment : "gower";
+}
+
+function normalizeView(view) {
+  if (view === "overview" || view == null || view === "") return "overview";
+  return normalizeExperiment(view);
+}
+
+function viewFromLocation() {
+  let raw = window.location.hash.replace(/^#/, "").trim();
+  try {
+    raw = decodeURIComponent(raw);
+  } catch {
+    return "overview";
+  }
+  if (!raw || raw === "overview") return "overview";
+  const candidate = raw.replace(/^lab-/, "");
+  if (candidate === "overview") return "overview";
+  if (candidate === "clustering") return "cluster";
+  return EXPERIMENT_META[candidate] ? candidate : "overview";
+}
+
+function viewHash(view) {
+  const key = normalizeView(view);
+  return key === "overview" ? "#overview" : `#lab-${key}`;
+}
+
+function applyViewVisibility(view) {
+  const key = normalizeView(view);
+  $$("[data-overview-panel]").forEach((panel) => {
+    panel.hidden = key !== "overview";
+  });
+  const labRoot = $("#lab-root");
+  if (labRoot) labRoot.hidden = key === "overview";
+  $$(".lab-section[data-experiment]").forEach((section) => {
+    section.hidden = key === "overview" || section.dataset.experiment !== key;
+  });
+  document.body.dataset.view = key;
+}
+
+function navigateToView(view, options = {}) {
+  const key = normalizeView(view);
+  const hash = viewHash(key);
+  state.activeExperiment = key;
+  applyViewVisibility(key);
+  updateActiveNavigation(key);
+
+  const historyMode = options.historyMode || "push";
+  if (historyMode === "push" && window.location.hash !== hash) {
+    window.history.pushState({ view: key }, "", hash);
+  } else if (historyMode === "replace" || (historyMode === "push" && window.location.hash === hash)) {
+    window.history.replaceState({ view: key }, "", hash);
+  }
+  if (options.scroll !== false) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
 }
 
 function unique(values) {
@@ -697,7 +751,11 @@ function renderLabs() {
     return `
       <section class="lab-section lab-tone-${experiment}" id="lab-${experiment}" data-experiment="${experiment}">
         <header class="lab-header ai-readable">
-          <div>
+          <div class="lab-header-copy">
+            <button class="lab-back" type="button" data-open-view="overview">
+              <span aria-hidden="true">←</span>
+              返回课程概览
+            </button>
             <span class="eyebrow">${esc(meta.kicker)}</span>
             <div class="lab-title-row">
               <span class="lab-number">${meta.number}</span>
@@ -712,6 +770,7 @@ function renderLabs() {
             <p><strong>符号说明：</strong>${esc(meta.formulaNote)}</p>
           </div>
         </header>
+        ${dataset ? renderExperimentSampleSwitcher(experiment, state.sampleId) : ""}
         <div class="lab-concepts ai-readable">
           ${meta.concepts.map(([index, title, text]) => `
             <article class="concept-card">
@@ -756,7 +815,7 @@ function renderLabs() {
       </section>
     `;
   }).join("");
-  observeSections();
+  applyViewVisibility(state.activeExperiment);
 }
 
 function markdownReport(experiment, report) {
@@ -1638,33 +1697,32 @@ function resetConfig(experiment) {
 
 function updateActiveNavigation(experiment) {
   const key = experiment === "overview" ? "overview" : normalizeExperiment(experiment);
-  $$(".rail-link").forEach((link) => link.classList.toggle("is-active", link.dataset.nav === key));
+  $$(".rail-link").forEach((link) => {
+    const active = link.dataset.nav === key;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
   const label = key === "overview" ? "课程概览" : `${EXPERIMENT_META[key].number} ${EXPERIMENT_META[key].short}`;
   $("#current-position").textContent = label;
   $("#ai-experiment-label").textContent = key === "overview" ? "课程概览" : `${EXPERIMENT_META[key].number} ${EXPERIMENT_META[key].short}`;
+  document.title = key === "overview" ? "观测台｜数据挖掘与分析实验" : `${EXPERIMENT_META[key].short}｜观测台`;
 }
 
 async function loadDataset(dataset, options = {}) {
   state.dataset = dataset;
+  state.sampleId = options.sampleId || "";
   state.recommendation = detectExperiment(dataset);
   state.results = {};
   state.contextSummaries = {};
-  renderDatasetSummary();
-  renderLabs();
   const recommended = normalizeExperiment(options.experiment || state.recommendation.experiment);
   state.activeExperiment = recommended;
-  state.navigationLockUntil = Date.now() + 1000;
-  updateActiveNavigation(recommended);
+  renderDatasetSummary();
+  renderLabs();
+  navigateToView(recommended, { historyMode: "push", scroll: options.scroll !== false });
   toast(`已载入 ${dataset.rows.length} 行 × ${dataset.columns.length} 列数据`);
   if (options.autoAnalyze !== false) {
     await runExperiment(recommended);
-  }
-  if (options.scroll !== false) {
-    window.setTimeout(() => {
-      state.navigationLockUntil = Date.now() + 800;
-      scrollToSection(`lab-${recommended}`, "instant");
-      updateActiveNavigation(recommended);
-    }, 80);
   }
 }
 
@@ -1675,7 +1733,11 @@ async function loadSample(sampleId, options = {}) {
     return;
   }
   const dataset = prepareSampleDataset(sample);
-  await loadDataset(dataset, { experiment: normalizeExperiment(sample.experiment), ...options });
+  await loadDataset(dataset, {
+    experiment: normalizeExperiment(sample.experiment),
+    sampleId,
+    ...options,
+  });
 }
 
 async function handleFile(file) {
@@ -1696,9 +1758,7 @@ function openExperiment(experiment) {
     loadSample(EXPERIMENT_META[experiment].sample);
     return;
   }
-  updateActiveNavigation(experiment);
-  state.navigationLockUntil = Date.now() + 800;
-  scrollToSection(`lab-${experiment}`);
+  navigateToView(experiment, { historyMode: "push" });
   if (!state.results[experiment]) runExperiment(experiment);
 }
 
@@ -1791,37 +1851,43 @@ function bindLabEvents() {
 function bindStaticNavigation() {
   document.addEventListener("click", (event) => {
     const button = event.target.closest("[data-open-experiment]");
-    if (button) openExperiment(button.dataset.openExperiment);
+    if (button) {
+      event.preventDefault();
+      openExperiment(button.dataset.openExperiment);
+      return;
+    }
+    const librarySample = event.target.closest("[data-library-sample]");
+    if (librarySample) {
+      event.preventDefault();
+      loadSample(librarySample.dataset.librarySample);
+      return;
+    }
+    const viewButton = event.target.closest("[data-open-view]");
+    if (viewButton) {
+      event.preventDefault();
+      navigateToView(viewButton.dataset.openView, { historyMode: "push" });
+    }
   });
   $("#load-featured-sample").addEventListener("click", () => loadSample("iris"));
   $$("#quick-samples [data-sample]").forEach((button) => {
     button.addEventListener("click", () => loadSample(button.dataset.sample));
   });
   $$(".rail-link").forEach((link) => {
-    link.addEventListener("click", () => {
-      const key = link.dataset.nav;
-      state.activeExperiment = key;
-      updateActiveNavigation(key);
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      navigateToView(link.dataset.nav, { historyMode: "push" });
     });
   });
 }
 
-function observeSections() {
-  if (!("IntersectionObserver" in window)) return;
-  if (state.sectionObserver) state.sectionObserver.disconnect();
-  state.sectionObserver = new IntersectionObserver((entries) => {
-    if (Date.now() < (state.navigationLockUntil || 0)) return;
-    const visible = entries
-      .filter((entry) => entry.isIntersecting)
-      .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-    if (!visible) return;
-    const key = visible.target.id === "overview" ? "overview" : visible.target.dataset.experiment;
-    state.activeExperiment = key;
-    updateActiveNavigation(key);
-  }, { rootMargin: "-25% 0px -70% 0px", threshold: 0 });
-  ["overview", ...EXPERIMENT_ORDER.map((item) => `lab-${item}`)].forEach((id) => {
-    const element = document.getElementById(id);
-    if (element) state.sectionObserver.observe(element);
+function bindViewHistory() {
+  window.addEventListener("popstate", () => {
+    navigateToView(viewFromLocation(), { historyMode: "none", scroll: true });
+  });
+  window.addEventListener("hashchange", () => {
+    if (state.activeExperiment !== viewFromLocation()) {
+      navigateToView(viewFromLocation(), { historyMode: "none", scroll: true });
+    }
   });
 }
 
@@ -1886,13 +1952,6 @@ function closeAiDrawer() {
   $("#drawer-scrim").hidden = true;
 }
 
-function formatAiText(text) {
-  const escaped = esc(text);
-  return escaped
-    .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/`([^`\n]+)`/g, "<code>$1</code>");
-}
-
 function appendAiMessage(role, content, options = {}) {
   const list = $("#ai-messages");
   const welcome = $(".ai-welcome", list);
@@ -1914,7 +1973,12 @@ function appendAiMessage(role, content, options = {}) {
     bubble.innerHTML = '<span class="ai-loading-dots" aria-label="正在思考"><i></i><i></i><i></i></span>';
   } else {
     const contentNode = document.createElement("div");
-    contentNode.innerHTML = formatAiText(content);
+    contentNode.className = "ai-message-content";
+    if (role === "assistant" && !options.error) {
+      renderAiAnswer(contentNode, content);
+    } else {
+      contentNode.textContent = content;
+    }
     bubble.append(contentNode);
   }
   article.append(label, bubble);
@@ -2052,10 +2116,14 @@ async function init() {
   bindUploadEvents();
   bindLabEvents();
   bindStaticNavigation();
+  bindViewHistory();
   bindDataModal();
   bindAiEvents();
   bindSelectionAsk();
+  state.activeExperiment = viewFromLocation();
+  renderDatasetLibrary($("#dataset-library"));
   renderLabs();
+  navigateToView(state.activeExperiment, { historyMode: "replace", scroll: false });
   checkAiHealth();
 }
 

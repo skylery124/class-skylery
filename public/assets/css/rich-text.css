@@ -1,0 +1,237 @@
+.rich-text {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.72;
+}
+
+.rich-text > :first-child {
+  margin-top: 0;
+}
+
+.rich-text > :last-child {
+  margin-bottom: 0;
+}
+
+.rich-text p {
+  margin: 0.55em 0;
+}
+
+.rich-text h1,
+.rich-text h2,
+.rich-text h3,
+.rich-text h4,
+.rich-text h5,
+.rich-text h6 {
+  margin: 0.9em 0 0.35em;
+  color: var(--ink, #25312d);
+  font-family: var(--serif, Georgia, "Songti SC", serif);
+  line-height: 1.35;
+}
+
+.rich-text h1 {
+  font-size: 1.35em;
+}
+
+.rich-text h2 {
+  font-size: 1.22em;
+}
+
+.rich-text h3,
+.rich-text h4,
+.rich-text h5,
+.rich-text h6 {
+  font-size: 1.08em;
+}
+
+.rich-text strong {
+  color: var(--ink, #25312d);
+  font-weight: 750;
+}
+
+.rich-text a {
+  color: var(--blue, #2d5c8f);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.rich-text ul,
+.rich-text ol {
+  margin: 0.55em 0;
+  padding-left: 1.45em;
+}
+
+.rich-text li {
+  margin: 0.28em 0;
+}
+
+.rich-text li > p,
+.rich-text li > ul,
+.rich-text li > ol {
+  margin: 0.3em 0;
+}
+
+.rich-text .rich-blockquote {
+  margin: 0.65em 0;
+  padding: 0.45em 0.75em;
+  border-left: 3px solid var(--orange, #d36a2d);
+  border-radius: 0 6px 6px 0;
+  background: rgba(211, 106, 45, 0.07);
+}
+
+.rich-text .rich-rule {
+  margin: 0.8em 0;
+  border: 0;
+  border-top: 1px solid var(--line, #d8d0bf);
+}
+
+.rich-text .rich-code-inline {
+  padding: 0.1em 0.35em;
+  border: 1px solid rgba(37, 49, 45, 0.13);
+  border-radius: 4px;
+  background: rgba(37, 49, 45, 0.055);
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 0.9em;
+  white-space: nowrap;
+}
+
+.rich-text .rich-code-block {
+  position: relative;
+  margin: 0.7em 0;
+  overflow: hidden;
+  border: 1px solid rgba(37, 49, 45, 0.16);
+  border-radius: 8px;
+  background: #222d2a;
+  color: #f4efe5;
+}
+
+.rich-text .rich-code-language {
+  display: block;
+  padding: 6px 10px 0;
+  color: #b7c7bd;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.rich-text .rich-code-block pre {
+  max-width: 100%;
+  margin: 0;
+  padding: 8px 10px 10px;
+  overflow-x: auto;
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 0.88em;
+  line-height: 1.55;
+  white-space: pre;
+}
+
+.rich-text .rich-code-block code {
+  font: inherit;
+}
+
+.rich-text .rich-math-inline {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.08em 0.04em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  vertical-align: middle;
+}
+
+.rich-text .rich-math-inline .katex {
+  font-size: 1.03em;
+}
+
+.rich-text .rich-math-display {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 0.7em 0;
+  padding: 0.55em 0.65em;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border: 1px solid rgba(37, 49, 45, 0.1);
+  border-radius: 8px;
+  background: rgba(37, 49, 45, 0.045);
+  text-align: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rich-text .rich-math-display .katex-display {
+  min-width: max-content;
+  margin: 0;
+  text-align: left;
+}
+
+.rich-text .rich-math-fallback {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.1em 0.35em;
+  overflow-x: auto;
+  border: 1px dashed rgba(179, 58, 58, 0.45);
+  border-radius: 4px;
+  background: rgba(179, 58, 58, 0.06);
+  font-family: var(--mono, Consolas, monospace);
+  font-size: 0.88em;
+  white-space: pre;
+}
+
+.rich-text .rich-table-scroll {
+  width: 100%;
+  max-width: 100%;
+  margin: 0.7em 0;
+  overflow-x: auto;
+  border: 1px solid var(--line, #d8d0bf);
+  border-radius: 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.rich-text table {
+  width: max-content;
+  min-width: 100%;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.rich-text th,
+.rich-text td {
+  padding: 0.45em 0.6em;
+  border-right: 1px solid rgba(37, 49, 45, 0.11);
+  border-bottom: 1px solid rgba(37, 49, 45, 0.11);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rich-text th {
+  background: rgba(37, 49, 45, 0.06);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rich-text tr:last-child td {
+  border-bottom: 0;
+}
+
+.rich-text th:last-child,
+.rich-text td:last-child {
+  border-right: 0;
+}
+
+.rich-text .is-center {
+  text-align: center;
+}
+
+.rich-text .is-right {
+  text-align: right;
+}
+
+@media (max-width: 480px) {
+  .rich-text .rich-math-display {
+    padding: 0.45em 0.4em;
+  }
+
+  .rich-text .rich-math-inline .katex {
+    font-size: 0.98em;
+  }
+}
