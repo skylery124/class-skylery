@@ -24,6 +24,19 @@ async page => {
     ["mall", "cluster"],
     ["campus", "cluster"],
   ];
+  const expectedCharts = {
+    computer: 4,
+    candidates: 4,
+    iris: 4,
+    wine: 4,
+    metrics: 3,
+    energy: 3,
+    weather: 6,
+    loans: 6,
+    mall: 8,
+    campus: 8,
+  };
+  const chartWaitTimeout = 20000;
   const results = [];
 
   for (const [sampleId, experiment] of cases) {
@@ -49,9 +62,45 @@ async page => {
     await page.locator(`[data-library-sample="${sampleId}"]`).click();
     await page.locator(`#lab-${experiment}:not([hidden])`).waitFor();
     await page.locator(`#result-body-${experiment} .analysis-status.is-success`).waitFor({
-      timeout: 20000,
+      timeout: chartWaitTimeout,
     });
-    await page.waitForTimeout(350);
+    try {
+      await page.waitForFunction(
+        ({ experimentId, minimumCharts }) => {
+          const canvases = Array.from(
+            document.querySelectorAll(`#result-body-${experimentId} .chart-host canvas`),
+          );
+          return canvases.length >= minimumCharts
+            && canvases.slice(0, minimumCharts).every((canvas) => {
+              const rect = canvas.getBoundingClientRect();
+              return rect.width > 0 && rect.height > 0;
+            });
+        },
+        { experimentId: experiment, minimumCharts: expectedCharts[sampleId] },
+        { timeout: chartWaitTimeout, polling: 100 },
+      );
+    } catch (error) {
+      const current = await page.evaluate(({ experimentId }) => {
+        const canvases = Array.from(
+          document.querySelectorAll(`#result-body-${experimentId} .chart-host canvas`),
+        );
+        return {
+          charts: canvases.length,
+          visibleCharts: canvases.filter((canvas) => {
+            const rect = canvas.getBoundingClientRect();
+            return rect.width > 0 && rect.height > 0;
+          }).length,
+          status: document.querySelector(
+            `#result-body-${experimentId} .analysis-status`,
+          )?.textContent.trim() || "无状态文本",
+        };
+      }, { experimentId: experiment });
+      throw new Error(
+        `${sampleId}: 在 ${chartWaitTimeout}ms 内未等到 ${expectedCharts[sampleId]} 张可见图表`
+        + `（canvas=${current.charts}，可见=${current.visibleCharts}，状态=${current.status}）：`
+        + `${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
 
     const state = await page.evaluate(({ sampleId, experiment }) => ({
       hash: window.location.hash,
@@ -72,7 +121,10 @@ async page => {
     assert(state.active === experiment, `${sampleId}: active navigation is ${state.active}`);
     assert(state.activeSample === sampleId, `${sampleId}: active sample is ${state.activeSample}`);
     assert(state.switcherOptions === 2, `${sampleId}: expected two experiment samples`);
-    assert(state.charts >= 3, `${sampleId}: only ${state.charts} charts were rendered`);
+    assert(
+      state.charts === expectedCharts[sampleId],
+      `${sampleId}: expected ${expectedCharts[sampleId]} charts, got ${state.charts}`,
+    );
     assert(!state.overflow, `${sampleId}: page overflows horizontally`);
     assert(state.status.includes("已完成"), `${sampleId}: analysis did not report success`);
 
@@ -89,7 +141,8 @@ async page => {
       assert(dtw.orderField === "time_index", `Energy order field mismatch: ${dtw.orderField}`);
       assert(dtw.valueField === "load_mw", `Energy value field mismatch: ${dtw.valueField}`);
       assert(
-        dtw.resultText.includes("多序列比较") && dtw.resultText.includes("四类区域"),
+        dtw.resultText.includes("多序列 DTW 距离对照") &&
+          dtw.resultText.includes("四类区域日负荷"),
         "Energy data did not render a multi-series comparison",
       );
     }

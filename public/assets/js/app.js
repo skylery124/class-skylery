@@ -27,6 +27,16 @@ import { renderAiAnswer } from "./rich-text.js";
 import { getSample } from "./samples.js";
 import { generatePythonCode, toCsv } from "./code-export.js";
 import {
+  getDatasetTeaching,
+  getExperimentDatasets,
+  getExperimentTeaching,
+} from "./teaching.js";
+import {
+  chartExplanationToMarkdown,
+  tableToHtml,
+  tablesToMarkdown,
+} from "./report-format.js";
+import {
   VOICE_MAX_SECONDS,
   formatVoiceTime,
   startVoiceRecording,
@@ -40,16 +50,16 @@ const EXPERIMENT_META = {
     short: "Gower 距离",
     kicker: "MIXED-TYPE SIMILARITY / 混合属性相似性",
     title: "让不同类型，也能被同一把尺衡量",
-    lead: "Gower 距离分别处理数值差与类别是否一致，再按每个样本对实际可用的属性求加权平均。它最擅长回答：一张表中两个对象究竟像不像。",
+    lead: "Gower 距离分别处理数值差与类别是否一致，再对当前样本对实际可用的属性等权平均。它最擅长回答：一张表中两个对象究竟像不像。",
     formula: "d(i,j) = Σ wₖδᵢⱼₖsᵢⱼₖ / Σ wₖδᵢⱼₖ",
-    theory: "数值属性先按全表范围归一化，再取绝对差；类别与布尔属性相同记 0、不同记 1。任一属性缺失时，该属性不参与这一对样本的比较，权重自动重新归一化。",
+    theory: "数值属性先按全表范围归一化，再取绝对差；类别与布尔属性相同记 0、不同记 1。当前页面所有纳入字段权重固定为 1，任一属性缺失时只在该样本对中跳过，并对剩余可用属性重新等权平均。",
     concepts: [
       ["01", "数值差", "先除以列的范围，避免“收入 8000”压过“年龄 30”的量纲差异。"],
       ["02", "类别异同", "同一类别得 0，不同类别得 1；类别本身没有大小顺序。"],
-      ["03", "成对缺失", "其他属性仍可比较，只把双方都存在的属性计算进分母。"],
+      ["03", "成对缺失", "其他属性仍可比较，只用双方都存在的属性计算等权平均值。"],
       ["04", "距离到相似", "相似矩阵直接取 1 − 距离，对角线为 0 / 1，二者完全互补。"],
     ],
-    formulaNote: "δ=1 表示两个样本在该字段均有值；s 是字段相似度；w 是用户设定的字段权重。",
+    formulaNote: "δ=1 表示两个样本在该字段均有值；s 是字段相似度；当前页面将所有纳入字段的权重固定为 1，界面不支持单独调权。",
     sample: "computer",
   },
   pca: {
@@ -59,16 +69,16 @@ const EXPERIMENT_META = {
     short: "PCA 主成分",
     kicker: "PRINCIPAL COMPONENT ANALYSIS / 降维与投影",
     title: "沿着信息最多的方向，重新看数据",
-    lead: "PCA 先标准化原始指标，再寻找彼此正交、方差依次最大的新方向。前两个主成分组成一张可读的平面，帮助你看清样本分组、异常点与特征贡献。",
-    formula: "Z = (X − μ) / σ     Σ = VΛVᵀ",
-    theory: "协方差矩阵的特征向量给出主成分方向，特征值表示该方向保留的方差。载荷等于特征向量乘以对应特征值平方根，用来判断原特征在 PC1、PC2 上贡献多大。",
+    lead: "PCA 默认先对原始指标做 Z-score 标准化，也可关闭标准化后仅做中心化，再寻找彼此正交、方差依次最大的新方向。前两个主成分组成一张可读的平面，帮助你看清样本分组、异常点与特征贡献。",
+    formula: "Z = (X − μ) / σ     Xc = X − μ     Σ = VΛVᵀ",
+    theory: "在标准化或仅中心化后的样本上，协方差矩阵的特征向量给出主成分方向，特征值表示该方向保留的方差。载荷等于特征向量乘以对应特征值平方根，用来判断原特征在 PC1、PC2 上贡献多大。",
     concepts: [
-      ["01", "标准化", "每个特征先减均值、除标准差，避免量纲大的列独占方差。"],
+      ["01", "标准化", "默认每个特征先减均值、再除标准差；关闭后只减均值并保留原始量纲。"],
       ["02", "正交方向", "PC1 与 PC2 互不相关；PC2 在剩余信息中方差最大。"],
       ["03", "解释率", "单个主成分解释的方差除以总方差；累计值衡量保留了多少信息。"],
       ["04", "载荷", "载荷绝对值越大，原特征越推动对应主成分的得分。"],
     ],
-    formulaNote: "Z 是标准化矩阵；Σ 是样本协方差矩阵；Λ 的元素为特征值，V 的列为特征向量。",
+    formulaNote: "Z 是 Z-score 标准化矩阵；关闭标准化时，仅以 Xc = X − μ 做中心化。Σ 是样本协方差矩阵；Λ 的元素为特征值，V 的列为特征向量。",
     sample: "iris",
   },
   dtw: {
@@ -184,6 +194,7 @@ function esc(value) {
 }
 
 function number(value, digits = 3) {
+  if (value == null || value === "") return "—";
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return "—";
   if (Math.abs(parsed) >= 1000) return parsed.toLocaleString("zh-CN", { maximumFractionDigits: digits });
@@ -191,10 +202,132 @@ function number(value, digits = 3) {
 }
 
 function pct(value, digits = 1) {
+  if (value == null || value === "") return "—";
   const parsed = Number(value);
   if (!Number.isFinite(parsed)) return "—";
   const shown = Math.abs(parsed) <= 1.000001 ? parsed * 100 : parsed;
   return `${shown.toFixed(digits)}%`;
+}
+
+const CHART_TEACHING_KEYS = {
+  gower: [
+    ["similarity", "similarity-matrix"],
+    ["nearest", "nearest-neighbor"],
+    ["distribution", "distance-distribution"],
+    ["distance", "distance-matrix"],
+  ],
+  pca: [["scatter", "scores"], ["scree", "scree"], ["loadings", "loadings"], ["correlation", "correlation"]],
+  dtw: [["path", "warping-path"], ["cost", "cost-matrix"], ["series", "series"]],
+  trees: [
+    ["confusion", "confusion-matrix"],
+    ["importance", "feature-importance"],
+    ["tree-", "tree-structure"],
+    ["compare", "model-comparison"],
+  ],
+  cluster: [
+    ["silhouette", "silhouette"],
+    ["sizes", "cluster-sizes"],
+    ["dendrogram", "dendrogram"],
+    ["kdistance", "k-distance"],
+    ["ksearch", "k-comparison"],
+    ["scatter", "cluster-scatter"],
+  ],
+};
+
+const CHART_PRACTICAL_USES = {
+  "distance-matrix": "筛选最相似或差异最大的对象，并检查近似重复记录。",
+  "similarity-matrix": "把距离转成更直观的相似度，用于相似对象检索和矩阵一致性核对。",
+  "nearest-neighbor": "找出容易找到近邻的对象，并定位当前字段下缺少相似对象的孤立记录。",
+  "distance-distribution": "判断整批样本对是普遍接近、分散还是存在明显差异长尾。",
+  scree: "决定保留多少个主成分，给降维维数提供可解释的依据。",
+  scores: "检查样本是否自然分组、是否存在离群点，并比较已知类别在主要方差方向上的分布。",
+  loadings: "判断每个主成分主要由哪些原始指标推动，以及指标之间的方向是否一致。",
+  correlation: "发现高度相关、可能提供重复信息的数值特征，为降维和后续建模提供线索。",
+  series: "对齐前先确认峰谷、长度、节奏与幅值是否可比，避免把尺度差异误认成形状差异。",
+  "warping-path": "定位哪些时点被一对一、一对多或多对一匹配，并检查弯曲是否符合任务节奏。",
+  "cost-matrix": "核对动态规划如何累积局部代价，并比较窗口约束下的全局最优路径。",
+  "model-comparison": "在相同数据和参数预算下比较训练拟合、留一表现与模型复杂度。",
+  "tree-structure": "阅读实际决策路径、阈值和叶节点类别，检查模型依赖哪些字段作出判断。",
+  "feature-importance": "比较各字段对当前树分裂准则的加权贡献，用于模型检查而非因果判断。",
+  "confusion-matrix": "识别具体哪些类别被混淆，并判断总体准确率背后是否存在类别偏置。",
+  "cluster-scatter": "在二维投影中检查分组分离、重叠与噪声，但需记住高维距离可能不同。",
+  silhouette: "找出归属清晰或处于簇边界的样本，并比较候选参数下的分离质量。",
+  "cluster-sizes": "检查各组是否过度不均衡、出现极小簇或遗漏边界对象。",
+  dendrogram: "观察层次合并顺序和不同尺度上的分组，并选择切树高度或簇数。",
+  "k-distance": "观察近邻距离拐点，为 DBSCAN 的 eps 提供探索起点。",
+  "k-comparison": "同时查看总距离、簇数与轮廓系数，权衡模型误差和分组可解释性。",
+};
+
+function resolveChartTeaching(experiment, descriptor) {
+  const meta = getExperimentTeaching(experiment);
+  if (!meta) return null;
+  const id = String(descriptor.id || descriptor.title || "");
+  const key = (CHART_TEACHING_KEYS[experiment] || [])
+    .find(([needle]) => id.includes(needle))?.[1];
+  return meta.charts.find((chart) => chart.id === key) || null;
+}
+
+function enrichChartDescriptors(experiment, descriptors = []) {
+  const meta = getExperimentTeaching(experiment);
+  return descriptors.map((descriptor) => {
+    const chartTeaching = resolveChartTeaching(experiment, descriptor);
+    const usage = CHART_PRACTICAL_USES[chartTeaching?.id]
+      || meta?.typicalUses?.[0]
+      || "";
+    const misread = meta?.commonMisreadings?.[0] || "";
+    return {
+      ...descriptor,
+      axes: chartTeaching?.axes,
+      encodings: chartTeaching?.encodings || [],
+      readingSteps: chartTeaching?.readingSteps || [],
+      usage,
+      misread,
+    };
+  });
+}
+
+function teachingPanelMarkup(experiment) {
+  const meta = getExperimentTeaching(experiment);
+  if (!meta) return "";
+  const datasets = getExperimentDatasets(experiment);
+  const datasetReasons = datasets.map((dataset) => `
+    <article class="teaching-dataset">
+      <span>${dataset.level === "basic" ? "基础示例" : "进阶示例"} · ${esc(dataset.name)}</span>
+      <p>${esc(dataset.fitReason)}</p>
+      <small>${esc(dataset.interpretationBoundary)}</small>
+    </article>
+  `).join("");
+  return `
+    <section class="teaching-panel ai-readable" aria-label="${esc(meta.name)}教学定位">
+      <div class="teaching-grid">
+        <article class="teaching-card">
+          <span class="eyebrow">WHY USE IT</span>
+          <h3>为什么用这个算法</h3>
+          <p>${esc(meta.whyUse)}</p>
+        </article>
+        <article class="teaching-card">
+          <span class="eyebrow">IN PRACTICE</span>
+          <h3>典型实际用途</h3>
+          <ul>${meta.typicalUses.map((item) => `<li>${esc(item)}</li>`).join("")}</ul>
+        </article>
+        <article class="teaching-card">
+          <span class="eyebrow">BOUNDARIES</span>
+          <h3>适用边界</h3>
+          <ul class="teaching-boundary-list">
+            ${meta.suitableProblems.slice(0, 2).map((item) => `<li class="is-suitable">${esc(item)}</li>`).join("")}
+            ${meta.unsuitableProblems.slice(0, 2).map((item) => `<li class="is-unsuitable">${esc(item)}</li>`).join("")}
+          </ul>
+        </article>
+      </div>
+      <div class="teaching-datasets">
+        <div class="teaching-datasets__head">
+          <span class="eyebrow">DATASET FIT / 示例为何适合</span>
+          <p>${esc(meta.definition)}</p>
+        </div>
+        <div class="teaching-datasets__grid">${datasetReasons}</div>
+      </div>
+    </section>
+  `;
 }
 
 function truncate(value, max = 24) {
@@ -805,6 +938,7 @@ function renderLabs() {
             <p><strong>符号说明：</strong>${esc(meta.formulaNote)}</p>
           </div>
         </header>
+        ${teachingPanelMarkup(experiment)}
         ${dataset ? renderExperimentSampleSwitcher(experiment, state.sampleId) : ""}
         <div class="lab-concepts ai-readable">
           ${meta.concepts.map(([index, title, text]) => `
@@ -850,14 +984,50 @@ function renderLabs() {
 
 function markdownReport(experiment, report) {
   const meta = EXPERIMENT_META[experiment];
+  const teaching = getExperimentTeaching(experiment);
+  const datasetTeaching = getDatasetTeaching(experiment, state.sampleId);
   const dataset = state.dataset;
+  const chartSections = enrichChartDescriptors(experiment, report.charts).flatMap((chart, index) => {
+    const block = chartExplanationToMarkdown({
+      title: `图 ${index + 1} · ${chart.title}`,
+      reading: chart.reading,
+      meaning: chart.meaning,
+      usage: chart.usage,
+      misread: chart.misread,
+      readingSteps: chart.readingSteps,
+    }, { headingLevel: 3 });
+    return block ? [block, ""] : [];
+  });
   const lines = [
     `# ${meta.number} ${meta.short} 实验报告`,
     "",
     `- 数据：${dataset?.name || "未记录"}`,
     `- 规模：${dataset?.rows.length || 0} 行 × ${dataset?.columns.length || 0} 列`,
     `- 生成时间：${new Date().toLocaleString("zh-CN")}`,
+    ...(datasetTeaching ? [`- 示例定位：${datasetTeaching.fitReason}`] : []),
+    ...(datasetTeaching ? [`- 解释边界：${datasetTeaching.interpretationBoundary}`] : []),
     "",
+    ...(teaching ? [
+      "## 算法定位",
+      "",
+      `**它解决什么：** ${teaching.definition}`,
+      "",
+      `**为什么使用：** ${teaching.whyUse}`,
+      "",
+      "**典型用途：**",
+      "",
+      ...teaching.typicalUses.map((item) => `- ${item}`),
+      "",
+      "**适用边界：**",
+      "",
+      ...teaching.suitableProblems.map((item) => `- 适合：${item}`),
+      ...teaching.unsuitableProblems.map((item) => `- 不适合：${item}`),
+      "",
+      "**常见误读：**",
+      "",
+      ...teaching.commonMisreadings.map((item) => `- ${item}`),
+      "",
+    ] : []),
     "## 结果摘要",
     "",
     stripMarkup(report.summary),
@@ -868,14 +1038,8 @@ function markdownReport(experiment, report) {
     "",
     "## 图表与解释",
     "",
-    ...report.charts.flatMap((chart, index) => [
-      `### 图 ${index + 1} · ${chart.title}`,
-      "",
-      `**作用：** ${chart.reading}`,
-      "",
-      `**实际结果：** ${chart.meaning}`,
-      "",
-    ]),
+    ...chartSections,
+    ...(report.tableData?.length ? ["## 数据表格", "", tablesToMarkdown(report.tableData), ""] : []),
     ...(report.notes?.length ? ["## 注意", "", ...report.notes.map((note) => `- ${note}`), ""] : []),
   ];
   return lines.join("\n");
@@ -1192,7 +1356,18 @@ function chartCardsMarkup(experiment, descriptors) {
           <div class="chart-host ${chart.size || ""}" id="${chart.id}" role="img" aria-label="${esc(chart.title)}"></div>
           <dl class="chart-reading ai-readable">
             <dt>这张图做什么</dt>
-            <dd>${esc(chart.reading)}<p class="meaning">${esc(chart.meaning)}</p></dd>
+            <dd>
+              <p>${esc(chart.reading)}</p>
+              <p class="meaning"><strong>从当前数据看到：</strong>${esc(chart.meaning)}</p>
+            </dd>
+            ${chart.usage ? `<dt>实际用途</dt><dd>${esc(chart.usage)}</dd>` : ""}
+            ${chart.misread ? `<dt>常见误读</dt><dd>${esc(chart.misread)}</dd>` : ""}
+            ${chart.readingSteps?.length ? `
+              <dt>读图步骤</dt>
+              <dd>
+                <ol class="chart-steps">${chart.readingSteps.map((step) => `<li>${esc(step)}</li>`).join("")}</ol>
+              </dd>
+            ` : ""}
           </dl>
         </article>
       `).join("")}
@@ -1241,16 +1416,24 @@ function disposeCharts() {
 
 function renderReport(experiment, report) {
   const body = $(`#result-body-${experiment}`);
+  const charts = enrichChartDescriptors(experiment, report.charts);
+  const tables = (report.tableData || []).map((table) => `
+    <div class="table-card">
+      ${tableToHtml(table)}
+    </div>
+  `).join("");
   body.innerHTML = `
     <div class="analysis-status is-success">已完成计算 · ${esc(state.dataset?.name || "")}</div>
     ${report.notes?.length ? report.notes.map((note) => `<div class="inline-notice">${esc(note)}</div>`).join("") : ""}
     ${metricCards(report.metrics)}
     ${summaryHtml(report.summaryTitle || "结果解读", report.summary, report.bullets)}
-    ${chartCardsMarkup(experiment, report.charts)}
+    ${chartCardsMarkup(experiment, charts)}
+    ${tables}
     ${report.tables || ""}
   `;
-  bindResultActions(experiment, report);
-  window.requestAnimationFrame(() => mountCharts(report.charts));
+  const enrichedReport = { ...report, charts };
+  bindResultActions(experiment, enrichedReport);
+  window.requestAnimationFrame(() => mountCharts(charts));
 }
 
 function renderLoading(experiment, message = "正在执行算法并准备图表…") {
@@ -1311,52 +1494,97 @@ async function runGower(experiment) {
   result.sampleNames = result.labels;
 
   const finitePairs = [];
+  let incomparablePairs = 0;
   for (let row = 0; row < result.n; row += 1) {
     for (let column = row + 1; column < result.n; column += 1) {
-      finitePairs.push({ a: row, b: column, distance: result.matrix[row][column] });
+      const distance = result.matrix[row][column];
+      if (distance == null || !Number.isFinite(Number(distance))) {
+        incomparablePairs += 1;
+        continue;
+      }
+      finitePairs.push({ a: row, b: column, distance });
     }
   }
   finitePairs.sort((a, b) => a.distance - b.distance);
   const closest = finitePairs[0];
   const farthest = finitePairs[finitePairs.length - 1];
-  let contributionTable = "";
   let contributionNote = "";
+  let contributionRows = [];
   if (closest && $("#gower-show-raw")?.checked) {
     const details = explainGowerPair(rows, features, closest.a, closest.b);
-    const detailRows = Array.isArray(details) ? details : (details.terms || details.contributions || details.fields || []);
-    if (detailRows.length) {
-      contributionTable = `
-        <div class="table-card">
-          <div class="chart-head">
-            <div>
-              <span class="chart-index">FIELD BREAKDOWN</span>
-              <h4>最相似样本对的逐字段贡献</h4>
-            </div>
-          </div>
-          ${tableHtml(
-            [
-              { key: "feature", label: "字段" },
-              { key: "type", label: "类型" },
-              { key: "contribution", label: "贡献" },
-              { key: "detail", label: "解释" },
-            ],
-            detailRows.map((item) => ({
-              feature: item.feature ?? item.name,
-              type: item.type,
-              contribution: number(item.contribution ?? item.weightedDifference ?? item.similarity, 4),
-              detail: item.detail ?? (item.participated === false
-                ? "至少一侧缺失，本样本对未使用该字段"
-                : item.type === "numeric"
-                  ? `取值 ${number(item.valueA, 3)} / ${number(item.valueB, 3)}，归一化差 ${number(item.difference, 3)}`
-                  : `取值 ${String(item.valueA ?? "—")} / ${String(item.valueB ?? "—")}，${item.difference ? "不同" : "相同"}`),
-            })),
-            new Set(["contribution"]),
-          )}
-          <p class="result-caption">逐字段贡献已按样本对可用字段的权重重新归一化。</p>
-        </div>
-      `;
-      contributionNote = `字段贡献表用于核对最相似样本对；缺失字段不参与该样本对计算。`;
+    const detailRows = Array.isArray(details)
+      ? details
+      : (details?.terms || details?.contributions || details?.fields || []);
+    contributionRows = detailRows.map((item) => ({
+      feature: item.feature ?? item.name,
+      type: item.type,
+      valueA: item.valueA == null ? "—" : String(item.valueA),
+      valueB: item.valueB == null ? "—" : String(item.valueB),
+      difference: item.participated === false ? "—" : number(item.difference, 3),
+      contribution: item.participated === false
+        ? "—"
+        : number(item.contribution ?? item.weightedDifference ?? item.similarity, 4),
+      participated: item.participated === false ? "否（缺失忽略）" : "是",
+    }));
+    if (contributionRows.length) {
+      contributionNote = `最相似样本对的字段贡献表用于核对样本对差异；缺失字段不参与该样本对计算。`;
     }
+  }
+  const typeLabels = { numeric: "数值", categorical: "类别", boolean: "布尔" };
+  const coverageRows = features.map((feature) => {
+    const range = result.ranges?.[feature.name];
+    const distribution = result.distributions?.[feature.name];
+    const uniqueCount = distribution?.frequencies
+      ? Object.keys(distribution.frequencies).length
+      : distribution?.bins?.length;
+    const coverage = feature.type === "numeric" && range
+      ? `${number(range.min, 3)} – ${number(range.max, 3)}`
+      : uniqueCount != null
+        ? `${uniqueCount} 个取值`
+        : "—";
+    const missing = result.missingByFeature?.[feature.name] ?? 0;
+    return {
+      feature: feature.name,
+      type: typeLabels[feature.type] || feature.type,
+      coverage,
+      missing,
+      missingRate: pct(missing / Math.max(1, result.n)),
+      weight: number(feature.weight ?? 1, 2),
+    };
+  });
+  const labelFieldsSelected = features
+    .map((feature) => feature.name)
+    .filter((name) => /^(hired|approved|buys_computer|play|species|wine_class)$/i.test(name));
+  const tableData = [
+    {
+      title: "参与距离计算的字段概览",
+      caption: "数值字段按本次最小值—最大值跨度缩放；类别和布尔字段按相同或不同计分。表格展示当前选择，而不是数据全表的所有列。",
+      columns: [
+        { key: "feature", label: "字段" },
+        { key: "type", label: "类型" },
+        { key: "coverage", label: "覆盖范围 / 取值数" },
+        { key: "missing", label: "缺失数", align: "right" },
+        { key: "missingRate", label: "缺失率", align: "right" },
+        { key: "weight", label: "当前权重", align: "right" },
+      ],
+      rows: coverageRows,
+    },
+  ];
+  if (contributionRows.length) {
+    tableData.push({
+      title: "最相似样本对的逐字段贡献",
+      caption: `样本 ${result.labels[closest.a]} 与 ${result.labels[closest.b]}；贡献按样本对实际可用字段重新等权平均，缺失字段不参与本行计算。`,
+      columns: [
+        { key: "feature", label: "字段" },
+        { key: "type", label: "类型" },
+        { key: "valueA", label: "样本 A 值" },
+        { key: "valueB", label: "样本 B 值" },
+        { key: "difference", label: "归一化差", align: "right" },
+        { key: "contribution", label: "本次贡献", align: "right" },
+        { key: "participated", label: "是否参与" },
+      ],
+      rows: contributionRows,
+    });
   }
   const descriptors = [
     {
@@ -1366,7 +1594,7 @@ async function runGower(experiment) {
       reading: "整张热力图同时比较所有样本。对角线为 0；格子越深，两个样本在所选字段上的差异越大。",
       meaning: closest && farthest
         ? `当前 ${result.n} 个样本中，距离最小的一对是 ${result.labels[closest.a]} ↔ ${result.labels[closest.b]}（${number(closest.distance, 3)}），最大的一组是 ${result.labels[farthest.a]} ↔ ${result.labels[farthest.b]}（${number(farthest.distance, 3)}）。`
-        : "矩阵中的颜色帮助发现近似重复样本与差异最大的对象。",
+        : "当前没有样本对共享至少一个有效字段，距离无法计算；不要把空白格解释为完全相同。",
       wide: true,
     },
     {
@@ -1382,8 +1610,15 @@ async function runGower(experiment) {
       option: charts.gowerNearestOption(result, features),
       reading: "每根柱子表示一个样本到其最相似邻居的距离。柱子越短，说明该样本在数据中越容易找到“近亲”。",
       meaning: result.nearest?.length
-        ? `最近邻距离的范围为 ${number(Math.min(...result.nearest.map((item) => item.distance)), 3)}–${number(Math.max(...result.nearest.map((item) => item.distance)), 3)}。较短的长条可优先检查是否存在重复对象或强相似群。`
-        : "观察哪些样本难以找到相似对象。",
+        ? (() => {
+          const nearestDistances = result.nearest
+            .map((item) => item.distance)
+            .filter((value) => value != null && Number.isFinite(Number(value)));
+          return nearestDistances.length
+            ? `最近邻距离的范围为 ${number(Math.min(...nearestDistances), 3)}–${number(Math.max(...nearestDistances), 3)}。较短的长条可优先检查是否存在重复对象或强相似群。`
+            : "没有样本能找到具备共同有效字段的邻居，因此最近邻距离不可计算。";
+        })()
+        : "没有样本能找到具备共同有效字段的邻居，因此最近邻距离不可计算。",
     },
     {
       id: `${experiment}-distribution`,
@@ -1396,26 +1631,35 @@ async function runGower(experiment) {
   return {
     metrics: [
       { label: "样本数", value: String(result.n), detail: `${features.length} 个属性` },
-      { label: "最小非零距离", value: closest ? number(closest.distance, 3) : "—", detail: closest ? `${truncate(result.labels[closest.a], 10)} ↔ ${truncate(result.labels[closest.b], 10)}` : "" },
+      { label: "最小成对距离", value: closest ? number(closest.distance, 3) : "—", detail: closest ? `${truncate(result.labels[closest.a], 10)} ↔ ${truncate(result.labels[closest.b], 10)}` : "无可比较样本对" },
       { label: "最大距离", value: farthest ? number(farthest.distance, 3) : "—", detail: "样本差异最大" },
-      { label: "距离范围", value: "0–1", detail: "已按可用字段归一化" },
+      { label: "距离范围", value: finitePairs.length ? "0–1" : "—", detail: incomparablePairs ? `另有 ${incomparablePairs} 对不可比较` : "已按可用字段归一化" },
     ],
     summaryTitle: "距离结构告诉我们什么",
     summary: `Gower 将 ${result.n} 个样本和 ${features.length} 个属性压缩成 ${result.n}×${result.n} 的距离矩阵。每个格子的值已经综合数值缩放与类别异同，不需要再假设所有属性都是连续数值。`,
     bullets: [
       closest ? `最相似样本对为 ${result.labels[closest.a]} 与 ${result.labels[closest.b]}，距离 ${number(closest.distance, 4)}。` : "",
-      "缺失值按样本对单独忽略，因此不同格子参与计算的属性权重可能略有不同。",
+      incomparablePairs
+        ? `${incomparablePairs} 个样本对没有任何共同有效字段，距离和相似度保留为空值，不当作 0 或 1。`
+        : "缺失值按样本对单独忽略，因此不同格子参与计算的字段数可能不同，并按剩余可用字段重新等权平均。",
       "Gower 距离依赖字段选择与数值范围；替换字段集合后，需要重新解释整张矩阵。",
     ].filter(Boolean),
     notes: [
       ...contributionNote ? [contributionNote] : [],
-      ...features.some((feature) => feature.type === "numeric") && dataset.rows.some((row) => numericValue(row[features.find((feature) => feature.type === "numeric").name]) === null)
-        ? ["部分数值字段含缺失值：对应样本对会忽略该字段并重新归一化权重。"]
+      ...labelFieldsSelected.length
+        ? [`当前把结果字段「${labelFieldsSelected.join("、")}」纳入距离。用于无监督结构探索时通常应移除结果列，避免把已知标签当作相似性依据。`]
+        : [],
+      ...features.some((feature) => rows.some((row) => {
+        const raw = row[feature.name];
+        if (feature.type === "numeric") return numericValue(raw) == null;
+        return raw == null || String(raw).trim() === "";
+      }))
+        ? ["部分字段含缺失值：对应样本对会忽略该字段，并对剩余可用字段重新等权平均；若没有共同有效字段，则该对不可比较。"]
         : [],
     ],
     charts: descriptors,
-    tables: contributionTable,
-    contextSummary: `Gower 实验：${result.n} 个样本、${features.length} 个字段；最小非零距离 ${closest ? number(closest.distance, 4) : "无"}，最大距离 ${farthest ? number(farthest.distance, 4) : "无"}。`,
+    tableData,
+    contextSummary: `Gower 实验：${result.n} 个样本、${features.length} 个字段；最小成对距离 ${closest ? number(closest.distance, 4) : "无"}，最大距离 ${farthest ? number(farthest.distance, 4) : "无"}；不可比较样本对 ${incomparablePairs} 个。`,
   };
 }
 
@@ -1430,6 +1674,7 @@ async function runPCAExperiment(experiment) {
   const dropped = dataset.rows.length - retainedRows.length;
   if (retainedRows.length < 2) throw new Error("删除缺失行后不足 2 个样本，无法计算 PCA。");
   const result = runPCA(retainedRows, features, { standardize });
+  const noVariance = !(Number(result.totalVariance) > 1e-12);
   result.labels = retainedRows.map((row, index) => sampleLabel(row, index, preferredLabelColumn(dataset)));
   result.sampleNames = result.labels;
   result.retainedIndices = retainedRows.map((row) => dataset.rows.indexOf(row));
@@ -1444,8 +1689,9 @@ async function runPCAExperiment(experiment) {
   result.cumulative = cumulative;
   const colorField = $("#pca-color")?.value || "";
   const firstTwo = cumulative[Math.min(1, cumulative.length - 1)] || 0;
-  const dimsFor80 = Math.max(1, cumulative.findIndex((value) => value >= 0.799999) + 1);
-  const topFeature = features
+  const indexFor80 = noVariance ? -1 : cumulative.findIndex((value) => value >= 0.799999);
+  const dimsFor80 = indexFor80 >= 0 ? indexFor80 + 1 : null;
+  const topFeature = noVariance ? null : features
     .map((feature, index) => ({ name: feature.name, value: Math.abs(Array.isArray(result.loadings?.[index]) ? result.loadings[index][0] : result.loadings?.[index]?.pc1 ?? result.vectors?.[index]?.[0] ?? 0) }))
     .sort((a, b) => b.value - a.value)[0];
   const descriptors = [
@@ -1454,7 +1700,11 @@ async function runPCAExperiment(experiment) {
       title: "碎石图与累计方差解释率",
       option: charts.pcaScreeOption(result),
       reading: "橙色柱表示单个主成分解释的方差比例，折线表示保留到该维时的累计比例。寻找柱子骤降的“肘部”和累计值的平台。",
-      meaning: `PC1 解释 ${pct(explained[0])}，PC2 解释 ${pct(explained[1])}，前两维合计 ${pct(firstTwo)}；达到 80% 约需 ${dimsFor80} 个主成分。`,
+      meaning: noVariance
+        ? "所选特征在保留样本中没有方差，所有特征值为 0；碎石图没有可用于确定主成分方向的信号。"
+        : `PC1 解释 ${pct(explained[0])}，PC2 解释 ${pct(explained[1])}，前两维合计 ${pct(firstTwo)}；${dimsFor80
+          ? `达到 80% 约需 ${dimsFor80} 个主成分。`
+          : "保留全部主成分后累计解释率仍未达到 80%。"}`,
       wide: true,
     },
     {
@@ -1462,18 +1712,22 @@ async function runPCAExperiment(experiment) {
       title: "样本在前两个主成分上的得分",
       option: charts.pcaScatterOption(result, retainedRows, colorField),
       reading: "每个点是一条样本在 PC1、PC2 上的新坐标。距离近的点在主要方差方向上相似；颜色可检查已知类别是否自然分开。",
-      meaning: colorField
-        ? `散点按「${colorField}」着色，可用于比较类别分布；点群分离表示该类别在该二维平面上较有区分度，但二维投影仍可能把重叠类别拉开或压近。`
-        : "未指定颜色字段，所有样本使用同一颜色。可以返回上方为分类字段着色，检查它是否与主成分方向一致。",
+      meaning: noVariance
+        ? "所有样本在新坐标中都落在原点；由于没有方差，这张图不能用于区分样本或解释主成分方向。"
+        : colorField
+          ? `散点按「${colorField}」着色，可用于比较类别分布；点群分离表示该类别在该二维平面上较有区分度，但二维投影仍可能把重叠类别拉开或压近。`
+          : "未指定颜色字段，所有样本使用同一颜色。可以返回上方为分类字段着色，检查它是否与主成分方向一致。",
     },
     {
       id: `${experiment}-loadings`,
       title: "原始特征在主成分上的载荷",
       option: charts.pcaLoadingsOption(result),
       reading: "载荷表示原始特征与主成分的相关方向与强弱。绝对值越大，该字段越推动 PC1 或 PC2；符号相反表示方向相反。",
-      meaning: topFeature
-        ? `对 PC1 贡献最大的特征是「${topFeature.name}」（绝对载荷 ${number(topFeature.value, 3)}）。可结合载荷正负解释散点轴的物理方向。`
-        : "观察哪些原特征主导了前两个主成分。",
+      meaning: noVariance
+        ? "总方差为 0 时特征值全部为 0，载荷无法区分哪个特征真正推动主成分；不能据此选“贡献最大”的字段。"
+        : topFeature
+          ? `对 PC1 贡献最大的特征是「${topFeature.name}」（绝对载荷 ${number(topFeature.value, 3)}）。可结合载荷正负解释散点轴的物理方向。`
+          : "观察哪些原特征主导了前两个主成分。",
     },
     {
       id: `${experiment}-correlation`,
@@ -1483,18 +1737,67 @@ async function runPCAExperiment(experiment) {
       meaning: "相关性矩阵只描述线性关系。接近 ±1 的特征对可以互相解释，但非线性关系未必在矩阵中显现。",
     },
   ];
+  const componentRows = result.values.map((eigenvalue, index) => ({
+    component: `PC${index + 1}`,
+    eigenvalue: number(eigenvalue, 4),
+    explained: pct(explained[index]),
+    cumulative: pct(cumulative[index]),
+    reached80: cumulative[index] >= 0.799999 ? "是" : "否",
+  }));
+  const loadingRows = features.map((feature, featureIndex) => ({
+    feature: feature.name,
+    pc1: number(result.loadings?.[featureIndex]?.[0], 4),
+    pc2: result.loadings?.[featureIndex]?.[1] == null
+      ? "—"
+      : number(result.loadings[featureIndex][1], 4),
+    pc1Raw: Math.abs(Number(result.loadings?.[featureIndex]?.[0]) || 0),
+    pc2Raw: Math.abs(Number(result.loadings?.[featureIndex]?.[1]) || 0),
+  })).sort((a, b) => b.pc1Raw - a.pc1Raw || b.pc2Raw - a.pc2Raw)
+    .map(({ pc1Raw, pc2Raw, ...row }) => row);
+  const tableData = [
+    {
+      title: "主成分方差解释表",
+      caption: noVariance
+        ? "所选特征没有方差，特征值与解释率全部为 0；这不是有效的降维方向，也不能据此解释信息保留比例。"
+        : "累计解释率回答“保留这些维度概括了多少原始方差”，不等同于分类准确率或业务预测能力。",
+      columns: [
+        { key: "component", label: "主成分" },
+        { key: "eigenvalue", label: "特征值", align: "right" },
+        { key: "explained", label: "单维解释率", align: "right" },
+        { key: "cumulative", label: "累计解释率", align: "right" },
+        { key: "reached80", label: "达到 80%" },
+      ],
+      rows: componentRows,
+    },
+    {
+      title: "前两个主成分的原始特征载荷",
+      caption: "按 PC1 载荷绝对值排序。正负号表示方向，绝对值越大表示该特征越能推动对应主成分；这些数值不是因果权重。",
+      columns: [
+        { key: "feature", label: "原始特征" },
+        { key: "pc1", label: "PC1 载荷", align: "right" },
+        { key: "pc2", label: "PC2 载荷", align: "right" },
+      ],
+      rows: loadingRows,
+    },
+  ];
   return {
     metrics: [
       { label: "有效样本", value: String(result.n), detail: dropped ? `剔除 ${dropped} 行缺失` : "无缺失行" },
-      { label: "PC1 解释率", value: pct(explained[0]), detail: "第一主成分" },
-      { label: "PC1 + PC2", value: pct(firstTwo), detail: "二维保留信息" },
-      { label: "达到 80%", value: `${dimsFor80} 维`, detail: `原始 ${features.length} 维` },
+      { label: "PC1 解释率", value: noVariance ? "不适用" : pct(explained[0]), detail: noVariance ? "数据无方差" : "第一主成分" },
+      { label: "PC1 + PC2", value: noVariance ? "不适用" : pct(firstTwo), detail: noVariance ? "方向不可解释" : "二维保留信息" },
+      { label: "达到 80%", value: noVariance ? "不适用" : (dimsFor80 ? `${dimsFor80} 维` : "未达到"), detail: `原始 ${features.length} 维` },
     ],
     summaryTitle: "降维保留了多少，又损失了什么",
-    summary: `标准化后的 ${features.length} 个特征被重新组合为 ${result.values.length} 个正交主成分。前两个主成分保留了 ${pct(firstTwo)} 的原始方差，因此散点图适合观察主要结构，但仍有 ${pct(Math.max(0, 1 - firstTwo))} 的信息不在平面内。`,
+    summary: noVariance
+      ? `所选 ${features.length} 个特征在 ${result.n} 条完整样本中没有方差，因此特征值和全部解释率均为 0。虽然算法仍返回正交向量，但主成分方向不可解释，不能把全零载荷当作有效降维结果。`
+      : `${standardize ? "标准化后的" : "中心化后保留原始量纲的"} ${features.length} 个特征被重新组合为 ${result.values.length} 个正交主成分。前两个主成分保留了 ${pct(firstTwo)} 的原始方差，因此散点图适合观察主要结构，但仍有 ${pct(Math.max(0, 1 - firstTwo))} 的信息不在平面内。`,
     bullets: [
-      `PC1 解释 ${pct(explained[0])} 的方差，是样本差异最大的单一方向。`,
-      `PC2 解释 ${pct(explained[1])}，且与 PC1 正交。`,
+      noVariance
+        ? "数据没有方差，不存在可解释的“差异最大方向”。"
+        : `PC1 解释 ${pct(explained[0])} 的方差，是样本差异最大的单一方向。`,
+      noVariance
+        ? "应先检查特征是否恒定、样本是否完全相同或选列是否错误。"
+        : `PC2 解释 ${pct(explained[1])}，且与 PC1 正交。`,
       "方差解释率描述信息保留比例，不直接等于预测准确率或业务价值。",
     ],
     notes: [
@@ -1502,7 +1805,8 @@ async function runPCAExperiment(experiment) {
       ...(!standardize ? ["未启用标准化，原始量纲较大的字段会主导方差。"] : []),
     ],
     charts: descriptors,
-    contextSummary: `PCA 实验：${result.n} 个样本、${features.length} 维；PC1 解释 ${pct(explained[0])}，PC2 解释 ${pct(explained[1])}，前两维累计 ${pct(firstTwo)}。`,
+    tableData,
+    contextSummary: `PCA 实验：${result.n} 个样本、${features.length} 维；${noVariance ? "所选特征无方差，主成分方向不可解释" : `PC1 解释 ${pct(explained[0])}，PC2 解释 ${pct(explained[1])}，前两维累计 ${pct(firstTwo)}`}。`,
   };
 }
 
@@ -1544,17 +1848,101 @@ async function runDTWExperiment(experiment) {
   const windowSize = windowInput > 0 ? windowInput : Infinity;
   const result = runDTW(seriesA, seriesB, { window: windowSize });
   const multiple = compareDTWSeries(allSeries, { window: windowSize });
-  const repeatedA = new Set(result.path.map((step) => step.i)).size < result.path.length - 1;
-  const repeatedB = new Set(result.path.map((step) => step.j)).size < result.path.length - 1;
+  const repeatedA = new Set(result.path.map((step) => step.i)).size < result.path.length;
+  const repeatedB = new Set(result.path.map((step) => step.j)).size < result.path.length;
   const rankRows = Array.isArray(multiple)
     ? multiple
     : multiple?.comparisons || multiple?.distances || multiple?.results || [];
+  const rankedRows = [...rankRows].sort((a, b) => (a.distance ?? Infinity) - (b.distance ?? Infinity));
+  const baselineName = rankRows[0]?.baseline || allSeries[0]?.name || "第一条序列";
+  const pathDirection = (previous, current) => {
+    if (!previous) return "起点";
+    const advanceA = current.i - previous.i;
+    const advanceB = current.j - previous.j;
+    if (advanceA === 1 && advanceB === 1) return "同步前进";
+    if (advanceA === 1 && advanceB === 0) return "仅 A 前进（B 重复匹配）";
+    if (advanceA === 0 && advanceB === 1) return "仅 B 前进（A 重复匹配）";
+    return "—";
+  };
+  const selectedPathIndices = new Set();
+  if (result.path.length <= 14) {
+    result.path.forEach((_step, index) => selectedPathIndices.add(index));
+  } else {
+    selectedPathIndices.add(0);
+    selectedPathIndices.add(result.path.length - 1);
+    for (let slot = 1; slot <= 6; slot += 1) {
+      selectedPathIndices.add(Math.round((slot / 7) * (result.path.length - 1)));
+    }
+    [...result.path.keys()]
+      .sort((left, right) => (result.path[right].localCost ?? 0) - (result.path[left].localCost ?? 0))
+      .slice(0, 6)
+      .forEach((index) => selectedPathIndices.add(index));
+  }
+  const sampledPathRows = [...selectedPathIndices]
+    .sort((left, right) => left - right)
+    .map((index) => {
+      const step = result.path[index];
+      return {
+        step: index + 1,
+        positionA: step.i + 1,
+        positionB: step.j + 1,
+        valueA: number(seriesA[step.i], 4),
+        valueB: number(seriesB[step.j], 4),
+        localCost: number(step.localCost, 4),
+        total: number(step.total, 4),
+        direction: pathDirection(result.path[index - 1], step),
+      };
+    });
+  const rankTableRows = rankedRows.map((item, index) => ({
+    rank: index + 1,
+    series: item.name || item.label || `序列 ${index + 2}`,
+    distance: number(item.distance, 4),
+    normalizedDistance: number(
+      item.normalizedDistance
+      ?? (item.distance != null && item.pathLength
+        ? item.distance / (seriesA.length + item.pathLength)
+        : null),
+      4,
+    ),
+    pathLength: item.pathLength ?? item.path?.length ?? "—",
+  }));
+  const tableData = [
+    {
+      title: "最优弯曲路径关键步骤",
+      caption: `路径共 ${result.path.length} 步；表格在长路径中选取起点、终点、均匀间隔步骤与局部代价较高的步骤，数值为本次${normalize ? "标准化后" : "原始"}序列。`,
+      columns: [
+        { key: "step", label: "步骤", align: "right" },
+        { key: "positionA", label: `${truncate(nameA, 12)} 位置`, align: "right" },
+        { key: "positionB", label: `${truncate(nameB, 12)} 位置`, align: "right" },
+        { key: "valueA", label: `${truncate(nameA, 12)} 值`, align: "right" },
+        { key: "valueB", label: `${truncate(nameB, 12)} 值`, align: "right" },
+        { key: "localCost", label: "局部代价", align: "right" },
+        { key: "total", label: "累计代价", align: "right" },
+        { key: "direction", label: "前进方式" },
+      ],
+      rows: sampledPathRows,
+    },
+  ];
+  if (rankTableRows.length) {
+    tableData.push({
+      title: "多序列 DTW 距离对照",
+      caption: `均以「${baselineName}」为基准、使用相同窗口和${normalize ? "标准化" : "原始尺度"}设置。归一化距离定义为距离 ÷（两序列长度之和），用于降低长度差带来的直接量级影响，不是“平均每步代价”。`,
+      columns: [
+        { key: "rank", label: "距离名次", align: "right" },
+        { key: "series", label: "比较序列" },
+        { key: "distance", label: "DTW 距离", align: "right" },
+        { key: "normalizedDistance", label: "归一化距离", align: "right" },
+        { key: "pathLength", label: "路径步数", align: "right" },
+      ],
+      rows: rankTableRows,
+    });
+  }
   const descriptors = [
     {
       id: `${experiment}-series`,
-      title: `${nameA} 与 ${nameB} 的原始形状`,
+      title: `${nameA} 与 ${nameB} 的${normalize ? "标准化后" : "原始"}形状`,
       option: charts.dtwSeriesOption(seriesA, seriesB, nameA, nameB),
-      reading: "先在同一条时间轴上观察两条曲线。它展示峰谷位置、长度和节奏的差异，是解释 DTW 对齐路径的参照。",
+      reading: `在同一条轴上观察两条曲线。它展示${normalize ? "标准化后" : "原始尺度"}的峰谷位置、长度和节奏差异，是解释 DTW 对齐路径的参照。`,
       meaning: `${nameA} 有 ${seriesA.length} 个观测，${nameB} 有 ${seriesB.length} 个观测。${normalize ? "当前图表使用 Z-score 标准化后的值。" : "当前图表保留原始数值尺度。"}`,
       wide: true,
     },
@@ -1569,7 +1957,7 @@ async function runDTWExperiment(experiment) {
       id: `${experiment}-cost`,
       title: "累计代价矩阵",
       option: charts.dtwCostMatrixOption(result),
-      reading: "热力图的每个格子表示从起点累加到当前位置的最小代价。越亮的区域通常累计误差越大，最优路径已叠加其中。",
+      reading: "热力图的每个格子表示从起点累加到当前位置的最小代价。越深的区域通常累计误差越大，最优路径已叠加其中。",
       meaning: `终点累计代价为 ${number(result.distance, 4)}。${windowSize === Infinity ? "当前未施加窗口限制，允许整张表内的任意合法路径。" : `当前窗口限制为 ${windowInput}，路径被约束在对角线附近。`}`,
       wide: true,
     },
@@ -1589,9 +1977,13 @@ async function runDTWExperiment(experiment) {
       "DTW 距离本身不是相似度的固定比例，比较不同数据集前应保持相同预处理与窗口设置。",
     ],
     notes: [
-      ...rankRows.length > 2 ? [`多序列比较中，距离最小的是「${rankRows[0].name || rankRows[0].label || "—"}」（${number(rankRows[0].distance, 4)}），最大的是「${rankRows[rankRows.length - 1].name || rankRows[rankRows.length - 1].label || "—"}」（${number(rankRows[rankRows.length - 1].distance, 4)}）。`] : [],
+      ...rankedRows.length > 2
+        ? [`多序列以「${baselineName}」为共同基准时，距离最小的是「${rankedRows[0].name || rankedRows[0].label || "—"}」（${number(rankedRows[0].distance, 4)}），最大的是「${rankedRows[rankedRows.length - 1].name || rankedRows[rankedRows.length - 1].label || "—"}」（${number(rankedRows[rankedRows.length - 1].distance, 4)}）。`]
+        : [],
+      "更换标准化、局部代价、窗口或基准序列后，DTW 距离和名次都可能变化；只应在相同设置内比较。",
     ],
     charts: descriptors,
+    tableData,
     contextSummary: `DTW 实验：${nameA}（${seriesA.length} 点）与 ${nameB}（${seriesB.length} 点），窗口 ${windowSize === Infinity ? "不限" : windowInput}，${normalize ? "已" : "未"}标准化，距离 ${number(result.distance, 4)}，路径 ${result.path.length} 步。`,
   };
 }
@@ -1614,8 +2006,69 @@ async function runTreesExperiment(experiment) {
   const results = compareDecisionTrees(rows, features, target, { maxDepth, minLeaf, loo, maxLooRows: 200 });
   const items = Array.isArray(results) ? results : results.models || results.results || Object.values(results);
   if (!items?.length) throw new Error("没有返回可用的决策树结果。");
-  const best = [...items].sort((a, b) => (b.loo?.accuracy ?? b.accuracy ?? 0) - (a.loo?.accuracy ?? a.accuracy ?? 0) || (a.nodeCount ?? 0) - (b.nodeCount ?? 0))[0];
   const looAvailable = items.some((item) => item.loo && !item.loo.skipped);
+  const evaluationFor = (item) => {
+    const hasLoo = Boolean(item.loo && !item.loo.skipped);
+    return {
+      source: hasLoo ? "留一法" : "训练集",
+      accuracy: hasLoo ? item.loo.accuracy : item.accuracy,
+      macroF1: hasLoo ? item.loo.macroF1 : item.macroF1,
+      hasLoo,
+    };
+  };
+  const best = [...items].sort((a, b) => {
+    const left = evaluationFor(a);
+    const right = evaluationFor(b);
+    if (looAvailable && left.hasLoo !== right.hasLoo) return left.hasLoo ? -1 : 1;
+    return (right.accuracy ?? -1) - (left.accuracy ?? -1)
+      || (right.macroF1 ?? -1) - (left.macroF1 ?? -1)
+      || (a.nodeCount ?? Infinity) - (b.nodeCount ?? Infinity);
+  })[0];
+  const bestEvaluation = evaluationFor(best);
+  const bestName = best.label || ALGORITHM_LABEL[best.algorithm] || best.algorithm;
+  const selectionLabel = looAvailable
+    ? "本次设置下留一准确率最高"
+    : "当前训练评估中准确率最高";
+  const bestTopFeature = (best.featureImportance || [])
+    .find((entry) => Number(entry.importance) > 1e-12);
+  const accuracyDifference = (item) => {
+    if (!item.loo || item.loo.skipped) return "—";
+    const gap = (item.loo.accuracy - item.accuracy) * 100;
+    return `${gap > 0 ? "+" : ""}${gap.toFixed(1)} 个百分点`;
+  };
+  const evaluationRows = items.map((item) => ({
+    algorithm: item.label || ALGORITHM_LABEL[item.algorithm] || item.algorithm,
+    trainAccuracy: pct(item.accuracy),
+    looAccuracy: item.loo && !item.loo.skipped ? pct(item.loo.accuracy) : "未评估",
+    trainMacroF1: number(item.macroF1, 3),
+    looMacroF1: item.loo && !item.loo.skipped ? number(item.loo.macroF1, 3) : "未评估",
+    accuracyDifference: accuracyDifference(item),
+    nodes: item.nodeCount ?? "—",
+    leaves: item.leafCount ?? "—",
+    depth: item.depth ?? "—",
+  }));
+  const importanceNames = [...new Set([
+    ...features.map((feature) => feature.name),
+    ...items.flatMap((item) => (item.featureImportance || []).map((entry) => entry.feature)),
+  ])];
+  const importanceRows = importanceNames.map((feature) => {
+    const values = {};
+    let sortValue = -1;
+    items.forEach((item) => {
+      const found = (item.featureImportance || []).find((entry) => entry.feature === feature);
+      const raw = found?.importance;
+      values[item.algorithm] = raw == null ? "—" : number(raw, 3);
+      if (raw != null && raw > sortValue) sortValue = raw;
+    });
+    return {
+      feature,
+      id3: values.id3 ?? "—",
+      c45: values.c45 ?? "—",
+      cart: values.cart ?? "—",
+      sortValue,
+    };
+  }).sort((a, b) => b.sortValue - a.sortValue)
+    .map(({ sortValue, ...row }) => row);
   const descriptors = [
     {
       id: `${experiment}-compare`,
@@ -1623,8 +2076,8 @@ async function runTreesExperiment(experiment) {
       option: charts.treeCompareOption(items),
       reading: "同一数据、深度与特征集合下并排比较评估指标和树规模。指标越高越好，树越小越易解释。",
       meaning: looAvailable
-        ? `留一法下综合表现最好的是 ${best.label || ALGORITHM_LABEL[best.algorithm] || best.algorithm}（准确率 ${pct(best.loo?.accuracy ?? best.accuracy)}，宏 F1 ${number(best.loo?.macroF1 ?? best.macroF1, 3)}）。`
-        : `本次未执行留一法，当前展示训练集指标；综合表现较好的模型是 ${best.label || ALGORITHM_LABEL[best.algorithm] || best.algorithm}。`,
+        ? `本次设置下留一准确率最高的是 ${bestName}（准确率 ${pct(bestEvaluation.accuracy)}，宏 F1 ${number(bestEvaluation.macroF1, 3)}）。这是当前数据与参数预算下的比较，不是算法普遍排名。`
+        : `本次未执行留一法，当前只展示训练集指标；当前训练准确率最高的是 ${bestName}（准确率 ${pct(bestEvaluation.accuracy)}，宏 F1 ${number(bestEvaluation.macroF1, 3)}）。`,
       wide: true,
     },
     ...items.map((item, index) => ({
@@ -1641,7 +2094,9 @@ async function runTreesExperiment(experiment) {
       title: `${best.label || best.algorithm} · 特征重要性`,
       option: charts.treeImportanceOption(best),
       reading: "按准则下降的加权贡献排序。它表示模型在这份数据上有多依赖某字段，不代表因果作用大小。",
-      meaning: "排名靠前的特征主导了当前树的分裂；相关字段可能互相替代，因此交换或删列后排序可能变化。",
+      meaning: bestTopFeature
+        ? `当前 ${bestName} 中依赖最多的是「${bestTopFeature.feature}」（重要性 ${number(bestTopFeature.importance, 3)}）。相关字段可能互相替代，交换或删列后排序可能变化。`
+        : "当前树没有形成可归因于输入字段的分裂，重要性均为 0 或不可用。",
     },
     {
       id: `${experiment}-confusion`,
@@ -1650,51 +2105,49 @@ async function runTreesExperiment(experiment) {
         ? { ...best, confusionMatrix: best.loo.confusionMatrix, labels: best.loo.labels, loo: best.loo }
         : { ...best, loo: { skipped: true } }),
       reading: "行为真实类别，列为预测类别，对角线是正确判断。非对角线格子暴露了具体哪两类容易混淆。",
-      meaning: looAvailable ? "该矩阵来自留一法预测，因此每个格子都是一次“模型没见过这条样本”的判断。" : "本次未启用或跳过留一法，矩阵来自训练集预测，可能比真实泛化更乐观。",
+      meaning: bestEvaluation.hasLoo ? "该矩阵来自留一法预测，因此每个格子都是一次“模型没见过这条样本”的判断。" : "本次未启用或跳过留一法，矩阵来自训练集预测，可能比真实泛化更乐观。",
     },
   ];
-  const comparisonRows = items.map((item) => ({
-    algorithm: item.label || ALGORITHM_LABEL[item.algorithm] || item.algorithm,
-    root: number(item.rootCriterion?.value, 4),
-    nodes: `${item.nodeCount}（${item.leafCount} 叶）`,
-    depth: item.depth,
-    evaluation: item.loo?.skipped || item.loo == null ? "未评估" : pct(item.loo.accuracy ?? item.accuracy),
-    f1: item.loo?.skipped || item.loo == null ? "—" : number(item.loo.macroF1 ?? item.macroF1, 3),
-  }));
-  const tables = `
-    <div class="table-card mt-16">
-      <div class="chart-head">
-        <div>
-          <span class="chart-index">MODEL COMPARISON</span>
-          <h4>三种树的结构与评估对照</h4>
-        </div>
-      </div>
-      ${tableHtml(
-        [
-          { key: "algorithm", label: "算法" },
-          { key: "root", label: "根准则值" },
-          { key: "nodes", label: "节点结构" },
-          { key: "depth", label: "深度" },
-          { key: "evaluation", label: "准确率" },
-          { key: "f1", label: "宏 F1" },
-        ],
-        comparisonRows,
-        new Set(["root", "depth", "evaluation", "f1"]),
-      )}
-      <p class="result-caption">相同数据与同一深度限制下比较。小样本上单次准确率差异可能只是划分顺序造成的波动。</p>
-    </div>
-  `;
+  const tableData = [
+    {
+      title: "三种树的结构与评估对照",
+      caption: `相同数据、最大深度 ${maxDepth}、最少叶 ${minLeaf} 个的设置下比较。“准确率差”定义为留一准确率减训练准确率；未执行留一法时标为“未评估”，不会当作 0。小样本上单次准确率差异可能只是划分波动。`,
+      columns: [
+        { key: "algorithm", label: "算法" },
+        { key: "trainAccuracy", label: "训练准确率", align: "right" },
+        { key: "looAccuracy", label: "留一准确率", align: "right" },
+        { key: "trainMacroF1", label: "训练宏 F1", align: "right" },
+        { key: "looMacroF1", label: "留一宏 F1", align: "right" },
+        { key: "accuracyDifference", label: "准确率差", align: "right" },
+        { key: "nodes", label: "节点数", align: "right" },
+        { key: "leaves", label: "叶节点", align: "right" },
+        { key: "depth", label: "深度", align: "right" },
+      ],
+      rows: evaluationRows,
+    },
+    {
+      title: "三种树共享字段的重要性对照",
+      caption: "重要性按各算法自身分裂准则的加权贡献归一化。不同准则的量纲不直接可比，这张表用于比较同一算法内部重视哪些字段，以及三种结构是否采用不同线索。",
+      columns: [
+        { key: "feature", label: "字段" },
+        { key: "id3", label: "ID3", align: "right" },
+        { key: "c45", label: "C4.5", align: "right" },
+        { key: "cart", label: "CART", align: "right" },
+      ],
+      rows: importanceRows,
+    },
+  ];
   return {
     metrics: [
       { label: "样本 / 类别", value: `${rows.length} / ${labels.length}`, detail: "分类任务" },
-      { label: "最佳模型", value: best.label || ALGORITHM_LABEL[best.algorithm] || best.algorithm, detail: looAvailable ? "按留一准确率" : "按训练准确率" },
-      { label: "准确率", value: pct(best.loo?.accuracy ?? best.accuracy), detail: looAvailable ? "留一法" : "训练集" },
-      { label: "宏 F1", value: number(best.loo?.macroF1 ?? best.macroF1, 3), detail: "每类同等加权" },
+      { label: "当前最高表现", value: bestName, detail: selectionLabel },
+      { label: "准确率", value: pct(bestEvaluation.accuracy), detail: bestEvaluation.source },
+      { label: "宏 F1", value: number(bestEvaluation.macroF1, 3), detail: "每类同等加权" },
     ],
     summaryTitle: "三条准则的差异落在哪里",
     summary: `在最大深度 ${maxDepth}、最少叶节点 ${minLeaf} 的设置下，三种树给出了各自的特征选择顺序。ID3 直接用信息增益，C4.5 额外惩罚分裂本身的复杂度，CART 用 Gini 杂质并形成二叉树。`,
     bullets: [
-      `${best.label || best.algorithm} 在当前评估中综合表现最好，但这不意味着它在所有数据上都更优。`,
+      `${bestName} ${selectionLabel}，但这不意味着它在所有数据或所有准则下都更优。`,
       "根节点准则值只在同一算法内部可直接比较；不同准则的量纲与方向需要结合具体指标阅读。",
       "特征重要性描述树的预测依赖，不是因果效应。",
     ],
@@ -1703,8 +2156,8 @@ async function runTreesExperiment(experiment) {
       "教学实现让 ID3、C4.5、CART 都可处理数值阈值，便于做公平对比；C4.5 此处采用增益率，不包含完整悲观剪枝。",
     ],
     charts: descriptors,
-    tables,
-    contextSummary: `决策树实验：${rows.length} 个样本，目标「${target}」共 ${labels.length} 类，最大深度 ${maxDepth}；最佳模型 ${best.label || best.algorithm}，准确率 ${pct(best.loo?.accuracy ?? best.accuracy)}，宏 F1 ${number(best.loo?.macroF1 ?? best.macroF1, 3)}。`,
+    tableData,
+    contextSummary: `决策树实验：${rows.length} 个样本，目标「${target}」共 ${labels.length} 类，最大深度 ${maxDepth}；${selectionLabel} ${bestName}，${bestEvaluation.source}准确率 ${pct(bestEvaluation.accuracy)}，宏 F1 ${number(bestEvaluation.macroF1, 3)}。`,
   };
 }
 
@@ -1723,7 +2176,7 @@ function projectionPointsForClustering(dataset, featureNames, standardizedRows, 
   const scores = pca.scores.map((score) => [score[0] ?? 0, score[1] ?? 0]);
   return {
     points: scores,
-    note: `聚类按全部 ${featureNames.length} 个标准化特征计算；散点图以 PCA 前两个主成分展示，仅用于观察，不参与距离计算。`,
+    note: `聚类按全部 ${featureNames.length} 个${standardize ? "标准化" : "原始尺度"}特征计算；散点图以 PCA 前两个主成分展示，仅用于观察，不参与距离计算。`,
   };
 }
 
@@ -1765,24 +2218,157 @@ async function runClusterExperiment(experiment) {
   });
   const clusterCount = (result) => new Set((result.assignments || []).filter((value) => Number(value) >= 0)).size;
   const noiseCount = (result) => (result.assignments || []).filter((value) => Number(value) < 0).length;
+  const finiteNumbers = (values) => (Array.isArray(values) ? values : [])
+    .filter((value) => value != null && Number.isFinite(Number(value)))
+    .map(Number);
   const silhouetteAvg = (result) => {
-    if (Array.isArray(result.silhouette)) return result.silhouette.length ? result.silhouette.reduce((sum, value) => sum + Number(value || 0), 0) / result.silhouette.length : null;
-    return result.silhouette?.average ?? result.silhouette?.mean ?? (typeof result.silhouette === "number" ? result.silhouette : null);
+    // The aggregate returned by the algorithm layer is authoritative. It is
+    // null when fewer than two effective clusters exist; deriving a value from
+    // a partial profile would incorrectly turn "not applicable" into a score.
+    if (result && Object.prototype.hasOwnProperty.call(result, "silhouette")) {
+      const aggregate = result.silhouette;
+      if (aggregate == null) return null;
+      if (typeof aggregate === "number") {
+        return Number.isFinite(aggregate) ? aggregate : null;
+      }
+      const nested = aggregate.average ?? aggregate.mean;
+      if (nested == null) return null;
+      return Number.isFinite(Number(nested)) ? Number(nested) : null;
+    }
+    if (Array.isArray(result?.silhouetteProfile)) {
+      const values = finiteNumbers(result.silhouetteProfile);
+      return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    }
+    if (Array.isArray(result?.silhouette)) {
+      const values = finiteNumbers(result.silhouette);
+      return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+    }
+    const value = typeof result?.silhouette === "number"
+      ? result.silhouette
+      : result?.silhouette?.average ?? result?.silhouette?.mean ?? null;
+    return value != null && Number.isFinite(Number(value)) ? Number(value) : null;
   };
+  const clusterSizeSummary = (result) => {
+    const counts = new Map();
+    (result.assignments || []).forEach((label) => {
+      if (Number(label) >= 0) counts.set(Number(label), (counts.get(Number(label)) || 0) + 1);
+    });
+    return [...counts.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([cluster, size]) => ({ cluster, size }));
+  };
+  const kmedoidsSizes = clusterSizeSummary(kmedoids);
+  const kmedoidsSizeText = kmedoidsSizes.length
+    ? kmedoidsSizes.map(({ cluster, size }) => `簇 ${cluster + 1} 有 ${size} 个样本`).join("，")
+    : "当前没有形成有效簇";
+  const kmedoidsSizeRange = kmedoidsSizes.length
+    ? `最小 ${Math.min(...kmedoidsSizes.map((item) => item.size))}，最大 ${Math.max(...kmedoidsSizes.map((item) => item.size))}`
+    : "无可用簇规模";
+  const kmedoidsClusterCount = clusterCount(kmedoids);
+  const kmedoidsSilhouette = silhouetteAvg(kmedoids);
+  const silhouetteMeaning = kmedoidsClusterCount >= 2 && kmedoidsSilhouette != null
+    ? `平均轮廓系数为 ${number(kmedoidsSilhouette, 3)}。系数越接近 1，样本通常越贴近本簇、远离邻簇；接近 0 表示簇边界重叠，负值样本应回到散点图检查归属。`
+    : kmedoidsClusterCount < 2
+      ? "当前只有一个有效簇，轮廓系数不适用；不能把缺失值当作 0，也不能据此比较簇结构。"
+      : "有效轮廓值不足，轮廓系数不适用；不能把缺失值当作 0，也不能据此比较簇结构。";
+  const sizeMeaning = kmedoidsSizes.length
+    ? `${kmedoidsSizeText}（${kmedoidsSizeRange}）。${kmedoidsClusterCount >= 2 && kmedoidsSilhouette != null
+      ? `本次平均轮廓系数为 ${number(kmedoidsSilhouette, 3)}；簇规模接近并不能单独证明成员相似，应结合散点图和样本轮廓。`
+      : "当前轮廓系数不适用；簇规模只能说明各组的样本数，不能证明聚类质量。"}`
+    : "当前参数下没有形成有效簇，需检查特征、样本量或 K 与样本量的关系。";
+  const kmedoidsIntraMeanDistance = (clusterLabel) => {
+    const members = (kmedoids.assignments || [])
+      .map((label, index) => (Number(label) === Number(clusterLabel) ? index : -1))
+      .filter((index) => index >= 0);
+    if (members.length < 2) return null;
+    const rows = kmedoids.standardizedRows || [];
+    const distance = (a, b) => Math.sqrt(rows[a].reduce((sum, value, featureIndex) =>
+      sum + (Number(value) - Number(rows[b][featureIndex])) ** 2, 0));
+    const perMember = members.map((member) =>
+      members
+        .filter((other) => other !== member)
+        .reduce((sum, other) => sum + distance(member, other), 0)
+        / (members.length - 1));
+    return perMember.reduce((sum, value) => sum + value, 0) / perMember.length;
+  };
+  const kmedoidsProfileRows = kmedoidsSizes.map(({ cluster, size }) => {
+    const medoidRowIndex = kmedoids.medoids?.[cluster];
+    const profileValues = (kmedoids.assignments || [])
+      .map((label, index) => {
+        if (Number(label) !== cluster) return null;
+        const value = kmedoids.silhouetteProfile?.[index];
+        return value != null && Number.isFinite(Number(value)) ? Number(value) : null;
+      })
+      .filter((value) => value != null);
+    const avgSilhouette = profileValues.length
+      ? profileValues.reduce((sum, value) => sum + value, 0) / profileValues.length
+      : null;
+    return {
+      cluster: `簇 ${cluster + 1}`,
+      size,
+      silhouette: avgSilhouette == null ? "—" : number(avgSilhouette, 3),
+      medoid: sharedLabels[medoidRowIndex] ?? "—",
+      intraDistance: number(kmedoidsIntraMeanDistance(cluster), 3),
+    };
+  });
+  const dbscanRoleCounts = [
+    {
+      role: "核心点",
+      count: dbscan.corePointIndices?.length ?? 0,
+      meaning: "在 eps 邻域内至少有 minPts 个样本，是扩张簇的核心。",
+    },
+    {
+      role: "边界点",
+      count: dbscan.borderPointIndices?.length ?? 0,
+      meaning: "自身邻域不够密，但落在某个核心点的邻域内，因此归入其簇。",
+    },
+    {
+      role: "噪声点",
+      count: dbscan.noiseIndices?.length ?? noiseCount(dbscan),
+      meaning: "未被任何密度连通区域吸收，保留为噪声而不强行分配。",
+    },
+  ].map((row) => ({
+    ...row,
+    ratio: pct(row.count / Math.max(1, retainedRows.length)),
+  }));
+  const campusLifeRows = [];
+  if (dataset.columns.some((column) => column.name === "campus_life_type")) {
+    const clusterLabels = [...new Set((kmedoids.assignments || []).filter((value) => Number(value) >= 0))]
+      .sort((a, b) => a - b);
+    const crossTab = new Map();
+    retainedRows.forEach((row, index) => {
+      const lifeType = row.campus_life_type;
+      if (lifeType == null || lifeType === "") return;
+      if (!crossTab.has(lifeType)) crossTab.set(lifeType, new Map());
+      const counts = crossTab.get(lifeType);
+      const cluster = Number(kmedoids.assignments?.[index]);
+      if (cluster >= 0) counts.set(cluster, (counts.get(cluster) || 0) + 1);
+    });
+    [...crossTab.entries()].forEach(([lifeType, counts]) => {
+      const row = {
+        lifeType,
+        total: [...counts.values()].reduce((sum, value) => sum + value, 0),
+      };
+      clusterLabels.forEach((cluster) => {
+        row[`cluster${cluster}`] = counts.get(cluster) || 0;
+      });
+      campusLifeRows.push(row);
+    });
+  }
   const descriptors = [
     {
       id: `${experiment}-kmedoids-scatter`,
       title: "K-medoids 聚类结果",
       option: charts.clusterScatterOption(kmedoids, projection.points),
-      reading: "颜色区分 K-medoids 簇，菱形/不同形状帮助识别轮廓。中心点是真实样本，图中坐标只用于二维观察。",
-      meaning: `K=${k} 时共发现 ${clusterCount(kmedoids)} 个簇，平均轮廓系数 ${number(silhouetteAvg(kmedoids), 3)}；${projection.note}`,
+      reading: "颜色与圆形、圆角矩形、三角形区分 K-medoids 簇；图中未单独标记 Medoid，二维坐标仅用于观察投影后的簇间关系。",
+      meaning: `K=${k} 时共发现 ${clusterCount(kmedoids)} 个簇，平均轮廓系数 ${silhouetteAvg(kmedoids) == null ? "不适用" : number(silhouetteAvg(kmedoids), 3)}；${projection.note}`,
     },
     {
       id: `${experiment}-hierarchical-scatter`,
       title: "层次聚类结果",
       option: charts.clusterScatterOption(hierarchical, projection.points),
       reading: "把层次树在指定簇数处切开后得到的样本分组。与 K-medoids 对比可以观察不同距离假定是否一致。",
-      meaning: `${method} 连接、K=${k} 时有 ${clusterCount(hierarchical)} 个簇，平均轮廓系数 ${number(silhouetteAvg(hierarchical), 3)}。`,
+      meaning: `${method} 连接、K=${k} 时有 ${clusterCount(hierarchical)} 个簇，平均轮廓系数 ${silhouetteAvg(hierarchical) == null ? "不适用" : number(silhouetteAvg(hierarchical), 3)}。`,
     },
     {
       id: `${experiment}-dbscan-scatter`,
@@ -1797,14 +2383,14 @@ async function runClusterExperiment(experiment) {
       title: "K-medoids 样本轮廓系数",
       option: charts.clusterSilhouetteOption(kmedoids),
       reading: "逐个样本比较簇内距离与最近邻簇距离。接近 1 表示归属清晰，接近 0 位于边界，负值可能被分到不合适的簇。",
-      meaning: `平均轮廓系数为 ${number(silhouetteAvg(kmedoids), 3)}；它只在至少有两个簇时具有解释意义，且负值样本值得检查。`,
+      meaning: silhouetteMeaning,
     },
     {
       id: `${experiment}-sizes`,
-      title: "三种算法的簇规模对照（K-medoids）",
+      title: "K-medoids 各簇规模",
       option: charts.clusterSizeOption(kmedoids),
       reading: "柱形展示各簇样本数，用于发现极小簇、空簇或被忽略的边界结构。",
-      meaning: "规模较均衡但轮廓分数低，说明簇虽然数量接近，成员之间却未必相近；有小簇时要结合散点判断是否是极端点。",
+      meaning: sizeMeaning,
     },
     {
       id: `${experiment}-dendrogram`,
@@ -1851,46 +2437,97 @@ async function runClusterExperiment(experiment) {
     });
   }
   const comparisonRows = [
-    { algorithm: "K-medoids", clusters: clusterCount(kmedoids), noise: "0", silhouette: number(silhouetteAvg(kmedoids), 3), parameter: `K=${k}` },
-    { algorithm: "层次聚类", clusters: clusterCount(hierarchical), noise: "0", silhouette: number(silhouetteAvg(hierarchical), 3), parameter: `K=${k} · ${method}` },
-    { algorithm: "DBSCAN", clusters: clusterCount(dbscan), noise: noiseCount(dbscan), silhouette: number(silhouetteAvg(dbscan), 3), parameter: `ε=${number(eps, 3)} · MinPts=${minPts}` },
+    { algorithm: "K-medoids", clusters: clusterCount(kmedoids), noise: 0, silhouette: kmedoidsSilhouette == null ? "—" : number(kmedoidsSilhouette, 3), parameter: `K=${k}` },
+    { algorithm: "层次聚类", clusters: clusterCount(hierarchical), noise: 0, silhouette: silhouetteAvg(hierarchical) == null ? "—" : number(silhouetteAvg(hierarchical), 3), parameter: `K=${k} · ${method}` },
+    { algorithm: "DBSCAN", clusters: clusterCount(dbscan), noise: noiseCount(dbscan), silhouette: silhouetteAvg(dbscan) == null ? "—" : number(silhouetteAvg(dbscan), 3), parameter: `ε=${number(eps, 3)} · MinPts=${minPts}` },
   ];
-  const tables = `
-    <div class="table-card mt-16">
-      <div class="chart-head">
-        <div>
-          <span class="chart-index">CLUSTER COMPARISON</span>
-          <h4>三种聚类算法的结果对照</h4>
-        </div>
-      </div>
-      ${tableHtml(
-        [
-          { key: "algorithm", label: "算法" },
-          { key: "clusters", label: "非噪声簇数" },
-          { key: "noise", label: "噪声点" },
-          { key: "silhouette", label: "平均轮廓" },
-          { key: "parameter", label: "关键参数" },
-        ],
-        comparisonRows,
-        new Set(["clusters", "noise", "silhouette"]),
-      )}
-      <p class="result-caption">轮廓系数仅对有至少两个非噪声簇的结果有意义；DBSCAN 噪声点不参与普通簇质量解释。</p>
-    </div>
-  `;
-  const bestSilhouette = [kmedoids, hierarchical].sort((a, b) => (silhouetteAvg(b) ?? -9) - (silhouetteAvg(a) ?? -9))[0];
+  const tableData = [
+    {
+      title: "K-medoids 簇画像",
+      caption: `簇内平均距离在本轮${standardize ? "标准化后" : "原始"}空间中按欧氏距离计算。Medoid 是实际样本而非人工均值；平均轮廓为该簇成员的样本轮廓均值。`,
+      columns: [
+        { key: "cluster", label: "簇" },
+        { key: "size", label: "样本数", align: "right" },
+        { key: "silhouette", label: "平均轮廓", align: "right" },
+        { key: "medoid", label: "Medoid 样本" },
+        { key: "intraDistance", label: "簇内平均距离", align: "right" },
+      ],
+      rows: kmedoidsProfileRows,
+    },
+    {
+      title: "DBSCAN 点角色分布",
+      caption: `eps=${number(eps, 3)}、minPts=${minPts}、${standardize ? "标准化" : "原始"}尺度下，各角色由密度定义决定。核心点 + 边界点 + 噪声点等于参与聚类的有效样本数。`,
+      columns: [
+        { key: "role", label: "角色" },
+        { key: "count", label: "样本数", align: "right" },
+        { key: "ratio", label: "占有效样本", align: "right" },
+        { key: "meaning", label: "判定含义" },
+      ],
+      rows: dbscanRoleCounts,
+    },
+    {
+      title: "三种聚类算法的结果对照",
+      caption: "轮廓系数仅对有至少两个非噪声簇的结果有意义，不适用时标为“—”，不会当作 0。DBSCAN 噪声点不参与普通簇的轮廓解释；三个算法的簇编号没有天然对应关系。",
+      columns: [
+        { key: "algorithm", label: "算法" },
+        { key: "clusters", label: "非噪声簇数", align: "right" },
+        { key: "noise", label: "噪声点", align: "right" },
+        { key: "silhouette", label: "平均轮廓", align: "right" },
+        { key: "parameter", label: "关键参数" },
+      ],
+      rows: comparisonRows,
+    },
+  ];
+  if (campusLifeRows.length) {
+    const clusterLabels = [...new Set((kmedoids.assignments || []).filter((value) => Number(value) >= 0))]
+      .sort((a, b) => a - b);
+    tableData.push({
+      title: "参考生活类型 × K-medoids 簇交叉表",
+      caption: "campus_life_type 是合成数据生成时保留的参考标签，未参与聚类，只用于核对簇成员是否与参考类型一致。交叉表不能替代轮廓系数或外部业务评估。",
+      columns: [
+        { key: "lifeType", label: "参考生活类型" },
+        ...clusterLabels.map((cluster) => ({
+          key: `cluster${cluster}`,
+          label: `簇 ${cluster + 1}`,
+          align: "right",
+        })),
+        { key: "total", label: "合计", align: "right" },
+      ],
+      rows: campusLifeRows,
+    });
+  }
+  const rankedSilhouettes = [kmedoids, hierarchical]
+    .map((result, index) => ({ result, value: silhouetteAvg(result), name: index === 0 ? "K-medoids" : "层次聚类" }))
+    .filter((item) => clusterCount(item.result) >= 2 && item.value != null)
+    .sort((a, b) => b.value - a.value);
+  const silhouetteGap = rankedSilhouettes.length === 2
+    ? rankedSilhouettes[0].value - rankedSilhouettes[1].value
+    : null;
+  const silhouetteLeader = rankedSilhouettes.length === 0
+    ? "两者平均轮廓均不适用"
+    : rankedSilhouettes.length === 1
+      ? `仅${rankedSilhouettes[0].name}可计算`
+      : Math.abs(silhouetteGap) < 1e-9
+        ? "两者平均轮廓相同"
+        : `${rankedSilhouettes[0].name}的平均轮廓较高`;
+  const silhouetteLeaderDetail = rankedSilhouettes.length
+    ? `K-medoids ${number(silhouetteAvg(kmedoids), 3)} · 层次聚类 ${number(silhouetteAvg(hierarchical), 3)}`
+    : "两者平均轮廓均不适用";
   const summary = comparisonRows.map((row) => `${row.algorithm} 得到 ${row.clusters} 个簇`).join("，") +
     `。DBSCAN 额外识别出 ${noiseCount(dbscan)} 个噪声点，占总样本 ${pct(noiseCount(dbscan) / retainedRows.length)}。不同算法假定不同，因此簇编号彼此没有对应关系。`;
   return {
     metrics: [
       { label: "有效样本 / 特征", value: `${retainedRows.length} / ${featureNames.length}`, detail: standardize ? "已标准化" : "原始尺度" },
-      { label: "K-medoids", value: `${clusterCount(kmedoids)} 簇`, detail: `轮廓 ${number(silhouetteAvg(kmedoids), 3)}` },
+      { label: "K-medoids", value: `${clusterCount(kmedoids)} 簇`, detail: `轮廓 ${kmedoidsSilhouette == null ? "不适用" : number(kmedoidsSilhouette, 3)}` },
       { label: "DBSCAN 噪声", value: `${noiseCount(dbscan)} 个`, detail: `${pct(noiseCount(dbscan) / retainedRows.length)} · eps ${number(eps, 3)}` },
-      { label: "较清晰结构", value: bestSilhouette === kmedoids ? "K-medoids" : "层次聚类", detail: `轮廓 ${number(silhouetteAvg(bestSilhouette), 3)}` },
+      { label: "K-medoids / 层次聚类轮廓", value: silhouetteLeader, detail: silhouetteLeaderDetail },
     ],
     summaryTitle: "三种算法看到的结构是否一致",
     summary,
     bullets: [
-      `K-medoids 用真实样本作中心，K=${k} 时平均轮廓系数为 ${number(silhouetteAvg(kmedoids), 3)}。`,
+      kmedoidsSilhouette == null
+        ? `K-medoids 用真实样本作中心，K=${k} 时${kmedoidsClusterCount < 2 ? "只有一个有效簇" : "有效轮廓值不足"}，轮廓系数不适用。`
+        : `K-medoids 用真实样本作中心，K=${k} 时平均轮廓系数为 ${number(kmedoidsSilhouette, 3)}。`,
       `层次聚类采用 ${method} 连接，给出可追溯的多尺度合并过程。`,
       `DBSCAN 以 eps=${number(eps, 3)} 与 minPts=${minPts} 划分高密度区域，并将 ${noiseCount(dbscan)} 个点保留为噪声。`,
     ],
@@ -1900,8 +2537,8 @@ async function runClusterExperiment(experiment) {
       "如果 DBSCAN 几乎把所有点判为噪声，可适当增大 eps 或增大 minPts 后重新比较。",
     ],
     charts: descriptors,
-    tables,
-    contextSummary: `聚类实验：${retainedRows.length} 个样本，${featureNames.length} 个特征；K-medoids K=${k}，轮廓 ${number(silhouetteAvg(kmedoids), 3)}；DBSCAN eps=${number(eps, 3)}、minPts=${minPts}，发现 ${clusterCount(dbscan)} 簇与 ${noiseCount(dbscan)} 个噪声点。`,
+    tableData,
+    contextSummary: `聚类实验：${retainedRows.length} 个样本，${featureNames.length} 个特征；K-medoids K=${k}，轮廓 ${kmedoidsSilhouette == null ? "不适用" : number(kmedoidsSilhouette, 3)}；DBSCAN eps=${number(eps, 3)}、minPts=${minPts}，发现 ${clusterCount(dbscan)} 簇与 ${noiseCount(dbscan)} 个噪声点。`,
   };
 }
 

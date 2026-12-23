@@ -190,12 +190,16 @@ export function explainGowerPair(rows, features, leftIndex, rightIndex) {
     ...term,
     contribution: totalWeight > EPSILON ? term.weightUsed * term.difference / totalWeight : 0
   }));
-  const distance = terms.reduce((sum, term) => sum + term.contribution, 0);
+  const comparable = totalWeight > EPSILON;
+  const distance = comparable
+    ? terms.reduce((sum, term) => sum + term.contribution, 0)
+    : null;
   return {
     leftIndex,
     rightIndex,
     distance,
-    similarity: 1 - distance,
+    similarity: comparable ? 1 - distance : null,
+    comparable,
     totalWeight,
     terms
   };
@@ -231,6 +235,13 @@ export function computeGower(rows, features) {
         usedWeight += term.weightUsed;
       }
       const distance = usedWeight > EPSILON ? weightedDifference / usedWeight : 0;
+      if (usedWeight <= EPSILON) {
+        matrix[i][j] = null;
+        matrix[j][i] = null;
+        similarity[i][j] = null;
+        similarity[j][i] = null;
+        continue;
+      }
       matrix[i][j] = distance;
       matrix[j][i] = distance;
       similarity[i][j] = 1 - distance;
@@ -240,10 +251,11 @@ export function computeGower(rows, features) {
   }
 
   const nearest = matrix.map((row, index) => {
-    let bestIndex = -1;
+    let bestIndex = null;
     let bestDistance = Infinity;
     for (let j = 0; j < n; j += 1) {
       if (j === index) continue;
+      if (row[j] == null || !Number.isFinite(Number(row[j]))) continue;
       if (row[j] < bestDistance - EPSILON) {
         bestDistance = row[j];
         bestIndex = j;
@@ -252,8 +264,8 @@ export function computeGower(rows, features) {
     return {
       index,
       nearestIndex: bestIndex,
-      distance: bestIndex === -1 ? null : bestDistance,
-      similarity: bestIndex === -1 ? null : 1 - bestDistance
+      distance: bestIndex === null ? null : bestDistance,
+      similarity: bestIndex === null ? null : 1 - bestDistance
     };
   });
 
@@ -460,7 +472,8 @@ export function runPCA(rows, features, options = {}) {
     means,
     stds,
     covariance,
-    correlationMatrix
+    correlationMatrix,
+    totalVariance
   };
 }
 
@@ -993,13 +1006,13 @@ export function runDecisionTree(rows, features, target, options = {}) {
   const rawImportance = Object.create(null);
   accumulateFeatureImportance(tree, rawImportance);
   const totalImportance = Object.values(rawImportance).reduce((sum, value) => sum + value, 0);
-  const featureImportance = orderedFeatures.map((feature) => ({
-    feature: feature.name,
-    raw: rawImportance[feature.name] || 0,
-    importance: totalImportance > EPSILON
-      ? (rawImportance[feature.name] || 0) / totalImportance
-      : 0
-  })).sort((a, b) => b.importance - a.importance);
+  const featureImportance = totalImportance > EPSILON
+    ? orderedFeatures.map((feature) => ({
+      feature: feature.name,
+      raw: rawImportance[feature.name] || 0,
+      importance: (rawImportance[feature.name] || 0) / totalImportance
+    })).sort((a, b) => b.importance - a.importance)
+    : [];
   return {
     algorithm,
     tree,
@@ -1209,7 +1222,7 @@ function silhouetteProfile(distanceMatrix, assignments) {
   if (distinctClusters.size < 2 || validIndices.length < 2) {
     return {
       average: null,
-      values: assignments.map((label) => (label >= 0 ? 0 : null))
+      values: assignments.map(() => null)
     };
   }
   const byCluster = new Map();

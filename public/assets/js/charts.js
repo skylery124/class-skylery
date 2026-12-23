@@ -40,6 +40,12 @@ function finite(value, fallback = 0) {
   return Number.isFinite(number) ? number : fallback;
 }
 
+function numericOrNull(value) {
+  if (value == null || value === "") return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
 function percent(value) {
   const number = finite(value);
   return number <= 1.000001 && number >= -1.000001 ? number * 100 : number;
@@ -120,9 +126,30 @@ function baseOption(title, subtitle = "") {
   };
 }
 
+function emptyStateGraphic(message) {
+  return [{
+    type: "text",
+    left: "center",
+    top: "middle",
+    silent: true,
+    style: {
+      text: message,
+      fill: THEME.muted,
+      fontFamily: FONT_FAMILY,
+      fontSize: 13,
+      fontWeight: 500,
+      textAlign: "center",
+      lineHeight: 20,
+    },
+  }];
+}
+
 function formatMatrixValue(mode, value) {
   const label = mode === "similarity" ? "相似度" : "距离";
-  return `${label} ${round(value, 4)}`;
+  const numeric = numericOrNull(value);
+  return numeric == null
+    ? "不可比较（两个样本没有共同的有效字段）"
+    : `${label} ${round(numeric, 4)}`;
 }
 
 export function gowerHeatmapOption(result, mode = "distance") {
@@ -131,9 +158,11 @@ export function gowerHeatmapOption(result, mode = "distance") {
   const data = [];
   matrix.forEach((row, y) => {
     row.forEach((value, x) => {
+      const numeric = numericOrNull(value);
       data.push({
-        value: [x, y, round(value, 4)],
+        value: [x, y, numeric == null ? null : round(numeric, 4)],
         pair: `${names[x]} ↔ ${names[y]}`,
+        itemStyle: numeric == null ? { color: "#ddd8ce" } : undefined,
       });
     });
   });
@@ -141,7 +170,9 @@ export function gowerHeatmapOption(result, mode = "distance") {
   return {
     ...baseOption(
       isSimilarity ? "Gower 相似矩阵" : "Gower 相异度矩阵",
-      isSimilarity ? "由 1 − 距离得到，颜色越深越相似" : "对角线为 0，颜色越深表示差异越大",
+      isSimilarity
+        ? "由 1 − 距离得到，颜色越深越相似；灰色表示没有共同有效字段"
+        : "对角线为 0，颜色越深表示差异越大；灰色表示没有共同有效字段",
     ),
     grid: { left: 88, right: 72, top: 62, bottom: 74 },
     tooltip: {
@@ -183,17 +214,35 @@ export function gowerNearestOption(result, features = []) {
   const names = result?.labels || result?.sampleNames || [];
   const nearest = result?.nearest || [];
   const ordered = nearest
-    .map((item, index) => ({
-      source: names[index] || `样本 ${index + 1}`,
-      target: names[item.nearestIndex ?? item.targetIndex ?? item.sampleIndex ?? item.index]
-        || `样本 ${finite(item.nearestIndex ?? item.targetIndex ?? item.sampleIndex ?? item.index) + 1}`,
-      distance: finite(item.distance),
-      similarity: finite(item.similarity ?? 1 - item.distance),
-    }))
+    .map((item, index) => ({ item, index }))
+    .filter(({ item }) => item && numericOrNull(item.distance) != null)
+    .map(({ item, index }) => {
+      const targetIndex = numericOrNull(
+        item.nearestIndex ?? item.targetIndex ?? item.sampleIndex ?? item.index,
+      );
+      const distance = numericOrNull(item.distance);
+      const similarity = numericOrNull(item.similarity ?? 1 - distance);
+      return {
+        source: names[index] || `样本 ${index + 1}`,
+        target: names[targetIndex]
+          || (targetIndex == null ? "无可用最近邻" : `样本 ${targetIndex + 1}`),
+        distance,
+        similarity,
+      };
+    })
     .sort((a, b) => a.distance - b.distance)
     .slice(0, 16);
+  const unavailable = ordered.length === 0;
   return {
-    ...baseOption("最相似样本排行", `共比较 ${finite(result?.n)} 个样本；最多展示距离最小的 16 组`),
+    ...baseOption(
+      "最相似样本排行",
+      unavailable
+        ? "没有可比较的样本对，可能是样本缺少共同有效字段"
+        : `共比较 ${finite(result?.n)} 个样本；最多展示距离最小的 16 组`,
+    ),
+    graphic: unavailable
+      ? emptyStateGraphic("当前没有可计算的最近邻距离")
+      : undefined,
     grid: { left: 76, right: 36, top: 68, bottom: 58 },
     tooltip: {
       ...tooltipBase("axis"),
@@ -205,7 +254,7 @@ export function gowerNearestOption(result, features = []) {
       },
     },
     xAxis: valueAxis("到最近邻的 Gower 距离", { min: 0 }),
-    yAxis: categoryAxis(ordered.map((item) => item.source), "", {
+    yAxis: categoryAxis(unavailable ? [] : ordered.map((item) => item.source), "", {
       inverse: true,
       axisLabel: { color: THEME.muted, fontSize: 10, width: 68, overflow: "truncate" },
     }),
@@ -268,26 +317,38 @@ export function gowerDistributionOption(result) {
     const matrix = result?.matrix || [];
     for (let row = 0; row < matrix.length; row += 1) {
       for (let col = row + 1; col < matrix[row].length; col += 1) {
-        values.push(finite(matrix[row][col]));
+        const distance = numericOrNull(matrix[row][col]);
+        if (distance != null) values.push(distance);
       }
     }
-    const binCount = Math.min(10, Math.max(4, Math.ceil(Math.sqrt(values.length || 16))));
-    const min = values.length ? Math.min(...values) : 0;
-    const max = values.length ? Math.max(...values) : 1;
-    const width = (max - min || 1) / binCount;
-    const bins = Array.from({ length: binCount }, (_, index) => ({
-      label: `${round(min + index * width, 2)}–${round(min + (index + 1) * width, 2)}`,
-      count: 0,
-    }));
-    values.forEach((value) => {
-      const bin = Math.min(binCount - 1, Math.floor((value - min) / width));
-      bins[bin].count += 1;
-    });
-    labels = bins.map((item) => item.label);
-    counts = bins.map((item) => item.count);
+    if (values.length) {
+      const binCount = Math.min(10, Math.max(4, Math.ceil(Math.sqrt(values.length))));
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const width = (max - min || 1) / binCount;
+      const bins = Array.from({ length: binCount }, (_, index) => ({
+        label: `${round(min + index * width, 2)}–${round(min + (index + 1) * width, 2)}`,
+        count: 0,
+      }));
+      values.forEach((value) => {
+        const bin = Math.min(binCount - 1, Math.floor((value - min) / width));
+        bins[bin].count += 1;
+      });
+      labels = bins.map((item) => item.label);
+      counts = bins.map((item) => item.count);
+    }
   }
+  const unavailable = counts.length === 0;
   return {
-    ...baseOption("样本对距离分布", "观察大多数样本对是接近还是远离，以及是否存在异常差异"),
+    ...baseOption(
+      "样本对距离分布",
+      unavailable
+        ? "没有可计算的有效样本对距离"
+        : "观察大多数样本对是接近还是远离，以及是否存在异常差异",
+    ),
+    graphic: unavailable
+      ? emptyStateGraphic("当前没有可计算的有效样本对距离")
+      : undefined,
     grid: { left: 56, right: 28, top: 68, bottom: 68 },
     tooltip: {
       ...tooltipBase("axis"),
@@ -740,15 +801,22 @@ export function treeOption(tree, label = "决策树") {
 
 export function treeCompareOption(compareResults = []) {
   const names = compareResults.map((item) => item.label || item.algorithm?.toUpperCase() || "模型");
-  const useLoo = compareResults.some((item) => item?.loo && !item.loo.skipped);
-  const accuracy = compareResults.map((item) => round(
-    percent(item?.loo && !item.loo.skipped ? item.loo.accuracy ?? 0 : item.accuracy ?? 0),
-    1,
-  ));
-  const macroF1 = compareResults.map((item) => round(
-    percent(item?.loo && !item.loo.skipped ? item.loo.macroF1 ?? 0 : item.macroF1 ?? 0),
-    1,
-  ));
+  const hasLoo = (item) => (
+    item?.loo
+    && !item.loo.skipped
+    && numericOrNull(item.loo.accuracy) != null
+    && numericOrNull(item.loo.macroF1) != null
+  );
+  const useLoo = compareResults.some(hasLoo);
+  const metric = (item, key) => {
+    const value = useLoo
+      ? (hasLoo(item) ? item.loo[key] : null)
+      : item?.[key];
+    const numeric = numericOrNull(value);
+    return numeric == null ? null : round(percent(numeric), 1);
+  };
+  const accuracy = compareResults.map((item) => metric(item, "accuracy"));
+  const macroF1 = compareResults.map((item) => metric(item, "macroF1"));
   const nodes = compareResults.map((item) => finite(item.nodeCount));
   return {
     ...baseOption(
@@ -764,8 +832,8 @@ export function treeCompareOption(compareResults = []) {
       valueAxis("节点数", { min: 0, minInterval: 1, splitLine: { show: false } }),
     ],
     series: [
-      { name: "留一准确率", type: "bar", barMaxWidth: 30, data: accuracy, itemStyle: { color: THEME.orange, borderRadius: [7, 7, 2, 2] } },
-      { name: "宏 F1", type: "bar", barMaxWidth: 30, data: macroF1, itemStyle: { color: THEME.teal, borderRadius: [7, 7, 2, 2] } },
+      { name: useLoo ? "留一准确率" : "训练准确率", type: "bar", barMaxWidth: 30, data: accuracy, itemStyle: { color: THEME.orange, borderRadius: [7, 7, 2, 2] } },
+      { name: useLoo ? "留一宏 F1" : "训练宏 F1", type: "bar", barMaxWidth: 30, data: macroF1, itemStyle: { color: THEME.teal, borderRadius: [7, 7, 2, 2] } },
       {
         name: "树节点数", type: "line", yAxisIndex: 1, data: nodes,
         smooth: false, symbol: "diamond", symbolSize: 9,
@@ -918,32 +986,99 @@ export function clusterScatterOption(result, projectionPoints = [], colorField =
 }
 
 function silhouetteValues(result) {
+  const assignments = result?.assignments || [];
+  const effectiveClusters = new Set(
+    assignments
+      .map((label) => numericOrNull(label))
+      .filter((label) => label != null && label >= 0),
+  ).size;
+  const hasAggregate = Boolean(result && Object.prototype.hasOwnProperty.call(result, "silhouette"));
+  const aggregateValue = result?.silhouette;
+  const aggregateNumber = numericOrNull(aggregateValue);
+  const aggregateObject = aggregateValue && typeof aggregateValue === "object" && !Array.isArray(aggregateValue)
+    ? aggregateValue
+    : null;
+  const aggregateObjectHasValue = aggregateObject
+    && ["average", "mean", "score"].some((key) => Object.prototype.hasOwnProperty.call(aggregateObject, key));
+  const aggregateObjectNumber = aggregateObjectHasValue
+    ? numericOrNull(aggregateObject.average ?? aggregateObject.mean ?? aggregateObject.score)
+    : null;
+
+  if (assignments.length > 0 && effectiveClusters < 2) {
+    return { values: [], average: null, unavailable: true };
+  }
+  if (hasAggregate && !Array.isArray(aggregateValue)) {
+    if (aggregateValue == null) {
+      return { values: [], average: null, unavailable: true };
+    }
+    if (typeof aggregateValue !== "object" && aggregateNumber == null) {
+      return { values: [], average: null, unavailable: true };
+    }
+    if (aggregateObject && aggregateObjectHasValue && aggregateObjectNumber == null) {
+      return { values: [], average: null, unavailable: true };
+    }
+  }
+
   if (Array.isArray(result?.silhouetteProfile)) {
+    const values = result.silhouetteProfile.map((value) => numericOrNull(value));
+    const valid = values.filter((value) => value != null);
+    const aggregateAverage = aggregateObject ? aggregateObjectNumber : aggregateNumber;
+    const derivedAverage = valid.length
+      ? valid.reduce((sum, value) => sum + value, 0) / valid.length
+      : null;
     return {
-      values: result.silhouetteProfile.map((value) => value == null ? null : finite(value)),
-      average: result?.silhouette == null ? null : finite(result.silhouette),
+      values,
+      average: aggregateAverage ?? derivedAverage,
+      unavailable: false,
     };
   }
   const silhouette = result?.silhouette;
-  if (Array.isArray(silhouette)) return { values: silhouette.map((value) => finite(value)), average: null };
-  if (silhouette && typeof silhouette === "object") {
-    const values = (silhouette.values || silhouette.perSample || silhouette.scores || []).map((value) => finite(value));
-    const average = silhouette.average ?? silhouette.mean ?? silhouette.score ?? (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
-    return { values, average };
+  if (Array.isArray(silhouette)) {
+    const values = silhouette.map((value) => numericOrNull(value));
+    const valid = values.filter((value) => value != null);
+    return {
+      values,
+      average: valid.length ? valid.reduce((sum, value) => sum + value, 0) / valid.length : null,
+      unavailable: valid.length === 0,
+    };
   }
-  return { values: [], average: silhouette == null ? null : finite(silhouette) };
+  if (silhouette && typeof silhouette === "object") {
+    const values = (silhouette.values || silhouette.perSample || silhouette.scores || [])
+      .map((value) => numericOrNull(value));
+    const valid = values.filter((value) => value != null);
+    const explicitAverage = aggregateObjectHasValue ? numericOrNull(aggregateObjectNumber) : null;
+    const derivedAverage = valid.length
+      ? valid.reduce((sum, value) => sum + value, 0) / valid.length
+      : null;
+    return {
+      values,
+      average: explicitAverage ?? derivedAverage,
+      unavailable: explicitAverage == null && !valid.length,
+    };
+  }
+  return {
+    values: [],
+    average: silhouette == null ? null : numericOrNull(silhouette),
+    unavailable: silhouette == null,
+  };
 }
 
 export function clusterSilhouetteOption(result) {
   const parsed = silhouetteValues(result);
   const assignments = result?.assignments || [];
-  const average = parsed.average ?? (parsed.values.length ? parsed.values.reduce((sum, value) => sum + value, 0) / parsed.values.length : 0);
-  const hasValues = parsed.values.length > 0;
+  const average = parsed.unavailable ? null : parsed.average;
+  const hasValues = !parsed.unavailable && parsed.values.some((value) => value != null);
+  const unavailable = average == null && !hasValues;
   return {
     ...baseOption(
       "轮廓系数检查",
-      `平均轮廓系数 ${round(average, 3)}；越接近 1，簇内越紧密且簇间越分离`,
+      unavailable
+        ? "当前结果不足两个有效簇或未产生可用轮廓，轮廓系数不适用"
+        : `平均轮廓系数 ${round(average, 3)}；越接近 1，簇内越紧密且簇间越分离`,
     ),
+    graphic: unavailable
+      ? emptyStateGraphic("有效簇不足两个或轮廓缺失\n轮廓系数不适用")
+      : undefined,
     grid: { left: 58, right: 28, top: 70, bottom: 48 },
     tooltip: {
       ...tooltipBase("axis"),
@@ -951,19 +1086,23 @@ export function clusterSilhouetteOption(result) {
         const item = items?.[0];
         if (!item) return "";
         const cluster = finite(assignments[item.dataIndex], -1);
-        return `<strong>样本 ${item.dataIndex + 1}</strong><br>${cluster < 0 ? "噪声点" : `簇 ${cluster + 1}`} · 轮廓系数 ${round(item.value, 3)}`;
+        const value = numericOrNull(item.value ?? item.data);
+        if (value == null) return "";
+        return `<strong>样本 ${item.dataIndex + 1}</strong><br>${cluster < 0 ? "噪声点" : `簇 ${cluster + 1}`} · 轮廓系数 ${round(value, 3)}`;
       },
     },
     xAxis: categoryAxis(
-      hasValues ? parsed.values.map((_, index) => index + 1) : ["平均轮廓系数"],
-      hasValues ? "样本序号" : "",
+      hasValues ? parsed.values.map((_, index) => index + 1) : unavailable ? [] : ["平均轮廓系数"],
+      hasValues ? "样本序号" : unavailable ? "" : "",
       hasValues ? { axisLabel: { show: false } } : {},
     ),
     yAxis: valueAxis("轮廓系数", { min: -1, max: 1 }),
     series: [{
       type: hasValues ? "line" : "bar",
-      data: hasValues ? parsed.values.map((value) => round(value, 4)) : [round(average, 4)],
-      showSymbol: !hasValues,
+      data: hasValues
+        ? parsed.values.map((value) => value == null ? null : round(value, 4))
+        : unavailable ? [] : [round(average, 4)],
+      showSymbol: !hasValues && !unavailable,
       symbol: "circle",
       symbolSize: 5,
       lineStyle: { color: THEME.teal, width: 2 },
@@ -974,7 +1113,7 @@ export function clusterSilhouetteOption(result) {
         },
         borderRadius: [7, 7, 0, 0],
       },
-      markLine: {
+      markLine: unavailable ? undefined : {
         silent: true,
         symbol: "none",
         lineStyle: { color: THEME.ink, type: "dashed", width: 1.5 },

@@ -64,6 +64,33 @@ test("Gower 对全缺失字段安全处理并拒绝无效字段", () => {
   );
 });
 
+test("Gower 将没有共同有效字段的样本对保留为不可比较", () => {
+  const rows = [
+    { x: "1", color: "red" },
+    { x: "", color: "" },
+    { x: "3", color: "blue" },
+  ];
+  const features = [
+    { name: "x", type: "numeric" },
+    { name: "color", type: "categorical" },
+  ];
+  const result = computeGower(rows, features);
+  assert.equal(result.matrix[0][1], null);
+  assert.equal(result.matrix[1][0], null);
+  assert.equal(result.similarity[0][1], null);
+  assert.equal(result.nearest[1].nearestIndex, null);
+  assert.equal(result.nearest[1].distance, null);
+  assert.equal(result.matrix[0][2] > 0, true);
+  const explanation = explainGowerPair(rows, features, 0, 1);
+  assert.equal(explanation.comparable, false);
+  assert.equal(explanation.distance, null);
+  assert.equal(explanation.similarity, null);
+  const colorTerm = explanation.terms.find((term) => term.feature === "color");
+  assert.equal(colorTerm.participated, false);
+  assert.equal(colorTerm.valueA, "red");
+  assert.equal(colorTerm.valueB, null);
+});
+
 test("PCA 标准化后的特征值、方差解释率与载荷保持一致", () => {
   const rows = [
     { x1: 1, x2: 2 },
@@ -97,6 +124,16 @@ test("PCA 会剔除含缺失值的样本并报告数量", () => {
   assert.equal(result.n, 3);
   assert.equal(result.dropped, 1);
   assert.deepEqual(result.rowIndices, [0, 2, 3]);
+});
+
+test("PCA 对所有常量列报告零总方差而不是有效降维", () => {
+  const result = runPCA(
+    [{ a: 1, b: 5 }, { a: 1, b: 5 }, { a: 1, b: 5 }],
+    [{ name: "a", type: "numeric" }, { name: "b", type: "numeric" }]
+  );
+  assert.ok(result.totalVariance <= 1e-12);
+  assert.deepEqual(result.explained, [0, 0]);
+  assert.deepEqual(result.cumulative, [0, 0]);
 });
 
 test("DTW 允许序列伸缩并返回连续弯曲路径", () => {
@@ -195,6 +232,25 @@ test("决策树拒绝单类别目标和缺失目标", () => {
   );
 });
 
+test("纯叶决策树不把零重要性字段报告为依赖特征", () => {
+  const rows = [
+    { x: 1, label: "A" },
+    { x: 1, label: "B" },
+  ];
+  for (const algorithm of ["id3", "c45", "cart"]) {
+    const result = runDecisionTree(
+      rows,
+      [{ name: "x", type: "numeric" }],
+      "label",
+      { algorithm }
+    );
+    assert.equal(result.tree.leaf, true);
+    assert.deepEqual(result.featureImportance, []);
+    assert.equal(result.nodeCount, 1);
+    assert.equal(result.leafCount, 1);
+  }
+});
+
 test("K-medoids 在分离簇上确定地识别簇与 medoid", () => {
   const rows = [
     { x: -2.1, y: -2 },
@@ -219,6 +275,27 @@ test("K-medoids 在分离簇上确定地识别簇与 medoid", () => {
   assert.deepEqual(search.map((item) => item.k), [2, 3, 4]);
   const repeat = runKMedoids(rows, features, { k: 2 });
   assert.deepEqual(result.assignments, repeat.assignments);
+});
+
+test("只有一个有效簇时轮廓系数和逐样本轮廓均不适用", () => {
+  const rows = [
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+    { x: 1, y: 1 },
+  ];
+  const features = [
+    { name: "x", type: "numeric" },
+    { name: "y", type: "numeric" },
+  ];
+  const kmedoids = runKMedoids(rows, features, { k: 2 });
+  assert.equal(new Set(kmedoids.assignments).size, 1);
+  assert.equal(kmedoids.silhouette, null);
+  assert.deepEqual(kmedoids.silhouetteProfile, [null, null, null, null]);
+  const dbscan = runDBSCAN(rows, features, { eps: 0.5, minPts: 2 });
+  assert.equal(new Set(dbscan.assignments.filter((label) => label >= 0)).size, 1);
+  assert.equal(dbscan.silhouette, null);
+  assert.deepEqual(dbscan.silhouetteProfile, [null, null, null, null]);
 });
 
 test("层次聚类支持 Ward 与多种连接并生成可渲染树", () => {

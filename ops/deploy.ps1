@@ -46,6 +46,10 @@ try {
     Assert-NativeSuccess "JavaScript syntax check (algorithms.js)"
     node --check public/assets/js/charts.js
     Assert-NativeSuccess "JavaScript syntax check (charts.js)"
+    node --check public/assets/js/teaching.js
+    Assert-NativeSuccess "JavaScript syntax check (teaching.js)"
+    node --check public/assets/js/report-format.js
+    Assert-NativeSuccess "JavaScript syntax check (report-format.js)"
     node --check public/assets/js/samples.js
     Assert-NativeSuccess "JavaScript syntax check (samples.js)"
     node --check public/assets/js/dtw-config.js
