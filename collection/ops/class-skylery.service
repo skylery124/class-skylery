@@ -1,0 +1,35 @@
+[Unit]
+Description=Class Skylery submission inbox
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=classbox
+Group=classbox
+UMask=0077
+ReadWritePaths=/var/lib/class-skylery-box
+Environment=CLASS_DATA=/var/lib/class-skylery-box
+WorkingDirectory=/opt/class-skylery/current
+Environment=PYTHONDONTWRITEBYTECODE=1
+EnvironmentFile=/etc/class-skylery/box.env
+ExecStart=/usr/bin/python3 /opt/class-skylery/current/server.py --host 127.0.0.1 --port 18770
+Restart=always
+RestartSec=3
+TimeoutStopSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+PrivateDevices=true
+RestrictAddressFamilies=AF_INET AF_INET6
+RestrictRealtime=true
+LockPersonality=true
+MemoryMax=256M
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target
