@@ -24,18 +24,28 @@
 <strong id="filename">点击选择文件，或拖放到这里</strong>
 <span id="hint">单个文件不超过 100 MB，多文件请打包为 ZIP</span></span></label>
 <label>备注 <span>选填</span><textarea id="note" rows="3" maxlength="1000" placeholder="可填写运行环境、启动命令或其他说明"></textarea></label>
-<p class="tip">请检查代码中是否包含密钥或私人文件，确认移除后再提交。</p>
+<p class="tip">教师可手动将提取的源码交给 DeepSeek 辅助评分。请先移除代码中的姓名、学号、密钥和私人数据。</p>
 <progress hidden max="100" value="0"></progress><p role="status" id="message"></p>
 <button class="primary">提交代码　↑</button>
 </form>
 <article hidden id="success"><small>RECEIVED</small><h2>提交成功</h2><p id="receipt"></p><button id="again">返回提交页</button></article>
 </section>
 <section hidden id="panel">
-<small>COURSE  /  INBOX</small><h1>提交管理</h1>
-<div class="tools"><input id="filter" type="search" placeholder="搜索组号、成员、文件名" aria-label="搜索提交"><button id="refresh">刷新</button><button id="logout">退出登录</button></div>
+<small>COURSE  /  REVIEW</small><div class="bar"><h1>小组作业管理</h1><button id="refresh">刷新</button><button id="logout">退出登录</button></div>
+<div id="metrics"></div>
+<div class="bar">
+<input id="filter" type="search" placeholder="搜索组号、成员、文件名" aria-label="搜索提交">
+<select id="scope" aria-label="版本范围"><option value="latest">每组最新版</option><option value="all">全部版本</option><option value="archived">已归档</option></select>
+<select id="state" aria-label="评分状态"><option value="">所有状态</option><option value="todo">待 AI 评分</option><option value="ai">AI 已评</option><option value="manual">教师已定分</option><option value="star">已标星</option></select>
+<select id="sort" aria-label="排序"><option value="time">最近提交</option><option value="group">组号升序</option><option value="score">分数降序</option></select>
+</div>
+<div class="bar batch"><button id="selectAll">全选当前</button><button id="gradeMany">批量 AI 评分</button><button id="archiveMany">批量归档</button><button id="export">导出 CSV</button></div>
+<p id="job" role="status"></p><button id="stop" hidden>停止后续评分</button>
 <p id="summary" role="status"></p><div id="records"></div>
 </section>
 </main>
 <dialog><form id="login"><h2>管理后台</h2><label>后台密钥<input type="password" id="key" required autocomplete="current-password" maxlength="64" autofocus></label>
 <p id="error" role="alert"></p><div class="tools"><button type="button" id="cancel">取消</button><button class="primary">进入后台</button></div></form></dialog>
+<dialog id="review"><form id="reviewForm"><h2 id="reviewTitle"></h2><div id="reviewBody"></div><p id="reviewError" role="alert"></p>
+<div class="tools"><button type="button" id="closeReview">关闭</button><button class="primary" id="confirmReview">确认</button></div></form></dialog>
 </body></html>

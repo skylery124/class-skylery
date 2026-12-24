@@ -79,22 +79,191 @@ function text(tag, content) {
   el.textContent = content;
   return el;
 }
+const selected = new Set();
+let visible = [], operation = null, running = false, stop = false, epoch = 0;
+const review = $("review"), body = $("reviewBody");
+const score = r => r.manual ?? r.ai?.score;
+const stamp = n => new Date(n).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"});
+const title = r => "第 " + r.group + " 组 · " + r.name;
+function action(label,fn) {
+  const b = text("button",label);
+  b.type = "button";
+  b.onclick = fn;
+  b.disabled = running;
+  return b;
+}
+async function api(path,data) {
+  const res = await fetch("/api/"+path,{method:"POST",headers,body:JSON.stringify(data)});
+  if (res.status===401) {leave(); throw Error("会话已过期，请重新登录");}
+  const value = await res.json().catch(()=>({}));
+  if (!res.ok) throw Error(value.error || "请求失败，请刷新后核对");
+  return value;
+}
+function replaceRecord(r) {
+  entries = entries.map(old=>old.id===r.id?r:old);
+}
+function summary() {
+  $("summary").textContent = "显示 " + visible.length + " 份 · 已选 " + selected.size + " 份";
+  $("selectAll").textContent = visible.length && selected.size===visible.length ? "取消全选" : "全选当前";
+  $("gradeMany").disabled = running || !selected.size || $("scope").value==="archived";
+  $("archiveMany").disabled = running || !selected.size;
+  $("archiveMany").textContent = $("scope").value==="archived" ? "批量恢复" : "批量归档";
+  $("export").textContent = selected.size ? "导出所选 CSV" : "导出当前 CSV";
+}
+function detail(a) {
+  const box = document.createElement("details");
+  box.append(text("summary","AI 建议 "+a.score+" 分 · "+stamp(a.time)),
+    text("p",["正确性","完成度","可读性","健壮性"].map((k,i)=>k+" "+a.points[i]+"/"+[40,25,20,15][i]).join("　")),
+    text("p",a.feedback),text("p","模型 "+a.model+" · 教师要求 "+(a.rubric || "通用标准")));
+  return box;
+}
 function draw() {
-  const q = $("filter").value.trim().toLowerCase();
-  const rows = entries.filter(item => !q || (/^\d+$/.test(q) ? item.group === Number(q) : [item.members,item.name].some(v=>v.toLowerCase().includes(q))));
-  $("summary").textContent = new Set(rows.map(r=>r.group)).size + " 个小组 · " + rows.length + " 次提交，按时间倒序排列";
-  $("records").replaceChildren(...rows.map(r => {
-    const card = document.createElement("article"), head = document.createElement("div");
-    head.append(text("b","第 " + r.group + " 组"), text("p",new Date(r.time).toLocaleString("zh-CN",{timeZone:"Asia/Shanghai"}) + " · " + r.id.slice(0,10)));
-    card.append(head,text("p","成员　" + r.members),text("p","备注　" + (r.note || "无")));
-    const link = text("a","↓ 下载　" + r.name + " · " + sizeLabel(r.size));
-    link.href = "/api/files/" + r.id;
-    link.download = r.name;
-    card.append(link);
+  const q = $("filter").value.trim().toLowerCase(), scope=$("scope").value;
+  const active=entries.filter(r=>!r.archived);
+  const latest=new Map();
+  for (const r of active) if (!latest.has(r.group)) latest.set(r.group,r);
+  const current=[...latest.values()];
+  $("metrics").replaceChildren(...[["已交小组",current.length],["最新待 AI 评分",current.filter(r=>!r.ai).length],
+    ["最新已定分",current.filter(r=>r.manual!=null).length],["已归档文件",entries.length-active.length]].map(([label,n])=>{
+      const el=text("div",label); el.append(text("b",n)); return el;
+    }));
+  visible=(scope==="latest"?current:scope==="all"?active:entries.filter(r=>r.archived)).filter(r=>{
+    const match=!q || (/^\d+$/.test(q) ? r.group===Number(q):[r.members,r.name,r.note,r.id].some(v=>v.toLowerCase().includes(q)));
+    return match && ({"":true,todo:!r.ai,ai:!!r.ai,manual:r.manual!=null,star:r.star})[$("state").value];
+  });
+  if ($("sort").value==="group") visible.sort((a,b)=>a.group-b.group);
+  if ($("sort").value==="score") visible.sort((a,b)=>(score(b)??-1)-(score(a)??-1));
+  for (const id of selected) if (!visible.some(r=>r.id===id)) selected.delete(id);
+  summary();
+  $("records").replaceChildren(...visible.map(r=>{
+    const card=document.createElement("article"), head=document.createElement("div"), buttons=document.createElement("div");
+    const check=document.createElement("input");
+    check.type="checkbox";check.checked=selected.has(r.id);check.disabled=running;
+    check.setAttribute("aria-label","选择"+title(r));
+    check.onchange=()=>{if(check.checked)selected.add(r.id);else selected.delete(r.id);summary();};
+    const badge=text("span",r.manual!=null?"教师定分 "+r.manual:r.ai?"AI 建议 "+r.ai.score:"待评分");
+    badge.className="score"+(score(r)==null?" pending":"");
+    head.append(check,text("b",(r.star?"★ ":"")+"第 "+r.group+" 组"),text("p",stamp(r.time)+" · "+r.id.slice(0,10)),badge);
+    const download=text("a","↓ "+r.name+" · "+sizeLabel(r.size));
+    download.href="/api/files/"+r.id;download.download=r.name;
+    card.append(head,text("p","成员　"+r.members),download);
+    if (r.note) card.append(text("p","提交备注　"+r.note));
+    if (r.comment) card.append(text("p","教师评语　"+r.comment));
+    if (r.ai) card.append(detail(r.ai));
+    if (r.history?.length) {
+      const past=document.createElement("details");past.append(text("summary","历史评分（"+r.history.length+"）"));
+      for (const a of [...r.history].reverse()) past.append(detail(a));
+      card.append(past);
+    }
+    buttons.className="actions";
+    if (!r.archived) buttons.append(action(r.ai?"AI 重评":"AI 评分",()=>grade([r])));
+    buttons.append(action("预览源码",()=>preview(r)),action("教师复核",()=>manual(r)),
+      action(r.star?"取消标星":"标星",()=>edit(r,{star:!r.star})),
+      action("查看同组",()=>{ $("scope").value="all";$("filter").value=r.group;$("state").value="";selected.clear();draw();$("filter").focus(); }),
+      action(r.archived?"恢复":"归档",()=>archive([r])));
+    card.append(buttons);
     return card;
   }));
+  if(!visible.length)$("records").append(text("article","暂无符合条件的提交。"));
 }
+function modal(label,confirm,fn) {
+  $("reviewTitle").textContent=label;
+  $("confirmReview").hidden=!confirm;
+  $("confirmReview").textContent=confirm;
+  $("reviewError").textContent="";
+  body.replaceChildren();
+  operation=fn;
+  review.showModal();
+}
+$("closeReview").onclick=()=>review.close();
+$("reviewForm").onsubmit=async e=>{
+  e.preventDefault();
+  if (!operation) return;
+  $("confirmReview").disabled=true;
+  try {await operation();review.close();} catch(err){$("reviewError").textContent=err.message;}
+  finally {$("confirmReview").disabled=false;}
+};
+async function preview(r) {
+  modal("评分内容预览","",null);
+  const target=text("div","读取中…");body.append(target);
+  try {const data=await api("preview",{id:r.id});target.replaceChildren(text("p",title(r)),text("pre",data.code));}
+  catch(err){target.textContent=err.message;}
+}
+async function edit(r,patch) {
+  try {replaceRecord(await api("edit",{id:r.id,...patch}));draw();}
+  catch(err){$("job").textContent=err.message;}
+}
+function field(label,el) {
+  const wrap=text("label",label);wrap.append(el);body.append(wrap);
+}
+function manual(r) {
+  const n=document.createElement("input"),comment=document.createElement("textarea");
+  n.type="number";n.min=0;n.max=100;n.value=r.manual??"";
+  comment.maxLength=1000;comment.rows=4;comment.value=r.comment||"";
+  modal("教师复核","保存复核",async()=>{
+    replaceRecord(await api("edit",{id:r.id,manual:n.value===""?null:Number(n.value),comment:comment.value}));draw();
+  });
+  body.append(text("p",title(r)));
+  if(r.ai)body.append(detail(r.ai));
+  field("教师定分（0–100，留空撤销定分）",n);field("教师评语 · 仅后台可见",comment);
+}
+function archive(rows) {
+  const label=rows[0].archived?"恢复":"归档";
+  modal(label+" "+rows.length+" 份文件","确认"+label,()=>batch(rows,false,""));
+  body.append(text("p","归档保留原文件和评分。最新版视图会显示各组最近的未归档提交。"),text("p",rows.map(title).join("\n")));
+}
+function grade(rows) {
+  const rubric=document.createElement("textarea");rubric.rows=4;rubric.maxLength=2000;
+  rubric.placeholder="例如：要求手写算法，说明边界条件，禁止直接调用封装函数。";
+  if(rows.length===1)rubric.value=rows[0].ai?.rubric||"";
+  modal("AI 评分 · "+rows.length+" 份","确认发送并评分",()=>batch(rows,true,rubric.value.trim()));
+  body.append(text("p","正确性 40 · 完成度 25 · 可读性 20 · 健壮性 15"),
+    text("p","确认后逐份将提取的源码和教师要求发送至 DeepSeek，可能产生费用。请先预览并确认代码中没有敏感信息。不会执行代码，AI 建议需人工复核。"),
+    text("p","仅处理可读文本、Notebook 代码单元和 ZIP 内支持的源码，最多 4 万字符。关闭页面会中止后续任务。"));
+  field("题目与教师要求（选填）",rubric);
+  body.append(text("p",rows.map(r=>title(r)+(r.ai?" · 重评，保留旧分":"")).join("\n")));
+}
+async function batch(rows,isAI,rubric) {
+  review.close();running=true;stop=false;
+  const version=epoch, errors=[];
+  let done=0;
+  $("stop").hidden=false;
+  draw();
+  for(const r of rows) {
+    if(stop || epoch!==version)break;
+    $("job").textContent=(isAI?"评分":"更新")+"中 "+(done+errors.length+1)+"/"+rows.length+" · "+title(r);
+    try {
+      const value=await api(isAI?"grade":"edit",isAI?{id:r.id,confirmed:true,previous:r.ai?.time??null,rubric}:{id:r.id,archived:!r.archived});
+      if(epoch!==version)return;
+      replaceRecord(value);selected.delete(r.id);done++;
+    } catch(err){errors.push(title(r)+" · "+err.message);}
+  }
+  if(epoch!==version)return;
+  $("job").textContent=["成功 "+done+" 份，失败 "+errors.length+" 份，未处理 "+(rows.length-done-errors.length)+" 份",...errors].join("\n");
+  running=false;$("stop").hidden=true;draw();
+}
+$("stop").onclick=()=>{stop=true;$("job").textContent="等待当前请求完成，之后停止。";};
+for(const id of ["scope","sort","state","filter"]) $(id).oninput=()=>{selected.clear();draw();};
+$("selectAll").onclick=()=>{if(selected.size===visible.length)selected.clear();else visible.forEach(r=>selected.add(r.id));draw();};
+const chosen=()=>visible.filter(r=>selected.has(r.id));
+$("gradeMany").onclick=()=>grade(chosen());
+$("archiveMany").onclick=()=>archive(chosen());
+$("export").onclick=()=>{
+  const rows=selected.size?chosen():visible;
+  const data=[["组号","成员","文件","提交时间","回执","备注","AI 建议","教师定分","教师评语","AI 评语","状态"],
+    ...rows.map(r=>[r.group,r.members,r.name,stamp(r.time),r.id.slice(0,10),r.note,r.ai?.score,r.manual,r.comment,r.ai?.feedback,r.archived?"已归档":"有效"])];
+  const csv=data.map(row=>row.map(v=>{
+    const s=String(v??"").replace(/^\s*[=+@-]/,m=>"'"+m);
+    return '"'+s.replaceAll('"','""')+'"';
+  }).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv"}));
+  a.download="小组提交与评分.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
 function leave() {
+  epoch++; running=false;stop=true;selected.clear();review.close();body.replaceChildren();operation=null;
+  $("job").textContent="";$("stop").hidden=true;$("metrics").replaceChildren();$("summary").textContent="";
+  $("scope").value="latest";$("state").value="";$("sort").value="time";
   entries = [];
   $("records").replaceChildren();
   $("filter").value = "";
@@ -132,7 +301,7 @@ $("login").onsubmit = async e => {
   } catch { $("error").textContent = "无法加载后台，请重试。"; }
   finally {btn.disabled = false;}
 };
-$("filter").oninput = draw;
+
 $("refresh").onclick = () => refresh().catch(() => {leave(); $("admin").click();});
 $("logout").onclick = async () => {
   leave();

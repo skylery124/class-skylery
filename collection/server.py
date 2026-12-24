@@ -10,6 +10,7 @@ import secrets
 import shutil
 import threading
 import time
+import grading
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -23,6 +24,27 @@ LIMIT = 100 * 1024 * 1024
 sessions = {}
 lock = threading.Lock()
 uploads = threading.BoundedSemaphore(8)
+review_slot = threading.BoundedSemaphore(1)
+review_lock = threading.Lock()
+
+
+def record(uid):
+    item = json.loads((DATA / (uid + '.json')).read_text('utf8'))
+    path = DATA / (uid + '.review')
+    if path.exists():
+        item.update(json.loads(path.read_text('utf8')))
+    return item
+
+
+def update(uid, changes):
+    with review_lock:
+        item = record(uid)
+        item.update(changes)
+        extra = {k:item[k] for k in ('ai','history','manual','comment','archived','star') if k in item}
+        temp = DATA / (uid + '.tmp')
+        temp.write_text(json.dumps(extra), 'utf8')
+        temp.replace(DATA / (uid + '.review'))
+        return item
 assets = {'/': ('index.html', 'text/html'), '/style.css': ('style.css', 'text/css'),
           '/app.js': ('app.js', 'application/javascript')}
 
@@ -91,8 +113,60 @@ class Handler(BaseHTTPRequestHandler):
             with stream:
                 self.headers_for(200, 'application/octet-stream', item['size'], filename=item['name'])
                 return shutil.copyfileobj(stream, self.wfile, 65536)
-        items = [json.loads(p.read_text('utf8')) for p in DATA.glob('*.json')]
+        items = [record(p.stem) for p in DATA.glob('*.json')]
         self.reply(200, sorted(items, key=lambda row: row['time'], reverse=True))
+
+    def manage(self, size):
+        if sessions.get(self.token(), 0) <= time.monotonic():
+            return self.reply(401, {})
+        if not 0 < size <= 16384:
+            return self.reply(400, {})
+        try:
+            body = json.loads(self.rfile.read(size))
+            uid = body['id']
+            if not re.fullmatch('[0-9a-f]{32}', uid):
+                raise ValueError()
+            item = record(uid)
+            if self.path == '/api/edit':
+                changes = {k:body[k] for k in ('manual','comment','archived','star') if k in body}
+                for k,v in changes.items():
+                    if k == 'manual':
+                        valid = v is None or (type(v) is int and 0 <= v <= 100)
+                    elif k == 'comment':
+                        valid = isinstance(v,str) and len(v)<=1000
+                        if valid:
+                            v.encode()
+                    else:
+                        valid = type(v) is bool
+                    if not valid:
+                        raise ValueError()
+                return self.reply(200, update(uid, changes))
+            rubric = body.get('rubric','')
+            if not isinstance(rubric,str) or len(rubric)>2000:
+                raise ValueError()
+            rubric.encode()
+            if not review_slot.acquire(False):
+                return self.reply(409, {'error':'还有评分或预览正在进行，请稍后再试'})
+            try:
+                path = DATA / (uid + '.bin')
+                if self.path == '/api/preview':
+                    return self.reply(200, {'code':grading.source(path,item)})
+                if item.get('archived') or body.get('confirmed') is not True:
+                    return self.reply(400, {'error':'请确认评分并检查归档状态'})
+                old = item.get('ai')
+                if (old or {}).get('time') != body.get('previous'):
+                    return self.reply(409, {'error':'评分已更新，请刷新后重新确认'})
+                result = grading.grade(grading.source(path,item),rubric)
+                history = item.get('history',[]) + ([old] if old else [])
+                return self.reply(200, update(uid, {'ai':result,'history':history}))
+            finally:
+                review_slot.release()
+        except grading.ReviewError as exc:
+            return self.reply(422, {'error':str(exc)})
+        except (KeyError,TypeError,ValueError,RecursionError):
+            return self.reply(400, {'error':'请检查评分及评语格式'})
+        except OSError:
+            return self.reply(503, {'error':'读取或保存失败，请检查文件'})
 
     def do_POST(self):
         if self.headers.get('X-Class') != '1':
@@ -101,6 +175,8 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch('[0-9]{1,12}', size):
             return self.reply(400, {})
         size = int(size)
+        if self.path in ('/api/grade','/api/preview','/api/edit'):
+            return self.manage(size)
         if self.path == '/api/logout':
             with lock:
                 sessions.pop(self.token(), None)

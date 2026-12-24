@@ -26,7 +26,7 @@ subprocess.run(['ssh', host, 'mkdir -m 0700 ' + remote], check=True)
 with tempfile.TemporaryDirectory() as temp:
     path = Path(temp) / 'box.tar.gz'
     with tarfile.open(str(path), 'w:gz') as archive:
-        for name in ['server.py','public/index.html','public/app.js','public/style.css',
+        for name in ['server.py','grading.py','public/index.html','public/app.js','public/style.css',
                      'ops/class-skylery.service','ops/class-skylery.nginx.conf']:
             archive.add(str(root / name), arcname=name)
     subprocess.run(['scp', str(path), str(root/'ops/install-release.sh'),

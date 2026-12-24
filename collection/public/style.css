@@ -54,3 +54,33 @@ form,article{padding:18px}
 button{padding:9px}
 article div{flex-wrap:wrap;gap:0}
 }
+
+main:has(#panel:not([hidden])){width:min(1080px,94%)}
+.bar,#metrics,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin-bottom:12px}
+.bar h1,.bar input,#summary{flex:1;margin:0}
+.bar input{min-width:200px}
+select{font:inherit;font-size:14px;padding:11px;background:white;color:#354568;border:1px solid #d7dfef;border-radius:10px}
+#metrics{margin:18px 0 26px}
+#metrics div{flex:1;background:white;min-width:135px;border:1px solid #dee5f3;border-radius:15px;padding:15px 20px;color:#596984;font-size:14px}
+#metrics b{display:block;font-size:26px;color:#2341a7}
+.batch{margin-top:16px}
+#gradeMany{background:var(--blue);color:white}
+#panel article div{display:flex;flex-wrap:wrap;justify-content:flex-start}
+#panel article b{font-size:19px}
+#panel article input{width:19px;height:19px;accent-color:var(--blue);cursor:pointer;margin:0}
+#panel article a{margin:0}
+#panel article .actions{margin:14px 0 0;border-top:1px solid #edf1f8;padding-top:14px}
+#panel article button{padding:7px 11px;font-size:13px}
+.score{margin-left:auto;font-weight:bold;background:#e4f7ef;color:#126449;padding:6px 12px;border-radius:12px;font-size:14px}
+.pending{background:#edf1fe;color:#395bbd}
+#panel article:has(input:checked){border-color:#5779ef}
+#panel details,#review details{margin:12px 0}
+summary{cursor:pointer;font-weight:600;color:#284eb4;font-size:14px}
+#review{width:min(620px,94%)}
+#review p,#job,#review pre{white-space:pre-wrap;overflow-wrap:anywhere}
+#review pre{padding:12px;max-height:48vh;overflow:auto;background:#152440;color:white;border-radius:12px}
+#review label{margin-top:12px}
+#reviewError,.problem{color:#a63726}
+#reviewBody{max-height:60vh;overflow:auto}
+#job{max-height:180px;overflow:auto}
+@media(max-width:650px){.bar select{flex:1;min-width:100px;padding:8px}.bar input{flex-basis:100%}#panel article{padding:14px}.score{margin-left:0}#metrics div{padding:10px 14px}.bar h1{font-size:23px}}

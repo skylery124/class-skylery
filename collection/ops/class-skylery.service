@@ -13,6 +13,7 @@ Environment=CLASS_DATA=/var/lib/class-skylery-box
 WorkingDirectory=/opt/class-skylery/current
 Environment=PYTHONDONTWRITEBYTECODE=1
 EnvironmentFile=/etc/class-skylery/box.env
+EnvironmentFile=-/etc/class-skylery/ai.env
 ExecStart=/usr/bin/python3 /opt/class-skylery/current/server.py --host 127.0.0.1 --port 18770
 Restart=always
 RestartSec=3
