@@ -13,3 +13,5 @@ Thumbs.db
 /*.png
 .project-os/work/
 .project-os/quarantine/
+
+/home-members.local.html

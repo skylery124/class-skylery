@@ -70,6 +70,14 @@ try {
   New-Item -ItemType Directory -Path $stage | Out-Null
   Copy-Item -LiteralPath "server.py" -Destination $stage
   Copy-Item -LiteralPath "public" -Destination $stage -Recurse
+  if (Test-Path -LiteralPath 'home-members.local.html') {
+    $index = Join-Path $stage 'public/index.html'
+    $html = [IO.File]::ReadAllText($index)
+    $anchor = '<p class="hero-lead">'
+    if (!$html.Contains($anchor)) { throw 'Homepage lead missing' }
+    $members = Get-Content -Raw -Encoding UTF8 -LiteralPath 'home-members.local.html'
+    [IO.File]::WriteAllText($index, $html.Replace($anchor, $members + $anchor), [Text.UTF8Encoding]::new($false))
+  }
   Copy-Item -LiteralPath "ops" -Destination $stage -Recurse
   Copy-Item -LiteralPath "README.md" -Destination $stage -ErrorAction SilentlyContinue
   if (Test-Path -LiteralPath $archive) {
