@@ -1,3 +1,5 @@
+import { renderResults } from "./reader-results.js";
+
 const root = document.querySelector("#lab-code");
 const find = selector => root.querySelector(selector);
 const tabs = [...root.querySelectorAll(".reader-tabs button")];
@@ -51,7 +53,8 @@ async function select(index) {
   find(".reader-guide p").textContent = lesson.intro;
   find("details pre").textContent = `python -m pip install ${lesson.packages}\npython ${file}`;
   find("strong").textContent = file + " · 中文注释版";
-  const link = find("a");
+  const link = find(".reader-bar a");
+  renderResults(find("#reader-results"), index);
   link.href = "/examples/" + file;
   link.download = file;
   code = "";
@@ -73,6 +76,11 @@ async function select(index) {
 }
 
 tabs.forEach((tab, index) => tab.onclick = () => select(index));
+find("#read-results").onclick = () => {
+  const results = find("#reader-results");
+  results.focus({ preventScroll: true });
+  results.scrollIntoView({ block: "start" });
+};
 find("#read-copy").onclick = async () => {
   try {
     await navigator.clipboard.writeText(code);

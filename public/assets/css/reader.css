@@ -22,3 +22,31 @@
   #lab-code .reader-source {font-size:13px;padding:12px}
   .reader-guide {padding:15px}
 }
+
+#lab-code #read-results {background:#e3f6f1;color:#076253;border-color:#bce7db}
+#reader-results {margin-top:38px;scroll-margin-top:90px;outline-offset:5px}
+#reader-results h2 {margin:0 auto 0 0;font-size:22px}
+#reader-results h3 {margin:0;font-size:19px}
+#reader-results article {background:white;border:1px solid #dae3ef;border-radius:18px;padding:clamp(14px,3vw,30px);margin:22px 0}
+#reader-results p {color:#455978;font-size:15px;line-height:1.85;overflow-wrap:anywhere;margin:12px 0 18px}
+#reader-results .run-note {padding:14px 16px;background:#eaf7f4;border-radius:12px;color:#164f48;margin:18px 0 0}
+.run-image {display:block;text-align:center;font-size:14px;margin:0 auto 16px;color:#2855c4}
+.run-image img {display:block;margin:auto;width:100%;max-width:760px;height:auto}
+.run-switch {display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.run-scroll {overflow-x:auto;max-width:100%;font-variant-numeric:tabular-nums}
+#reader-results table {width:100%;border-spacing:0;border-collapse:separate;font-size:14px;text-align:center;white-space:nowrap}
+#reader-results :is(th,td) {text-align:center;padding:9px;border-bottom:1px solid #edf1f7}
+#reader-results th {background:#f1f5fb;color:#3a5376}
+#reader-results .run-map td {font-size:13px;padding:1px;border:0}
+.run-map td span {display:block;border-radius:4px;padding:9px 5px}
+.run-map tr > :first-child {position:sticky;left:0;background:white;color:#385074;min-width:48px}
+.run-bars {font:14px/1.7 Consolas,monospace;max-width:800px;margin:auto}
+.run-bars div {display:grid;grid-template-columns:5.8em 1fr 4em;align-items:center;text-align:right;gap:10px;margin:5px 0}
+.run-bars i {display:block;height:13px;border-radius:4px;background:#edf2fb}
+.run-bars i i {background:#3766cd}
+@media(max-width:640px){
+  .run-scroll {border-right:1px solid #dae3ef}
+  .run-map .run-scroll::before {content:"左右滑动查看完整矩阵";font-size:12px;color:#455978}
+  #reader-results :is(th,td) {padding:7px 5px;font-size:13px}
+  .run-bars {font-size:12px}
+}

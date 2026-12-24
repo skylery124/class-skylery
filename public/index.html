@@ -298,12 +298,14 @@
         </article>
         <div class="reader-bar">
           <strong></strong>
+          <button type="button" id="read-results">查看运行结果 ↓</button>
           <button type="button" id="read-core">定位核心代码</button>
           <button type="button" id="read-copy">复制代码</button>
           <a download>下载 .py</a>
         </div>
         <div id="reader-status" role="status"></div>
         <pre class="reader-source" tabindex="0" aria-label="带中文注释的 Python 代码"><code></code></pre>
+        <section id="reader-results" tabindex="-1" aria-label="代码运行结果"></section>
       </section>
       <div id="lab-root" data-lab-root aria-live="polite"></div>
 
