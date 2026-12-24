@@ -34,15 +34,12 @@ form.onsubmit = e => {
   e.preventDefault();
   if (busy || !pick()) return;
   const file = $("file").files[0];
-  const data = {group:$("group").value, members:$("members").value.trim(), name:file.name, note:$("note").value.trim()};
+  const data = {group:$("group").value, members:readMembers(), name:file.name, note:$("note").value.trim()};
   if (!/^[0-9]{1,3}$/.test(data.group) || Number(data.group)>100) {
     $("group").setCustomValidity("请输入 0 至 100 的整数");
     return $("group").reportValidity();
   }
-  if (!data.members) {
-    $("message").textContent = "请填写小组成员。";
-    return $("members").focus();
-  }
+  if (!data.members) return;
   const req = new XMLHttpRequest();
   req.open("POST","/api/submit");
   req.setRequestHeader("X-Class","1");
@@ -54,16 +51,16 @@ form.onsubmit = e => {
   progress.hidden = false;
   req.upload.onprogress = e => {
     progress.value = Math.round(e.loaded/file.size*100);
-    form.querySelector("button").textContent = progress.value === 100 ? "正在保存…" : "上传中 " + progress.value + "%";
+    form.querySelector(".primary").textContent = progress.value === 100 ? "正在保存…" : "上传中 " + progress.value + "%";
   };
   req.onloadend = () => {
     busy = false;
     for (const field of [...form.elements, $("admin")]) field.disabled = false;
     progress.hidden = true;
-    form.querySelector("button").textContent = "提交代码　↑";
+    form.querySelector(".primary").textContent = "提交代码　↑";
     if (req.status === 201 && req.response?.receipt) {
       $("receipt").textContent = "第 " + Number(data.group) + " 组 · " + file.name + " · 回执号 " + req.response.receipt;
-      form.reset();
+      form.reset();readMembers=rosterEditor($("members"));
       pick();
       form.hidden = true;
       $("success").hidden = false;
@@ -102,7 +99,77 @@ async function api(path,data) {
 function replaceRecord(r) {
   entries = entries.map(old=>old.id===r.id?r:old);
 }
+function people(r) {
+  if (Array.isArray(r.members)) return r.members;
+  return r.members.split(/[、,，;；\n]+/).map(name=>name.trim()).filter(Boolean).map(name=>({name,number:""}));
+}
+function rosterEditor(host, initial=[{}]) {
+  const list=document.createElement("div");
+  function add(person={}) {
+    const row=document.createElement("div");
+    row.className="member-row";
+    for(const [key,label] of [["name","姓名"],["number","学号"]]){
+      const wrap=text("label",label+" *"),input=document.createElement("input");
+      input.placeholder=key==="name"?"成员姓名":"10 位数字";
+      input.required=true;
+      input.autocomplete="off";
+      input.value=person[key]||"";
+      input.className=key;
+      if(key==="number"){
+        input.inputMode="numeric";input.pattern="[0-9]{10}";input.title="请输入完整的 10 位数字学号";
+      }else input.maxLength=80;
+      wrap.append(input);row.append(wrap);
+    }
+    const remove=action("移除",()=>{row.remove();sync();});
+    remove.disabled=false;row.append(remove);list.append(row);sync();
+  }
+  function sync(){
+    for(const button of list.querySelectorAll("button"))button.hidden=list.children.length===1;
+    for(const input of list.querySelectorAll("input"))input.setCustomValidity("");
+  }
+  list.oninput=sync;
+  const plus=action("＋ 添加成员",()=>{add();list.lastElementChild.querySelector("input").focus();});
+  plus.disabled=false;
+  host.replaceChildren(list,plus);
+  initial.forEach(add);
+  return ()=>{
+    const seen=new Set(), result=[];
+    for(const row of list.children){
+      const name=row.querySelector(".name"),num=row.querySelector(".number");
+      if(!name.value.trim())name.setCustomValidity("请填写姓名");
+      if(seen.has(num.value))num.setCustomValidity("同组成员学号不能重复");
+      if(!name.reportValidity()||!num.reportValidity())return null;
+      seen.add(num.value);result.push({name:name.value.trim(),number:num.value});
+    }
+    return result;
+  };
+}
+let readMembers=rosterEditor($("members"));
+function amend(r){
+  const editor=document.createElement("div");
+  const read=rosterEditor(editor,people(r));
+  modal("编辑本次提交的成员","保存成员",async()=>{
+    const members=read();
+    if(!members)throw Error("请检查成员信息");
+    replaceRecord(await api("edit",{id:r.id,members}));draw();
+  });
+  body.append(text("p",title(r)),editor);
+}
+function groupChange(r){
+  const restore=!!r.deleted;
+  const ids=entries.filter(x=>restore?x.deleted===r.deleted:!x.deleted&&x.group===r.group).map(x=>x.id);
+  const verb=restore?"恢复":"删除";
+  modal(verb+"第 "+r.group+" 组","确认"+verb,async()=>{
+    await api("group",{id:r.id,group:r.group,action:restore?"restore":"delete",confirmed:true,ids});
+    selected.clear();await refresh();
+    $("job").textContent="已"+verb+"第 "+r.group+" 组的 "+ids.length+" 份提交。";
+  });
+  body.append(text("p",restore?"恢复这批 "+ids.length+" 份提交，保留之前的归档状态。":"将本组全部 "+ids.length+" 份提交（包括历史和已归档版本）、成员信息和评分移入回收站。可在回收站整批恢复。"));
+}
+
 function summary() {
+  const trashMode=$("scope").value==="trash";
+  document.querySelector(".batch").hidden=trashMode;
   $("summary").textContent = "显示 " + visible.length + " 份 · 已选 " + selected.size + " 份";
   $("selectAll").textContent = visible.length && selected.size===visible.length ? "取消全选" : "全选当前";
   $("gradeMany").disabled = running || !selected.size || $("scope").value==="archived";
@@ -119,16 +186,16 @@ function detail(a) {
 }
 function draw() {
   const q = $("filter").value.trim().toLowerCase(), scope=$("scope").value;
-  const active=entries.filter(r=>!r.archived);
+  const kept=entries.filter(r=>!r.deleted),active=kept.filter(r=>!r.archived);
   const latest=new Map();
   for (const r of active) if (!latest.has(r.group)) latest.set(r.group,r);
   const current=[...latest.values()];
   $("metrics").replaceChildren(...[["已交小组",current.length],["最新待 AI 评分",current.filter(r=>!r.ai).length],
-    ["最新已定分",current.filter(r=>r.manual!=null).length],["已归档文件",entries.length-active.length]].map(([label,n])=>{
+    ["最新已定分",current.filter(r=>r.manual!=null).length],["已归档文件",kept.length-active.length]].map(([label,n])=>{
       const el=text("div",label); el.append(text("b",n)); return el;
     }));
-  visible=(scope==="latest"?current:scope==="all"?active:entries.filter(r=>r.archived)).filter(r=>{
-    const match=!q || (/^\d+$/.test(q) ? r.group===Number(q):[r.members,r.name,r.note,r.id].some(v=>v.toLowerCase().includes(q)));
+  visible=(scope==="latest"?current:scope==="all"?active:scope==="trash"?entries.filter(r=>r.deleted):kept.filter(r=>r.archived)).filter(r=>{
+    const match=!q || (/^\d+$/.test(q) ? r.group===Number(q)||people(r).some(m=>m.number===q):[...people(r).map(m=>m.name),r.name,r.note,r.id].some(v=>v.toLowerCase().includes(q)));
     return match && ({"":true,todo:!r.ai,ai:!!r.ai,manual:r.manual!=null,star:r.star})[$("state").value];
   });
   if ($("sort").value==="group") visible.sort((a,b)=>a.group-b.group);
@@ -146,7 +213,13 @@ function draw() {
     head.append(check,text("b",(r.star?"★ ":"")+"第 "+r.group+" 组"),text("p",stamp(r.time)+" · "+r.id.slice(0,10)),badge);
     const download=text("a","↓ "+r.name+" · "+sizeLabel(r.size));
     download.href="/api/files/"+r.id;download.download=r.name;
-    card.append(head,text("p","成员　"+r.members),download);
+    card.append(head);
+    if(r.deleted){
+      check.remove();badge.remove();
+      card.append(text("p",r.name),action("恢复整组",()=>groupChange(r)));
+      return card;
+    }
+    card.append(text("p",people(r).map(m=>m.name+"　"+(m.number||"未录入学号")).join("\n")),download);
     if (r.note) card.append(text("p","提交备注　"+r.note));
     if (r.comment) card.append(text("p","教师评语　"+r.comment));
     if (r.ai) card.append(detail(r.ai));
@@ -161,6 +234,7 @@ function draw() {
       action(r.star?"取消标星":"标星",()=>edit(r,{star:!r.star})),
       action("查看同组",()=>{ $("scope").value="all";$("filter").value=r.group;$("state").value="";selected.clear();draw();$("filter").focus(); }),
       action(r.archived?"恢复":"归档",()=>archive([r])));
+    buttons.append(action("编辑成员",()=>amend(r)),action("删除整组",()=>groupChange(r)));
     card.append(buttons);
     return card;
   }));
@@ -250,8 +324,8 @@ $("gradeMany").onclick=()=>grade(chosen());
 $("archiveMany").onclick=()=>archive(chosen());
 $("export").onclick=()=>{
   const rows=selected.size?chosen():visible;
-  const data=[["组号","成员","文件","提交时间","回执","备注","AI 建议","教师定分","教师评语","AI 评语","状态"],
-    ...rows.map(r=>[r.group,r.members,r.name,stamp(r.time),r.id.slice(0,10),r.note,r.ai?.score,r.manual,r.comment,r.ai?.feedback,r.archived?"已归档":"有效"])];
+  const data=[["组号","姓名","学号","小组成绩","成绩来源","文件","提交时间","回执","备注","AI 建议","教师定分","教师评语","AI 评语","状态"],
+    ...rows.flatMap(r=>people(r).map(m=>[r.group,m.name,m.number,score(r),r.manual!=null?"教师定分":r.ai?"AI 建议":"未评分",r.name,stamp(r.time),r.id.slice(0,10),r.note,r.ai?.score,r.manual,r.comment,r.ai?.feedback,r.archived?"已归档":"有效"]))];
   const csv=data.map(row=>row.map(v=>{
     const s=String(v??"").replace(/^\s*[=+@-]/,m=>"'"+m);
     return '"'+s.replaceAll('"','""')+'"';

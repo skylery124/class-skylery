@@ -84,3 +84,12 @@ summary{cursor:pointer;font-weight:600;color:#284eb4;font-size:14px}
 #reviewBody{max-height:60vh;overflow:auto}
 #job{max-height:180px;overflow:auto}
 @media(max-width:650px){.bar select{flex:1;min-width:100px;padding:8px}.bar input{flex-basis:100%}#panel article{padding:14px}.score{margin-left:0}#metrics div{padding:10px 14px}.bar h1{font-size:23px}}
+
+#members {margin-bottom:20px;min-width:0}
+.member-row {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;align-items:end;gap:8px;margin-bottom:10px}
+.member-row label{margin:0}
+.member-row input{padding:10px 8px}
+.member-row button,#members>button{padding:10px 6px;background:transparent;border:0}
+.member-row button,#panel .actions button:last-child{color:#b03234}
+.batch[hidden]{display:none}
+@media(max-width:480px){.member-row input{font-size:14px}.member-row{gap:4px}}

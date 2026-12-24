@@ -28,19 +28,49 @@ review_slot = threading.BoundedSemaphore(1)
 review_lock = threading.Lock()
 
 
-def record(uid):
+def roster(rows):
+    if not isinstance(rows, list) or not rows:
+        raise ValueError()
+    result = []
+    seen = set()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get('name'), str):
+            raise ValueError()
+        name = row['name'].strip()
+        number = row.get('number')
+        if (not name or len(name) > 80 or re.search(r'[\x00-\x1f\x7f]',name)
+                or not isinstance(number,str) or not re.fullmatch('[0-9]{10}',number)
+                or number in seen):
+            raise ValueError()
+        name.encode()
+        seen.add(number)
+        result.append(dict(name=name,number=number))
+    return result
+
+
+def trash():
+    path = DATA / 'deleted.groups'
+    return json.loads(path.read_text('utf8')) if path.exists() else {}
+
+
+def record(uid, deleted=None):
     item = json.loads((DATA / (uid + '.json')).read_text('utf8'))
     path = DATA / (uid + '.review')
     if path.exists():
         item.update(json.loads(path.read_text('utf8')))
+    batch = (trash() if deleted is None else deleted).get(uid)
+    if batch:
+        item['deleted'] = batch
     return item
 
 
 def update(uid, changes):
     with review_lock:
         item = record(uid)
+        if item.get('deleted'):
+            raise ValueError()
         item.update(changes)
-        extra = {k:item[k] for k in ('ai','history','manual','comment','archived','star') if k in item}
+        extra = {k:item[k] for k in ('ai','history','manual','comment','archived','star','members') if k in item}
         temp = DATA / (uid + '.tmp')
         temp.write_text(json.dumps(extra), 'utf8')
         temp.replace(DATA / (uid + '.review'))
@@ -51,8 +81,8 @@ assets = {'/': ('index.html', 'text/html'), '/style.css': ('style.css', 'text/cs
 
 def metadata(header):
     record = json.loads(base64.b64decode(header, validate=True).decode())
-    fields = {}
-    for key, limit in [('group', 3), ('members', 300), ('note', 1000), ('name', 255)]:
+    fields = {'members': roster(record['members'])}
+    for key, limit in [('group', 3), ('note', 1000), ('name', 255)]:
         value = record[key].strip()
         if (not value and key != 'note') or len(value) > limit or re.search(
                 r'[\x00-\x08\x0b-\x1f\x7f\u202a-\u202e\u2066-\u2069]', value):
@@ -106,14 +136,17 @@ class Handler(BaseHTTPRequestHandler):
         if download:
             uid = download.group(1)
             try:
-                item = json.loads((DATA / (uid + '.json')).read_text('utf8'))
+                item = record(uid)
+                if item.get('deleted'):
+                    return self.reply(404, {})
                 stream = (DATA / (uid + '.bin')).open('rb')
             except FileNotFoundError:
                 return self.reply(404, {})
             with stream:
                 self.headers_for(200, 'application/octet-stream', item['size'], filename=item['name'])
                 return shutil.copyfileobj(stream, self.wfile, 65536)
-        items = [record(p.stem) for p in DATA.glob('*.json')]
+        deleted = trash()
+        items = [record(p.stem, deleted) for p in DATA.glob('*.json')]
         self.reply(200, sorted(items, key=lambda row: row['time'], reverse=True))
 
     def manage(self, size):
@@ -127,7 +160,32 @@ class Handler(BaseHTTPRequestHandler):
             if not re.fullmatch('[0-9a-f]{32}', uid):
                 raise ValueError()
             item = record(uid)
+            if self.path == '/api/group':
+                if body.get('group') != item['group'] or body.get('confirmed') is not True:
+                    raise ValueError()
+                with review_lock:
+                    deleted = trash()
+                    if body.get('action') == 'restore' and uid in deleted:
+                        batch = deleted[uid]
+                        deleted = {k:v for k,v in deleted.items() if v != batch}
+                    elif body.get('action') == 'delete' and uid not in deleted:
+                        ids = [p.stem for p in DATA.glob('*.json') if p.stem not in deleted
+                               and record(p.stem,deleted)['group'] == item['group']]
+                        if sorted(ids) != sorted(body['ids']):
+                            return self.reply(409, {'error':'组内提交已变化，请刷新后确认'})
+                        batch = secrets.token_hex(16)
+                        deleted.update({k:batch for k in ids})
+                    else:
+                        raise ValueError()
+                    temp = DATA / 'deleted.tmp'
+                    temp.write_text(json.dumps(deleted),'utf8')
+                    temp.replace(DATA / 'deleted.groups')
+                return self.reply(200, {})
+            if item.get('deleted'):
+                return self.reply(404, {})
             if self.path == '/api/edit':
+                if 'members' in body:
+                    return self.reply(200, update(uid, {'members':roster(body['members'])}))
                 changes = {k:body[k] for k in ('manual','comment','archived','star') if k in body}
                 for k,v in changes.items():
                     if k == 'manual':
@@ -175,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch('[0-9]{1,12}', size):
             return self.reply(400, {})
         size = int(size)
-        if self.path in ('/api/grade','/api/preview','/api/edit'):
+        if self.path in ('/api/grade','/api/preview','/api/edit','/api/group'):
             return self.manage(size)
         if self.path == '/api/logout':
             with lock:
@@ -224,7 +282,8 @@ class Handler(BaseHTTPRequestHandler):
                 os.fsync(stream.fileno())
             item.update(id=uid, size=size, time=int(time.time()*1000))
             temp.write_text(json.dumps(item), 'utf8')
-            temp.replace(DATA / (uid + '.json'))
+            with review_lock:
+                temp.replace(DATA / (uid + '.json'))
         except OSError:
             for p in (temp, path):
                 if p.exists():
