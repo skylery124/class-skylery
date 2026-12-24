@@ -1,3 +1,4 @@
+import { showReader, readerTopic } from "./reader.js";
 import {
   compareDecisionTrees,
   compareDTWSeries,
@@ -362,6 +363,7 @@ function normalizeExperiment(experiment) {
 }
 
 function normalizeView(view) {
+  if (view === "code") return view;
   if (view === "overview" || view == null || view === "") return "overview";
   return normalizeExperiment(view);
 }
@@ -375,7 +377,7 @@ function viewFromLocation() {
   }
   if (!raw || raw === "overview") return "overview";
   const candidate = raw.replace(/^lab-/, "");
-  if (candidate === "overview") return "overview";
+  if (candidate === "overview" || candidate === "code") return candidate;
   if (candidate === "clustering") return "cluster";
   return EXPERIMENT_META[candidate] ? candidate : "overview";
 }
@@ -391,7 +393,9 @@ function applyViewVisibility(view) {
     panel.hidden = key !== "overview";
   });
   const labRoot = $("#lab-root");
-  if (labRoot) labRoot.hidden = key === "overview";
+  if (labRoot) labRoot.hidden = key === "overview" || key === "code";
+  $("#lab-code").hidden = key !== "code";
+  if (key === "code") showReader();
   $$(".lab-section[data-experiment]").forEach((section) => {
     section.hidden = key === "overview" || section.dataset.experiment !== key;
   });
@@ -2597,17 +2601,17 @@ function resetConfig(experiment) {
 }
 
 function updateActiveNavigation(experiment) {
-  const key = experiment === "overview" ? "overview" : normalizeExperiment(experiment);
+  const key = normalizeView(experiment);
   $$(".rail-link").forEach((link) => {
     const active = link.dataset.nav === key;
     link.classList.toggle("is-active", active);
     if (active) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   });
-  const label = key === "overview" ? "课程概览" : `${EXPERIMENT_META[key].number} ${EXPERIMENT_META[key].short}`;
+  const label = key === "code" ? "06 手写代码展示" : key === "overview" ? "课程概览" : `${EXPERIMENT_META[key].number} ${EXPERIMENT_META[key].short}`;
   $("#current-position").textContent = label;
-  $("#ai-experiment-label").textContent = key === "overview" ? "课程概览" : `${EXPERIMENT_META[key].number} ${EXPERIMENT_META[key].short}`;
-  document.title = key === "overview" ? "观测台｜数据挖掘与分析实验" : `${EXPERIMENT_META[key].short}｜观测台`;
+  $("#ai-experiment-label").textContent = label;
+  document.title = key === "overview" ? "观测台｜数据挖掘与分析实验" : `${label}｜观测台`;
 }
 
 async function loadDataset(dataset, options = {}) {
@@ -3139,10 +3143,10 @@ function cancelAiVoice(
 
 function openAiDrawer(selection = "") {
   const drawer = $("#ai-drawer");
-  const experiment = normalizeExperiment(state.activeExperiment === "overview" ? "overview" : state.activeExperiment);
+  const experiment = normalizeView(state.activeExperiment);
   state.ai.selection = selection;
-  state.ai.experiment = experiment === "overview" ? "课程概览" : EXPERIMENT_META[experiment].short;
-  state.ai.context = state.contextSummaries[experiment] || (experiment === "overview" ? "用户正在浏览数据挖掘实验站首页。" : EXPERIMENT_META[experiment].lead);
+  state.ai.experiment = experiment === "code" ? readerTopic() : experiment === "overview" ? "课程概览" : EXPERIMENT_META[experiment].short;
+  state.ai.context = experiment === "code" ? `用户正在阅读 ${readerTopic()}，请用中文给初学者解释 Python 语法、数据变化和算法作用。` : state.contextSummaries[experiment] || (experiment === "overview" ? "用户正在浏览数据挖掘实验站首页。" : EXPERIMENT_META[experiment].lead);
   $("#ai-experiment-label").textContent = state.ai.experiment;
   const preview = $("#ai-selection-preview");
   if (selection) {
@@ -3340,7 +3344,7 @@ function bindSelectionAsk() {
       }
       const lab = range.commonAncestorContainer.parentElement?.closest?.("[data-experiment]");
       pending = text;
-      pendingExperiment = lab?.dataset.experiment || normalizeExperiment(state.activeExperiment);
+      pendingExperiment = lab?.dataset.experiment || normalizeView(state.activeExperiment);
       const left = Math.max(92, Math.min(window.innerWidth - 92, rect.left + rect.width / 2));
       const top = Math.max(70, Math.min(window.innerHeight - 56, rect.top - 8));
       popover.style.left = `${left}px`;

@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/assets/vendor/katex/katex.min.css?v=0.19.1">
     <link rel="stylesheet" href="/assets/css/rich-text.css?v=20261223-teaching">
     <link rel="stylesheet" href="/assets/css/modern.css?v=20261223-teaching">
+    <link rel="stylesheet" href="/assets/css/reader.css">
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -76,6 +77,10 @@
         <a class="rail-link" href="#lab-cluster" data-nav="cluster">
           <span class="rail-number">05</span>
           <span>密度与划分聚类</span>
+        </a>
+        <a class="rail-link" href="#lab-code" data-nav="code">
+          <span class="rail-number">06</span>
+          <span>手写代码展示</span>
         </a>
       </nav>
       <div class="rail-note">
@@ -277,6 +282,29 @@
         </div>
       </section>
 
+      <section id="lab-code" class="ai-readable" hidden aria-labelledby="reader-title">
+        <span class="eyebrow">06　/　PYTHON</span>
+        <h1 id="reader-title">手写代码展示</h1>
+        <div class="reader-tabs" role="group" aria-label="选择代码">
+          <button type="button" aria-pressed="true">task1.py · 手写 Gower 距离</button>
+          <button type="button" aria-pressed="false">task2.py · PCA 降维与绘图</button>
+        </div>
+        <article class="reader-guide">
+          <h2></h2><p></p>
+          <details><summary>如何在电脑上运行？</summary>
+            <p>下载 .py 文件，打开所在文件夹的终端，安装 Python 3 后依次执行下方两行命令。首次获取 UCI 数据需要联网，同目录已有 heart_disease_cleveland.csv 时可离线读取。</p>
+            <pre></pre>
+          </details>
+        </article>
+        <div class="reader-bar">
+          <strong></strong>
+          <button type="button" id="read-core">定位核心代码</button>
+          <button type="button" id="read-copy">复制代码</button>
+          <a download>下载 .py</a>
+        </div>
+        <div id="reader-status" role="status"></div>
+        <pre class="reader-source" tabindex="0" aria-label="带中文注释的 Python 代码"><code></code></pre>
+      </section>
       <div id="lab-root" data-lab-root aria-live="polite"></div>
 
       <footer class="site-footer">
@@ -390,6 +418,6 @@
 
     <script src="/assets/vendor/echarts.min.js?v=5.6.0"></script>
     <script src="/assets/vendor/xlsx.full.min.js?v=0.20.3"></script>
-    <script type="module" src="/assets/js/app.js?v=20261223-teaching"></script>
+    <script type="module" src="/assets/js/app.js?v=20261224-code"></script>
   </body>
 </html>

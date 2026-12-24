@@ -1,0 +1,24 @@
+#lab-code {max-width:1120px;margin:0 auto;padding:36px 0;color:#192d48;min-width:0}
+#lab-code h1 {font-size:clamp(28px,4vw,44px);margin:6px 0 24px;letter-spacing:-.03em}
+.reader-tabs,.reader-bar {display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#lab-code button,.reader-bar a {font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:white;border:1px solid #d7e1ee;padding:10px 14px;border-radius:10px;color:#29436a;text-decoration:none}
+#lab-code button:hover,.reader-bar a:hover {border-color:#3966d5}
+#lab-code [aria-pressed=true],.reader-bar a {background:#2855c4;color:white;border-color:#2855c4}
+.reader-guide {padding:20px 24px;border-radius:16px;background:#edf3ff;margin:18px 0 24px}
+.reader-guide h2 {font-size:19px;margin:0}
+.reader-guide p,#reader-status {font-size:15px;line-height:1.8;color:#415677;margin:8px 0}
+.reader-guide summary {cursor:pointer;color:#204eb4;font-weight:600;font-size:14px}
+.reader-bar strong {margin-right:auto}
+#reader-status {font-size:13px}
+#lab-code pre {white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.8 Consolas,monospace}
+#lab-code .reader-source {position:relative;background:#112138;color:#e6edff;padding:22px;max-height:68vh;overflow:auto;border-radius:16px;tab-size:4;margin:0}
+.reader-source code {font:inherit;color:inherit;background:none;white-space:inherit}
+.reader-comment {color:#aabbda}
+.reader-note {color:#7debc6}
+#reader-core {color:#ffcf85}
+@media(max-width:640px){
+  .reader-tabs button,.reader-bar strong {width:100%}
+  #lab-code button,.reader-bar a {font-size:13px;padding:9px}
+  #lab-code .reader-source {font-size:13px;padding:12px}
+  .reader-guide {padding:15px}
+}
