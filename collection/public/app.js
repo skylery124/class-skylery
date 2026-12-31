@@ -208,8 +208,7 @@ function draw() {
     check.type="checkbox";check.checked=selected.has(r.id);check.disabled=running;
     check.setAttribute("aria-label","选择"+title(r));
     check.onchange=()=>{if(check.checked)selected.add(r.id);else selected.delete(r.id);summary();};
-    const groupEight=Number(r.group)===8;
-    const badge=text("span",r.manual!=null?(groupEight?"成绩 "+r.manual+" 分":"教师定分 "+r.manual):r.ai?"AI 建议 "+r.ai.score:"待评分");
+    const badge=text("span",r.manual!=null?"教师定分 "+r.manual:r.ai?"AI 建议 "+r.ai.score:"待评分");
     badge.className="score"+(score(r)==null?" pending":"");
     head.append(check,text("b",(r.star?"★ ":"")+"第 "+r.group+" 组"),text("p",stamp(r.time)+" · "+r.id.slice(0,10)),badge);
     const download=text("a","↓ "+r.name+" · "+sizeLabel(r.size));
@@ -230,9 +229,9 @@ function draw() {
       card.append(past);
     }
     buttons.className="actions";
-    if (!groupEight && !r.archived) buttons.append(action(r.ai?"AI 重评":"AI 评分",()=>grade([r])));
+    if (!r.archived) buttons.append(action(r.ai?"AI 重评":"AI 评分",()=>grade([r])));
     buttons.append(action("预览评分内容",()=>preview(r)));
-    if (!groupEight) buttons.append(action("教师复核",()=>manual(r)));
+    buttons.append(action("教师复核",()=>manual(r)));
     buttons.append(
       action(r.star?"取消标星":"标星",()=>edit(r,{star:!r.star})),
       action("查看同组",()=>{ $("scope").value="all";$("filter").value=r.group;$("state").value="";selected.clear();draw();$("filter").focus(); }),
