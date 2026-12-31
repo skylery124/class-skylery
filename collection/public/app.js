@@ -287,7 +287,34 @@ function archive(rows) {
   modal(label+" "+rows.length+" 份文件","确认"+label,()=>batch(rows,false,""));
   body.append(text("p","归档保留原文件和评分。最新版视图会显示各组最近的未归档提交。"),text("p",rows.map(title).join("\n")));
 }
+let configured=false;
+function showKeyStatus(state){
+  configured=state.configured;
+  $("keyStatus").textContent=configured?"已配置 · 仅手动评分":"未配置 · AI 评分暂停";
+}
+$("keySettings").onclick=()=>{
+  const input=document.createElement("input");
+  input.type="password";input.autocomplete="new-password";input.maxLength=203;
+  input.placeholder="sk-…";input.required=true;
+  modal("DeepSeek 评分密钥","验证并保存",async()=>{
+    const pending=api("scoring-key",{action:"save",key:input.value.trim()});
+    input.value="";
+    showKeyStatus(await pending);
+  });
+  field(configured?"替换密钥":"添加密钥",input);
+  body.append(text("p","验证只查询模型列表，不发送作业。保存后单独和批量评分都使用新密钥，验证失败保留当前设置。"));
+  if(configured) body.append(action("停用评分密钥",()=>{
+    modal("停用评分密钥","确认停用",async()=>{
+      showKeyStatus(await api("scoring-key",{action:"disable"}));
+    });
+    body.append(text("p","停用后暂停 AI 评分，保留已有成绩。"));
+  }));
+};
+review.addEventListener("close",()=>{
+  if(!review.open) body.querySelectorAll('input[type=password]').forEach(el=>el.value="");
+});
 function grade(rows) {
+  if(!configured) return $("keySettings").click();
   const rubric=document.createElement("textarea");rubric.rows=4;rubric.maxLength=2000;
   rubric.placeholder="例如：要求手写算法，说明边界条件，禁止直接调用封装函数。";
   if(rows.length===1)rubric.value=rows[0].ai?.rubric||"";
@@ -351,6 +378,7 @@ function downloadCsv(data,filename){
 };
 
 function leave() {
+  configured=false;$("keyStatus").textContent="";
   epoch++; running=false;stop=true;selected.clear();review.close();body.replaceChildren();operation=null;
   $("job").textContent="";$("stop").hidden=true;$("metrics").replaceChildren();$("summary").textContent="";
   $("scope").value="latest";$("state").value="";$("sort").value="time";
@@ -403,7 +431,7 @@ async function refresh() {
       return card;
     }));
     if(!rows.scores.length) $("scores").textContent="暂无成绩";
-  } else draw();
+  } else {draw();showKeyStatus(await api("scoring-key",{action:"status"}));}
 }
 $("admin").onclick = () => {
   if (!$("panel").hidden) return $("logout").click();

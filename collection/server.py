@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent / 'public'
 DATA = Path(os.environ['CLASS_DATA'])
 SALT, DIGEST = os.environ['CLASS_HASH'].split(':')
 LIMIT = 100 * 1024 * 1024
+KEY_FILE = Path('/var/lib/class-skylery-keys/deepseek')
 sessions = {}
 VIEW_DIGEST = os.environ.get('CLASS_VIEW_DIGEST', '')
 lock = threading.Lock()
@@ -177,6 +178,26 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {})
         try:
             body = json.loads(self.rfile.read(size))
+            if self.path == '/api/scoring-key':
+                action = body.get('action')
+                if action == 'status':
+                    return self.reply(200, {'configured':KEY_FILE.exists() and KEY_FILE.stat().st_size > 0})
+                if action not in ('save','disable'):
+                    raise ValueError()
+                if not review_slot.acquire(False):
+                    return self.reply(409, {'error':'评分或配置正在进行，请稍后再试'})
+                try:
+                    key = ''
+                    if action == 'save':
+                        key = body['key']
+                        grading.validate_key(key)
+                    temp = KEY_FILE.with_suffix('.tmp')
+                    temp.write_text(key, 'ascii')
+                    temp.chmod(0o600)
+                    temp.replace(KEY_FILE)
+                    return self.reply(200, {'configured':bool(key)})
+                finally:
+                    review_slot.release()
             uid = body['id']
             if not re.fullmatch('[0-9a-f]{32}', uid):
                 raise ValueError()
@@ -235,7 +256,10 @@ class Handler(BaseHTTPRequestHandler):
                 old = item.get('ai')
                 if (old or {}).get('time') != body.get('previous'):
                     return self.reply(409, {'error':'评分已更新，请刷新后重新确认'})
-                result = grading.grade(grading.source(path,item),rubric)
+                key = KEY_FILE.read_text('ascii').strip() if KEY_FILE.exists() else ''
+                if not key:
+                    raise grading.ReviewError('请先在后台设置 DeepSeek 评分密钥')
+                result = grading.grade(grading.source(path,item),rubric,key)
                 history = item.get('history',[]) + ([old] if old else [])
                 return self.reply(200, update(uid, {'ai':result,'history':history}))
             finally:
@@ -254,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch('[0-9]{1,12}', size):
             return self.reply(400, {})
         size = int(size)
-        if self.path in ('/api/grade','/api/preview','/api/edit','/api/group'):
+        if self.path in ('/api/scoring-key','/api/grade','/api/preview','/api/edit','/api/group'):
             return self.manage(size)
         if self.path == '/api/logout':
             with lock:

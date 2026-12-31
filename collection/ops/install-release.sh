@@ -17,6 +17,7 @@ test -f "$ARCHIVE"
 test -s /etc/class-skylery/box.env
 id classbox >/dev/null 2>&1 || useradd --system --user-group --no-create-home --shell /sbin/nologin classbox
 install -d -m 0700 -o classbox -g classbox /var/lib/class-skylery-box
+install -d -m 0700 -o classbox -g classbox /var/lib/class-skylery-keys
 mkdir -p "$RELEASES" "$BACKUP_ROOT"
 RELEASE="$RELEASES/$RELEASE_ID"
 test ! -e "$RELEASE" || { echo "Release already exists: $RELEASE" >&2; exit 1; }

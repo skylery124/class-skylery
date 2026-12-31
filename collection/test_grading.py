@@ -54,17 +54,24 @@ class Grading(unittest.TestCase):
             with self.assertRaises(grading.ReviewError):
                 self.read('a.zip')
 
-    @patch.dict('os.environ', DEEPSEEK_API_KEY='test')
+    @patch('grading.urllib.request.urlopen')
+    def test_key(self, request):
+        with self.assertRaises(grading.ReviewError):
+            grading.grade('print(1)', '', '')
+        request.assert_not_called()
+        request.return_value = io.BytesIO(json.dumps({'data':[{'id':grading.MODEL}]}).encode())
+        grading.validate_key('sk-' + 'x'*32)
+
     @patch('grading.urllib.request.urlopen')
     def test_validate(self, request):
         for points in [[40,25,20,15],[41,0,0,0],[True,0,0,0],[5]]:
             response = dict(points=points,feedback='example')
             request.return_value = io.BytesIO(json.dumps({'choices':[{'message':{'content':json.dumps(response)}}]}).encode())
             if points[0]==40:
-                self.assertEqual(grading.grade('print(0)','')['score'],100)
+                self.assertEqual(grading.grade('print(0)','','test')['score'],100)
             else:
                 with self.assertRaises(grading.ReviewError):
-                    grading.grade('print(0)','')
+                    grading.grade('print(0)','','test')
 
 
 if __name__ == '__main__':
