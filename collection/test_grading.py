@@ -34,8 +34,20 @@ class Grading(unittest.TestCase):
         self.assertIn('print(2)',data)
         self.assertNotIn('private',data)
 
+    def test_excerpt(self):
+        with zipfile.ZipFile(self.file, 'w') as z:
+            z.writestr('main.py','start'+'x'*50000+'end')
+            z.writestr('vendor/lib.js','external')
+            z.writestr('data.dat',bytes(30))
+            z.writestr('other.py','print(2)')
+        data = self.read('test.zip')
+        self.assertLessEqual(len(data), grading.MAX_CHARS)
+        for term in ['部分审阅','跳过 1','start','end','print(2)']:
+            self.assertIn(term,data)
+        self.assertNotIn('external',data)
+
     def test_refuse(self):
-        for raw in [b'\0binary', b'X'*40001, b'']:
+        for raw in [b'\0binary', b'']:
             self.file.write_bytes(raw)
             with self.assertRaises(grading.ReviewError):
                 self.read('a.py')

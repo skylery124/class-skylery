@@ -254,7 +254,8 @@ $("reviewForm").onsubmit=async e=>{
   e.preventDefault();
   if (!operation) return;
   $("confirmReview").disabled=true;
-  try {await operation();review.close();} catch(err){$("reviewError").textContent=err.message;}
+  const submitted=operation;
+  try {await submitted();if(operation===submitted)review.close();} catch(err){$("reviewError").textContent=err.message;}
   finally {$("confirmReview").disabled=false;}
 };
 async function preview(r) {
@@ -293,28 +294,40 @@ function grade(rows) {
   modal("AI 评分 · "+rows.length+" 份","确认发送并评分",()=>batch(rows,true,rubric.value.trim()));
   body.append(text("p","正确性 40 · 完成度 25 · 可读性 20 · 健壮性 15"),
     text("p","确认后逐份将提取的源码和教师要求发送至 DeepSeek，可能产生费用。请先预览并确认代码中没有敏感信息。不会执行代码，AI 建议需人工复核。"),
-    text("p","仅处理可读文本、Notebook 代码单元和 ZIP 内支持的源码，最多 4 万字符。关闭页面会中止后续任务。"));
+    text("p","仅处理可读文本、Notebook 代码单元和 ZIP 内支持的源码，最多 4 万字符，跳过第三方依赖与不可读文件，超长时按文件节选并标记部分审阅。关闭页面会中止后续任务。"));
   field("题目与教师要求（选填）",rubric);
   body.append(text("p",rows.map(r=>title(r)+(r.ai?" · 重评，保留旧分":"")).join("\n")));
 }
 async function batch(rows,isAI,rubric) {
   review.close();running=true;stop=false;
-  const version=epoch, errors=[];
+  const version=epoch, errors=[], results=[];
   let done=0;
   $("stop").hidden=false;
   draw();
   for(const r of rows) {
     if(stop || epoch!==version)break;
     $("job").textContent=(isAI?"评分":"更新")+"中 "+(done+errors.length+1)+"/"+rows.length+" · "+title(r);
+    if(isAI && !results.length && !errors.length) $("job").scrollIntoView({block:"center"});
     try {
       const value=await api(isAI?"grade":"edit",isAI?{id:r.id,confirmed:true,previous:r.ai?.time??null,rubric}:{id:r.id,archived:!r.archived});
       if(epoch!==version)return;
+      if(isAI) results.push(value);
       replaceRecord(value);selected.delete(r.id);done++;
     } catch(err){errors.push(title(r)+" · "+err.message);}
   }
   if(epoch!==version)return;
   $("job").textContent=["成功 "+done+" 份，失败 "+errors.length+" 份，未处理 "+(rows.length-done-errors.length)+" 份",...errors].join("\n");
   running=false;$("stop").hidden=true;draw();
+  if(isAI && !review.open){
+    modal("AI 评分结果","",null);
+    body.append(text("p",$("job").textContent));
+    for(const row of results){
+      const report=detail(row.ai);
+      report.open=true;
+      body.append(text("h3",title(row)),report);
+    }
+    review.scrollTop=0;
+  }
 }
 $("stop").onclick=()=>{stop=true;$("job").textContent="等待当前请求完成，之后停止。";};
 for(const id of ["scope","sort","state","filter"]) $(id).oninput=()=>{selected.clear();draw();};
