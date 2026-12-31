@@ -158,8 +158,13 @@ class Handler(BaseHTTPRequestHandler):
                     score = row.get('manual')
                     if score is None:
                         score = (row.get('ai') or {}).get('score')
-                    latest[row['group']] = score
-            return self.reply(200, {'scores':[{'group':g,'score':latest[g]} for g in sorted(latest)]})
+                    members = row['members']
+                    if isinstance(members, list):
+                        members = [{'name':m['name'], 'number':m['number']} for m in members]
+                    comment = (row.get('comment') or '').strip() or (row.get('ai') or {}).get('feedback', '')
+                    latest[row['group']] = dict(group=row['group'], score=score,
+                                                members=members, comment=comment)
+            return self.reply(200, {'scores':[latest[g] for g in sorted(latest)]})
         self.reply(200, sorted(items, key=lambda row: row['time'], reverse=True))
 
     def manage(self, size):

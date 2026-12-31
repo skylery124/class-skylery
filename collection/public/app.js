@@ -339,12 +339,15 @@ $("export").onclick=()=>{
   const rows=selected.size?chosen():visible;
   const data=[["组号","姓名","学号","小组成绩","成绩来源","文件","提交时间","回执","备注","AI 建议","教师定分","教师评语","AI 评语","状态"],
     ...rows.flatMap(r=>people(r).map(m=>[r.group,m.name,m.number,score(r),r.manual!=null?"教师定分":r.ai?"AI 建议":"未评分",r.name,stamp(r.time),r.id.slice(0,10),r.note,r.ai?.score,r.manual,r.comment,r.ai?.feedback,r.archived?"已归档":"有效"]))];
+  downloadCsv(data,"小组提交与评分.csv");
+};
+function downloadCsv(data,filename){
   const csv=data.map(row=>row.map(v=>{
     const s=String(v??"").replace(/^\s*[=+@-]/,m=>"'"+m);
     return '"'+s.replaceAll('"','""')+'"';
   }).join(",")).join("\r\n");
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF",csv],{type:"text/csv"}));
-  a.download="小组提交与评分.csv";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 
 function leave() {
@@ -376,11 +379,28 @@ async function refresh() {
   $("admin").textContent = "返回提交页";
   if(viewer){
     $("records").replaceChildren();
-    $("scores").replaceChildren(...rows.scores.map(r=>{
-      const row=document.createElement("article");
-      row.className="bar";
-      row.append(text("span","第 "+r.group+" 组"),text("strong",r.score==null?"待评分":r.score+" 分"));
-      return row;
+    const exportScores=action("导出成绩表 CSV",()=>{
+      const data=[["组号","姓名","学号","小组成绩","评语"],
+        ...rows.scores.flatMap(r=>people(r).map(m=>[
+          r.group,m.name,m.number,r.score??"待评分",r.comment||"暂无评语"
+        ]))];
+      downloadCsv(data,"小组成员成绩表.csv");
+    });
+    exportScores.className="primary";
+    $("scores").replaceChildren(exportScores,...rows.scores.map(r=>{
+      const card=document.createElement("article");
+      const header=document.createElement("div");
+      header.className="bar";
+      header.append(text("h3","第 "+r.group+" 组"),text("strong",r.score==null?"待评分":r.score+" 分"));
+      card.append(header);
+      for(const m of people(r)){
+        const member=document.createElement("div");
+        member.className="score-member";
+        member.append(text("span",m.name),text("span",m.number||"未登记学号"));
+        card.append(member);
+      }
+      card.append(text("p",r.comment||"暂无评语"));
+      return card;
     }));
     if(!rows.scores.length) $("scores").textContent="暂无成绩";
   } else draw();
