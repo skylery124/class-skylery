@@ -230,7 +230,9 @@ function draw() {
     }
     buttons.className="actions";
     if (!r.archived) buttons.append(action(r.ai?"AI 重评":"AI 评分",()=>grade([r])));
-    buttons.append(action("预览评分内容",()=>preview(r)),action("教师复核",()=>manual(r)),
+    buttons.append(action("预览评分内容",()=>preview(r)));
+    if (Number(r.group) !== 8) buttons.append(action("教师复核",()=>manual(r)));
+    buttons.append(
       action(r.star?"取消标星":"标星",()=>edit(r,{star:!r.star})),
       action("查看同组",()=>{ $("scope").value="all";$("filter").value=r.group;$("state").value="";selected.clear();draw();$("filter").focus(); }),
       action(r.archived?"恢复":"归档",()=>archive([r])));
