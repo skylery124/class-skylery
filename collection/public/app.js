@@ -354,6 +354,7 @@ function leave() {
   entries = [];
   $("records").replaceChildren();
   $("filter").value = "";
+  $("scores").replaceChildren();
   $("panel").hidden = true;
   $("student").hidden = false;
   $("admin").textContent = "管理后台 ↗";
@@ -363,12 +364,26 @@ async function refresh() {
   if (!response.ok) throw Error();
   const rows = await response.json();
   if ($("panel").hidden && !dialog.open) return;
-  entries = rows;
+  const viewer=Array.isArray(rows.scores);
+  entries = viewer ? [] : rows;
+  $("controls").hidden=viewer;
+  $("scores").hidden=!viewer;
+  $("panel").querySelector("h1").textContent=viewer?"小组成绩":"小组作业管理";
+  $("panel").querySelector("small").textContent=viewer?"COURSE  /  SCORES":"COURSE  /  REVIEW";
   dialog.close();
   $("panel").hidden = false;
   $("student").hidden = true;
   $("admin").textContent = "返回提交页";
-  draw();
+  if(viewer){
+    $("records").replaceChildren();
+    $("scores").replaceChildren(...rows.scores.map(r=>{
+      const row=document.createElement("article");
+      row.className="bar";
+      row.append(text("span","第 "+r.group+" 组"),text("strong",r.score==null?"待评分":r.score+" 分"));
+      return row;
+    }));
+    if(!rows.scores.length) $("scores").textContent="暂无成绩";
+  } else draw();
 }
 $("admin").onclick = () => {
   if (!$("panel").hidden) return $("logout").click();

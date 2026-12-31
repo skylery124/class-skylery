@@ -22,6 +22,7 @@ DATA = Path(os.environ['CLASS_DATA'])
 SALT, DIGEST = os.environ['CLASS_HASH'].split(':')
 LIMIT = 100 * 1024 * 1024
 sessions = {}
+VIEW_DIGEST = os.environ.get('CLASS_VIEW_DIGEST', '')
 lock = threading.Lock()
 uploads = threading.BoundedSemaphore(8)
 review_slot = threading.BoundedSemaphore(1)
@@ -131,8 +132,11 @@ class Handler(BaseHTTPRequestHandler):
         download = re.fullmatch('/api/files/([0-9a-f]{32})', self.path)
         if not download and self.path != '/api/records':
             return self.reply(404, {})
-        if sessions.get(self.token(), 0) <= time.monotonic():
+        expires, viewer = sessions.get(self.token(), (0, False))
+        if expires <= time.monotonic():
             return self.reply(401, {})
+        if viewer and download:
+            return self.reply(403, {})
         if download:
             uid = download.group(1)
             try:
@@ -147,11 +151,23 @@ class Handler(BaseHTTPRequestHandler):
                 return shutil.copyfileobj(stream, self.wfile, 65536)
         deleted = trash()
         items = [record(p.stem, deleted) for p in DATA.glob('*.json')]
+        if viewer:
+            latest = {}
+            for row in sorted(items, key=lambda r:r['time']):
+                if not row.get('deleted') and not row.get('archived'):
+                    score = row.get('manual')
+                    if score is None:
+                        score = (row.get('ai') or {}).get('score')
+                    latest[row['group']] = score
+            return self.reply(200, {'scores':[{'group':g,'score':latest[g]} for g in sorted(latest)]})
         self.reply(200, sorted(items, key=lambda row: row['time'], reverse=True))
 
     def manage(self, size):
-        if sessions.get(self.token(), 0) <= time.monotonic():
+        expires, viewer = sessions.get(self.token(), (0, False))
+        if expires <= time.monotonic():
             return self.reply(401, {})
+        if viewer:
+            return self.reply(403, {})
         if not 0 < size <= 16384:
             return self.reply(400, {})
         try:
@@ -244,15 +260,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(400, {})
             key = self.rfile.read(size)
             candidate = hashlib.pbkdf2_hmac('sha256', key, bytes.fromhex(SALT), 600000).hex()
-            if not hmac.compare_digest(candidate, DIGEST):
+            viewer = hmac.compare_digest(candidate, VIEW_DIGEST)
+            if not viewer and not hmac.compare_digest(candidate, DIGEST):
                 return self.reply(401, {})
             token = secrets.token_hex(32)
             with lock:
                 now = time.monotonic()
                 for old in list(sessions):
-                    if sessions[old] <= now:
+                    if sessions[old][0] <= now:
                         del sessions[old]
-                sessions[token] = now + 3600
+                sessions.pop(self.token(), None)
+                sessions[token] = (now + 3600, viewer)
             return self.reply(200, {}, token)
         if self.path != '/api/submit':
             return self.reply(404, {})
