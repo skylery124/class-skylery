@@ -94,8 +94,8 @@ summary{cursor:pointer;font-weight:600;color:#284eb4;font-size:14px}
 .batch[hidden]{display:none}
 @media(max-width:480px){.member-row input{font-size:14px}.member-row{gap:4px}}
 
-#scores article{margin:16px 0;padding:20px;border:1px solid #dce4eb;border-radius:16px;background:white;overflow-wrap:anywhere}
-#scores .bar,.score-member{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#scores h3{margin:0}#scores strong{color:#096858;font-size:22px}
+.score-list article{margin:16px 0;padding:20px;border:1px solid #dce4eb;border-radius:16px;background:white;overflow-wrap:anywhere}
+.score-list .bar,.score-member{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.score-list h3{margin:0}.score-list strong{color:#096858;font-size:22px}
 .score-member{padding:9px 0;font-variant-numeric:tabular-nums}
-#scores article p{white-space:pre-wrap;line-height:1.75;border-top:1px solid #e2e8ef;padding-top:12px;margin:6px 0 0}
+.score-list article p{white-space:pre-wrap;line-height:1.75;border-top:1px solid #e2e8ef;padding-top:12px;margin:6px 0 0}

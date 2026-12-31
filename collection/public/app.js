@@ -390,23 +390,7 @@ function leave() {
   $("student").hidden = false;
   $("admin").textContent = "管理后台 ↗";
 }
-async function refresh() {
-  const response = await fetch("/api/records");
-  if (!response.ok) throw Error();
-  const rows = await response.json();
-  if ($("panel").hidden && !dialog.open) return;
-  const viewer=Array.isArray(rows.scores);
-  entries = viewer ? [] : rows;
-  $("controls").hidden=viewer;
-  $("scores").hidden=!viewer;
-  $("panel").querySelector("h1").textContent=viewer?"小组成绩":"小组作业管理";
-  $("panel").querySelector("small").textContent=viewer?"COURSE  /  SCORES":"COURSE  /  REVIEW";
-  dialog.close();
-  $("panel").hidden = false;
-  $("student").hidden = true;
-  $("admin").textContent = "返回提交页";
-  if(viewer){
-    $("records").replaceChildren();
+function renderScores(host,rows,allowExport){
     const exportScores=action("导出成绩表 CSV",()=>{
       const data=[["组号","姓名","学号","小组成绩","评语"],
         ...rows.scores.flatMap(r=>people(r).map(m=>[
@@ -415,7 +399,7 @@ async function refresh() {
       downloadCsv(data,"小组成员成绩表.csv");
     });
     exportScores.className="primary";
-    $("scores").replaceChildren(exportScores,...rows.scores.map(r=>{
+    host.replaceChildren(...(allowExport?[exportScores]:[]),...rows.scores.map(r=>{
       const card=document.createElement("article");
       const header=document.createElement("div");
       header.className="bar";
@@ -430,8 +414,32 @@ async function refresh() {
       card.append(text("p",r.comment||"暂无评语"));
       return card;
     }));
-    if(!rows.scores.length) $("scores").textContent="暂无成绩";
-  } else {draw();showKeyStatus(await api("scoring-key",{action:"status"}));}
+    if(!rows.scores.length) host.textContent="暂无成绩";
+}
+async function refresh() {
+  const response = await fetch("/api/records");
+  if (!response.ok) throw Error();
+  const rows = await response.json();
+  if ($("panel").hidden && !dialog.open) return;
+  const viewer=Array.isArray(rows.scores);
+  entries = viewer ? [] : rows;
+  $("controls").hidden=viewer;
+  $("scores").hidden=!viewer;
+  $("panel").querySelector("h1").textContent=viewer?"小组成绩":"小组作业管理";
+  $("panel").querySelector("small").textContent=viewer?"COURSE  /  SCORES":"COURSE  /  REVIEW";
+  dialog.close();
+  $("panel").hidden = false;
+  $("student").hidden = true;
+  $("showcase").hidden=true;
+  $("admin").textContent = "返回提交页";
+  if(viewer){
+    $("records").replaceChildren();
+    renderScores($("scores"),rows,true);
+  } else {
+    draw();
+    showPublication(await api("public-display",{action:"status"}));
+    showKeyStatus(await api("scoring-key",{action:"status"}));
+  }
 }
 $("admin").onclick = () => {
   if (!$("panel").hidden) return $("logout").click();
@@ -455,7 +463,44 @@ $("login").onsubmit = async e => {
 $("refresh").onclick = () => refresh().catch(() => {leave(); $("admin").click();});
 $("logout").onclick = async () => {
   leave();
+  loadPublic();
   try {if (!(await fetch("/api/logout",{method:"POST",headers})).ok) throw Error();}
   catch {alert("未能确认会话已注销，请检查网络后关闭浏览器。");}
 };
 window.addEventListener("pagehide",leave);
+
+let publicMode=false;
+function showPublication({enabled}){
+  publicMode=enabled;
+  $("publish").disabled=false;
+  $("publish").textContent=enabled?"关闭公开展示":"公开展示";
+  $("publication").textContent=enabled?"已公开 · 暂停提交":"未公开 · 正常接收提交";
+}
+$("publish").onclick=()=>{
+  const enabled=!publicMode;
+  modal(enabled?"公开展示成绩":"恢复作业提交",enabled?"确认公开":"关闭展示并恢复提交",async()=>{
+    showPublication(await api("public-display",{action:"set",enabled}));
+  });
+  body.append(text("p",enabled?
+    "任何访客都能看到各组最新有效提交的姓名、学号后四位、成绩和评语。请先确认评语不含隐私信息。展示期间暂停上传，公开页不提供导出。":
+    "关闭后首页恢复上传表单，访客将无法再查询成绩。"));
+};
+let publicRequest=0;
+async function loadPublic(){
+  if(!$("panel").hidden || document.hidden)return;
+  const version=++publicRequest;
+  let rows;
+  try{
+    const response=await fetch("/api/public-scores",{cache:"no-store"});
+    if(response.ok) rows=await response.json();
+  }catch{}
+  if(version!==publicRequest || !$("panel").hidden)return;
+  const visible=Array.isArray(rows?.scores);
+  $("student").hidden=visible;
+  $("showcase").hidden=!visible;
+  if(visible) renderScores($("publicScores"),rows,false);
+  else $("publicScores").replaceChildren();
+}
+window.addEventListener("pageshow",loadPublic);
+document.addEventListener("visibilitychange",loadPublic);
+setInterval(loadPublic,15000);

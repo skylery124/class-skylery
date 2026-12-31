@@ -22,6 +22,13 @@ DATA = Path(os.environ['CLASS_DATA'])
 SALT, DIGEST = os.environ['CLASS_HASH'].split(':')
 LIMIT = 100 * 1024 * 1024
 KEY_FILE = Path('/var/lib/class-skylery-keys/deepseek')
+PUBLIC = DATA / 'public-display'
+
+
+def published():
+    return PUBLIC.exists() and PUBLIC.read_bytes() == b'on'
+
+
 sessions = {}
 VIEW_DIGEST = os.environ.get('CLASS_VIEW_DIGEST', '')
 lock = threading.Lock()
@@ -130,6 +137,10 @@ class Handler(BaseHTTPRequestHandler):
             return self.wfile.write(data)
         if self.path == '/api/health':
             return self.reply(200, {'ok': True, 'service': 'collection'})
+        if self.path == '/api/public-scores':
+            if not published():
+                return self.reply(200, {'enabled':False})
+            return self.records(True, public=True)
         download = re.fullmatch('/api/files/([0-9a-f]{32})', self.path)
         if not download and self.path != '/api/records':
             return self.reply(404, {})
@@ -150,6 +161,9 @@ class Handler(BaseHTTPRequestHandler):
             with stream:
                 self.headers_for(200, 'application/octet-stream', item['size'], filename=item['name'])
                 return shutil.copyfileobj(stream, self.wfile, 65536)
+        return self.records(viewer)
+
+    def records(self, viewer, public=False):
         deleted = trash()
         items = [record(p.stem, deleted) for p in DATA.glob('*.json')]
         if viewer:
@@ -163,6 +177,13 @@ class Handler(BaseHTTPRequestHandler):
                     if isinstance(members, list):
                         members = [{'name':m['name'], 'number':m['number']} for m in members]
                     comment = (row.get('comment') or '').strip() or (row.get('ai') or {}).get('feedback', '')
+                    if public:
+                        if not isinstance(members, list):
+                            members = [{'name':n, 'number':''} for n in re.split(r'[、,，;；\s]+',members) if n]
+                        members = [dict(name=re.sub(r'\d{10}', '******', m['name']),
+                                        number='******'+m['number'][-4:] if m['number'] else '')
+                                   for m in members]
+                        comment = re.sub(r'\d{10}', lambda m:'******'+m.group()[-4:], comment)
                     latest[row['group']] = dict(group=row['group'], score=score,
                                                 members=members, comment=comment)
             return self.reply(200, {'scores':[latest[g] for g in sorted(latest)]})
@@ -178,6 +199,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(400, {})
         try:
             body = json.loads(self.rfile.read(size))
+            if self.path == '/api/public-display':
+                with review_lock:
+                    if body.get('action') == 'set' and type(body.get('enabled')) is bool:
+                        temp = PUBLIC.with_suffix('.tmp')
+                        temp.write_bytes(b'on' if body['enabled'] else b'off')
+                        temp.replace(PUBLIC)
+                    elif body.get('action') != 'status':
+                        raise ValueError()
+                    return self.reply(200, {'enabled':published()})
             if self.path == '/api/scoring-key':
                 action = body.get('action')
                 if action == 'status':
@@ -278,7 +308,7 @@ class Handler(BaseHTTPRequestHandler):
         if not re.fullmatch('[0-9]{1,12}', size):
             return self.reply(400, {})
         size = int(size)
-        if self.path in ('/api/scoring-key','/api/grade','/api/preview','/api/edit','/api/group'):
+        if self.path in ('/api/public-display','/api/scoring-key','/api/grade','/api/preview','/api/edit','/api/group'):
             return self.manage(size)
         if self.path == '/api/logout':
             with lock:
@@ -303,6 +333,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, {}, token)
         if self.path != '/api/submit':
             return self.reply(404, {})
+        if published():
+            return self.reply(409, {'error':'成绩展示期间暂停提交'})
         if not 0 < size <= LIMIT:
             return self.reply(413, {})
         try:
