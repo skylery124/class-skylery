@@ -8,7 +8,7 @@ let entries = [], busy = false;
 function pick() {
   const file = $("file").files[0];
   $("filename").textContent = file ? file.name : "点击选择文件，或拖放到这里";
-  $("hint").textContent = file ? sizeLabel(file.size) + " · 点击重新选择" : "单个文件不超过 100 MB，多文件请打包为 ZIP";
+  $("hint").textContent = file ? sizeLabel(file.size) + " · 点击重新选择" : "单个文件不超过 100 MB，多文件请打包为 ZIP 或 RAR，支持 DOCX";
   const invalid = file && (!file.size || file.size > 100 * 1024 ** 2);
   $("message").textContent = invalid ? "请选择非空且不超过 100 MB 的文件。" : "";
   return file && !invalid;
@@ -230,7 +230,7 @@ function draw() {
     }
     buttons.className="actions";
     if (!r.archived) buttons.append(action(r.ai?"AI 重评":"AI 评分",()=>grade([r])));
-    buttons.append(action("预览源码",()=>preview(r)),action("教师复核",()=>manual(r)),
+    buttons.append(action("预览评分内容",()=>preview(r)),action("教师复核",()=>manual(r)),
       action(r.star?"取消标星":"标星",()=>edit(r,{star:!r.star})),
       action("查看同组",()=>{ $("scope").value="all";$("filter").value=r.group;$("state").value="";selected.clear();draw();$("filter").focus(); }),
       action(r.archived?"恢复":"归档",()=>archive([r])));
@@ -321,7 +321,7 @@ function grade(rows) {
   modal("AI 评分 · "+rows.length+" 份","确认发送并评分",()=>batch(rows,true,rubric.value.trim()));
   body.append(text("p","正确性 40 · 完成度 25 · 可读性 20 · 健壮性 15"),
     text("p","确认后逐份将提取的源码和教师要求发送至 DeepSeek，可能产生费用。请先预览并确认代码中没有敏感信息。不会执行代码，AI 建议需人工复核。"),
-    text("p","仅处理可读文本、Notebook 代码单元和 ZIP 内支持的源码，最多 4 万字符，跳过第三方依赖与不可读文件，超长时按文件节选并标记部分审阅。关闭页面会中止后续任务。"));
+    text("p","支持源码、Notebook、DOCX 正文和 ZIP / RAR 内的上述文件，不识别截图，最多 4 万字符，跳过第三方依赖与不可读文件，超长时按文件节选并标记部分审阅。关闭页面会中止后续任务。"));
   field("题目与教师要求（选填）",rubric);
   body.append(text("p",rows.map(r=>title(r)+(r.ai?" · 重评，保留旧分":"")).join("\n")));
 }

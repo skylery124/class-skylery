@@ -250,7 +250,7 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 path = DATA / (uid + '.bin')
                 if self.path == '/api/preview':
-                    return self.reply(200, {'code':grading.source(path,item)})
+                    return self.reply(200, {'code':grading.preview(path,item)})
                 if item.get('archived') or body.get('confirmed') is not True:
                     return self.reply(400, {'error':'请确认评分并检查归档状态'})
                 old = item.get('ai')
@@ -259,7 +259,7 @@ class Handler(BaseHTTPRequestHandler):
                 key = KEY_FILE.read_text('ascii').strip() if KEY_FILE.exists() else ''
                 if not key:
                     raise grading.ReviewError('请先在后台设置 DeepSeek 评分密钥')
-                result = grading.grade(grading.source(path,item),rubric,key)
+                result = grading.grade(grading.preview(path,item),rubric,key)
                 history = item.get('history',[]) + ([old] if old else [])
                 return self.reply(200, update(uid, {'ai':result,'history':history}))
             finally:

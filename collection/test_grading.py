@@ -46,6 +46,20 @@ class Grading(unittest.TestCase):
             self.assertIn(term,data)
         self.assertNotIn('external',data)
 
+    def test_docx(self):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            z.writestr('word/document.xml','<w:document xmlns:w="word"><w:p><w:t>正文</w:t></w:p><w:tbl><w:tc><w:t>print(1)</w:t></w:tc></w:tbl></w:document>')
+        self.file.write_bytes(buf.getvalue())
+        self.assertIn('正文', self.read('a.docx'))
+        with zipfile.ZipFile(self.file, 'w') as z:
+            z.writestr('a.docx',buf.getvalue())
+        self.assertIn('print(1)',self.read('a.zip'))
+        with zipfile.ZipFile(self.file, 'w') as z:
+            z.writestr('word/document.xml','<!DOCTYPE x><x>bad</x>')
+        with self.assertRaises(grading.ReviewError):
+            self.read('bad.docx')
+
     def test_refuse(self):
         for raw in [b'\0binary', b'']:
             self.file.write_bytes(raw)
